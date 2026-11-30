@@ -1,0 +1,473 @@
+[
+  {
+    "stage": "semantics",
+    "attempt": 1,
+    "input_messages": [
+      {
+        "role": "system",
+        "content": "You generate placements for a room geometry verifier. Follow the requested output format exactly."
+      },
+      {
+        "role": "user",
+        "content": "Convert the request into structured JSON. Return only JSON, with one object per asset. For multiple assets use an array. Use null for selector unless there is a window, door or explicit reference ID. Being on the floor is a support condition, not a selector. Example:\nInput: 把單椅放到沙發旁邊的地上\nOutput: {\"asset\":\"single_chair\",\"reference\":\"sofa\",\"relation\":\"next_to\",\"selector\":null}\nInput: 把狗放到靠窗的餐桌上\nOutput: {\"asset\":\"dog\",\"reference\":\"dining_table\",\"relation\":\"on\",\"selector\":\"near_window\"}\nInput: 把鯊魚放在書桌底下\nOutput: {\"asset\":\"shark\",\"reference\":\"desk\",\"relation\":\"under\",\"selector\":null}\nReference codes: 床 bed, 地毯 carpet, 桌子 desk, 書桌 desk, 餐桌 dining_table, 沙發 sofa. Relations: 旁邊 next_to, 上面 on, 底下 under, 裡面 within. Selectors: 靠窗 near_window, 靠門 near_door, numeric reference ID or null.\nAsset aliases: {\"shark\": [\"鯊魚\", \"鯊魚模型\", \"shark\", \"shark.ply\"], \"dog\": [\"狗\", \"狗狗\", \"小狗\", \"dog\", \"dog.ply\"], \"single_chair\": [\"單椅\", \"椅子\", \"椅\", \"single chair\", \"single_chair.ply\"]}\nInput: 把shark.ply擺到床上。\nOutput:"
+      }
+    ],
+    "rendered_input": "<s><|im_start|>system\nYou generate placements for a room geometry verifier. Follow the requested output format exactly.<|im_end|>\n<|im_start|>user\nConvert the request into structured JSON. Return only JSON, with one object per asset. For multiple assets use an array. Use null for selector unless there is a window, door or explicit reference ID. Being on the floor is a support condition, not a selector. Example:\nInput: 把單椅放到沙發旁邊的地上\nOutput: {\"asset\":\"single_chair\",\"reference\":\"sofa\",\"relation\":\"next_to\",\"selector\":null}\nInput: 把狗放到靠窗的餐桌上\nOutput: {\"asset\":\"dog\",\"reference\":\"dining_table\",\"relation\":\"on\",\"selector\":\"near_window\"}\nInput: 把鯊魚放在書桌底下\nOutput: {\"asset\":\"shark\",\"reference\":\"desk\",\"relation\":\"under\",\"selector\":null}\nReference codes: 床 bed, 地毯 carpet, 桌子 desk, 書桌 desk, 餐桌 dining_table, 沙發 sofa. Relations: 旁邊 next_to, 上面 on, 底下 under, 裡面 within. Selectors: 靠窗 near_window, 靠門 near_door, numeric reference ID or null.\nAsset aliases: {\"shark\": [\"鯊魚\", \"鯊魚模型\", \"shark\", \"shark.ply\"], \"dog\": [\"狗\", \"狗狗\", \"小狗\", \"dog\", \"dog.ply\"], \"single_chair\": [\"單椅\", \"椅子\", \"椅\", \"single chair\", \"single_chair.ply\"]}\nInput: 把shark.ply擺到床上。\nOutput:<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+    "input_tokens": 363,
+    "raw_output": "{\"asset\":\"shark\",\"reference\":\"bed\",\"relation\":\"on\",\"selector\":null}<|im_end|>",
+    "output_text": "{\"asset\":\"shark\",\"reference\":\"bed\",\"relation\":\"on\",\"selector\":null}",
+    "output_token_ids": [
+      4945,
+      64178,
+      4441,
+      1350,
+      907,
+      2131,
+      47648,
+      4441,
+      3727,
+      2131,
+      21863,
+      4441,
+      283,
+      2131,
+      80279,
+      977,
+      7524,
+      114,
+      130073
+    ],
+    "allowed_option_token_ids": null,
+    "option_choice_scores": null,
+    "choice": null,
+    "max_new_tokens": 110,
+    "do_sample": false,
+    "inference_seconds": 8.077225704000739,
+    "gpu_peak_allocated_mib": 4841.97412109375,
+    "gpu_peak_reserved_mib": 4878.0,
+    "actions": [
+      {
+        "asset": "shark",
+        "reference": "bed",
+        "relation": "on",
+        "selector": null
+      }
+    ]
+  },
+  {
+    "stage": "placement",
+    "asset": "shark",
+    "attempt": 1,
+    "mode": "free",
+    "input_messages": [
+      {
+        "role": "system",
+        "content": "You generate placements for a room geometry verifier. Follow the requested output format exactly."
+      },
+      {
+        "role": "user",
+        "content": "Predict a single canonical asset placement for this room in scan-world XYZ metres, Z up. Positions are the center, not the bottom. Rotation degrees are XYZ roll, pitch, yaw. Return a flat JSON list [x,y,z,roll,pitch,yaw]. Do not repeat the reference center. \nOriginal command: 把shark.ply擺到床上。\nAction: {\"asset\": \"shark\", \"reference\": \"bed\", \"relation\": \"on\", \"selector\": null}\nMeasured scene: {\"room_boundary_xy_m\": [[-2.6519, -0.3954], [0.4231, -0.3954], [0.4231, 3.1046], [-0.4769, 3.1046], [-0.4769, 4.5046], [-2.6519, 4.5046]], \"floor_z_m\": 0.0618, \"reference\": {\"id\": 2, \"short_desc\": \"bed\", \"category\": \"bed\", \"center\": [-2.1269, 0.7546, 0.5618], \"rotation\": [0, 0, 269.9998], \"size\": [2.2969, 1.0312, 1.0], \"provenance\": \"spatiallm\"}, \"asset_size_xyz_m\": [0.5, 0.2602, 0.362], \"relation\": \"on\", \"max_beside_edge_distance_m\": 0.5, \"min_obstacle_clearance_m\": 0.015, \"minimum_contact_ratio\": 0.3, \"minimum_surface_coverage\": 0.9, \"support_surface_z_m_range\": [0.6074, 0.7642, 0.9928]}"
+      }
+    ],
+    "rendered_input": "<s><|im_start|>system\nYou generate placements for a room geometry verifier. Follow the requested output format exactly.<|im_end|>\n<|im_start|>user\nPredict a single canonical asset placement for this room in scan-world XYZ metres, Z up. Positions are the center, not the bottom. Rotation degrees are XYZ roll, pitch, yaw. Return a flat JSON list [x,y,z,roll,pitch,yaw]. Do not repeat the reference center. \nOriginal command: 把shark.ply擺到床上。\nAction: {\"asset\": \"shark\", \"reference\": \"bed\", \"relation\": \"on\", \"selector\": null}\nMeasured scene: {\"room_boundary_xy_m\": [[-2.6519, -0.3954], [0.4231, -0.3954], [0.4231, 3.1046], [-0.4769, 3.1046], [-0.4769, 4.5046], [-2.6519, 4.5046]], \"floor_z_m\": 0.0618, \"reference\": {\"id\": 2, \"short_desc\": \"bed\", \"category\": \"bed\", \"center\": [-2.1269, 0.7546, 0.5618], \"rotation\": [0, 0, 269.9998], \"size\": [2.2969, 1.0312, 1.0], \"provenance\": \"spatiallm\"}, \"asset_size_xyz_m\": [0.5, 0.2602, 0.362], \"relation\": \"on\", \"max_beside_edge_distance_m\": 0.5, \"min_obstacle_clearance_m\": 0.015, \"minimum_contact_ratio\": 0.3, \"minimum_surface_coverage\": 0.9, \"support_surface_z_m_range\": [0.6074, 0.7642, 0.9928]}<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+    "input_tokens": 424,
+    "raw_output": "[ -2.1269, 0.7546, 0.5618, 0, 0, 270.0]<|im_end|>",
+    "output_text": "[ -2.1269, 0.7546, 0.5618, 0, 0, 270.0]",
+    "output_token_ids": [
+      80,
+      442,
+      39,
+      35,
+      5986,
+      46,
+      33,
+      242,
+      37,
+      35,
+      18582,
+      43,
+      33,
+      242,
+      37,
+      35,
+      16905,
+      45,
+      33,
+      242,
+      37,
+      33,
+      242,
+      37,
+      33,
+      242,
+      9504,
+      35,
+      37,
+      82,
+      130073
+    ],
+    "allowed_option_token_ids": null,
+    "option_choice_scores": null,
+    "choice": null,
+    "max_new_tokens": 110,
+    "do_sample": false,
+    "inference_seconds": 1.1796844760001477,
+    "gpu_peak_allocated_mib": 4848.29296875,
+    "gpu_peak_reserved_mib": 4880.0,
+    "pose": {
+      "center": [
+        -2.1269,
+        0.7546,
+        0.5618
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        270.0
+      ]
+    },
+    "validation": {
+      "pass": false,
+      "inside_room_and_clear_of_other_boxes": true,
+      "upright": true,
+      "relation_pass": true,
+      "reference_edge_distance_m": 0.0,
+      "reference_footprint_fraction": 0.9999999999999999,
+      "support_pass": false,
+      "observed_obstacle_clearance_m": 0.4244292188844565,
+      "overhead_gap_m": null,
+      "surface_coverage": 1.0,
+      "contact_ratio": 0.0,
+      "max_penetration_m": 0.43792908754393756,
+      "median_bottom_gap_m": -0.3636610052417136
+    }
+  },
+  {
+    "stage": "placement",
+    "asset": "shark",
+    "attempt": 2,
+    "mode": "free",
+    "input_messages": [
+      {
+        "role": "system",
+        "content": "You generate placements for a room geometry verifier. Follow the requested output format exactly."
+      },
+      {
+        "role": "user",
+        "content": "Predict a single canonical asset placement for this room in scan-world XYZ metres, Z up. Positions are the center, not the bottom. Rotation degrees are XYZ roll, pitch, yaw. Return a flat JSON list [x,y,z,roll,pitch,yaw]. Do not repeat the reference center. \nOriginal command: 把shark.ply擺到床上。\nAction: {\"asset\": \"shark\", \"reference\": \"bed\", \"relation\": \"on\", \"selector\": null}\nMeasured scene: {\"room_boundary_xy_m\": [[-2.6519, -0.3954], [0.4231, -0.3954], [0.4231, 3.1046], [-0.4769, 3.1046], [-0.4769, 4.5046], [-2.6519, 4.5046]], \"floor_z_m\": 0.0618, \"reference\": {\"id\": 2, \"short_desc\": \"bed\", \"category\": \"bed\", \"center\": [-2.1269, 0.7546, 0.5618], \"rotation\": [0, 0, 269.9998], \"size\": [2.2969, 1.0312, 1.0], \"provenance\": \"spatiallm\"}, \"asset_size_xyz_m\": [0.5, 0.2602, 0.362], \"relation\": \"on\", \"max_beside_edge_distance_m\": 0.5, \"min_obstacle_clearance_m\": 0.015, \"minimum_contact_ratio\": 0.3, \"minimum_surface_coverage\": 0.9, \"support_surface_z_m_range\": [0.6074, 0.7642, 0.9928]}\nActual validation of previous response: {\"pose\": {\"center\": [-2.1269, 0.7546, 0.5618], \"rotation\": [0.0, 0.0, 270.0]}, \"validation\": {\"pass\": false, \"inside_room_and_clear_of_other_boxes\": true, \"upright\": true, \"relation_pass\": true, \"reference_edge_distance_m\": 0.0, \"reference_footprint_fraction\": 1.0, \"support_pass\": false, \"observed_obstacle_clearance_m\": 0.4244, \"overhead_gap_m\": null, \"surface_coverage\": 1.0, \"contact_ratio\": 0.0, \"max_penetration_m\": 0.4379, \"median_bottom_gap_m\": -0.3637}}\nAdjust the failed pose."
+      }
+    ],
+    "rendered_input": "<s><|im_start|>system\nYou generate placements for a room geometry verifier. Follow the requested output format exactly.<|im_end|>\n<|im_start|>user\nPredict a single canonical asset placement for this room in scan-world XYZ metres, Z up. Positions are the center, not the bottom. Rotation degrees are XYZ roll, pitch, yaw. Return a flat JSON list [x,y,z,roll,pitch,yaw]. Do not repeat the reference center. \nOriginal command: 把shark.ply擺到床上。\nAction: {\"asset\": \"shark\", \"reference\": \"bed\", \"relation\": \"on\", \"selector\": null}\nMeasured scene: {\"room_boundary_xy_m\": [[-2.6519, -0.3954], [0.4231, -0.3954], [0.4231, 3.1046], [-0.4769, 3.1046], [-0.4769, 4.5046], [-2.6519, 4.5046]], \"floor_z_m\": 0.0618, \"reference\": {\"id\": 2, \"short_desc\": \"bed\", \"category\": \"bed\", \"center\": [-2.1269, 0.7546, 0.5618], \"rotation\": [0, 0, 269.9998], \"size\": [2.2969, 1.0312, 1.0], \"provenance\": \"spatiallm\"}, \"asset_size_xyz_m\": [0.5, 0.2602, 0.362], \"relation\": \"on\", \"max_beside_edge_distance_m\": 0.5, \"min_obstacle_clearance_m\": 0.015, \"minimum_contact_ratio\": 0.3, \"minimum_surface_coverage\": 0.9, \"support_surface_z_m_range\": [0.6074, 0.7642, 0.9928]}\nActual validation of previous response: {\"pose\": {\"center\": [-2.1269, 0.7546, 0.5618], \"rotation\": [0.0, 0.0, 270.0]}, \"validation\": {\"pass\": false, \"inside_room_and_clear_of_other_boxes\": true, \"upright\": true, \"relation_pass\": true, \"reference_edge_distance_m\": 0.0, \"reference_footprint_fraction\": 1.0, \"support_pass\": false, \"observed_obstacle_clearance_m\": 0.4244, \"overhead_gap_m\": null, \"surface_coverage\": 1.0, \"contact_ratio\": 0.0, \"max_penetration_m\": 0.4379, \"median_bottom_gap_m\": -0.3637}}\nAdjust the failed pose.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+    "input_tokens": 616,
+    "raw_output": "The previous attempt placed the shark directly on the bed's center, resulting in zero clearance and failed validation. To fix this, the shark must be placed beside the bed on the floor surface, maintaining the \"on\" relation but with sufficient distance from the reference edge.\n\nThe bed's center is at [-2.1269, 0.7546, 0.5618] with a rotation of [0, 0, 270]. The floor is at z=0.0618. The shark's size is [0.",
+    "output_text": "The previous attempt placed the shark directly on the bed's center, resulting in zero clearance and failed validation. To fix this, the shark must be placed beside the bed on the floor surface, maintaining the \"on\" relation but with sufficient distance from the reference edge.\n\nThe bed's center is at [-2.1269, 0.7546, 0.5618] with a rotation of [0, 0, 270]. The floor is at z=0.0618. The shark's size is [0.",
+    "output_token_ids": [
+      608,
+      3547,
+      4226,
+      6281,
+      285,
+      59155,
+      4925,
+      376,
+      285,
+      3883,
+      468,
+      5290,
+      33,
+      7147,
+      310,
+      5466,
+      34434,
+      316,
+      9059,
+      17832,
+      35,
+      2425,
+      9349,
+      533,
+      33,
+      285,
+      59155,
+      1488,
+      365,
+      6281,
+      11376,
+      285,
+      3883,
+      376,
+      285,
+      6001,
+      3513,
+      33,
+      15035,
+      285,
+      458,
+      283,
+      23,
+      5485,
+      656,
+      401,
+      5993,
+      4674,
+      512,
+      285,
+      5959,
+      6011,
+      350,
+      220,
+      608,
+      3883,
+      468,
+      5290,
+      357,
+      465,
+      13411,
+      39,
+      35,
+      5986,
+      46,
+      33,
+      242,
+      37,
+      35,
+      18582,
+      43,
+      33,
+      242,
+      37,
+      35,
+      16905,
+      45,
+      82,
+      401,
+      280,
+      12863,
+      304,
+      591,
+      37,
+      33,
+      242,
+      37,
+      33,
+      242,
+      9504,
+      1759,
+      416,
+      6001,
+      357,
+      465,
+      1213,
+      50,
+      37,
+      35,
+      16258,
+      45,
+      35,
+      416,
+      59155,
+      468,
+      3074,
+      357,
+      591,
+      37,
+      35
+    ],
+    "allowed_option_token_ids": null,
+    "option_choice_scores": null,
+    "choice": null,
+    "max_new_tokens": 110,
+    "do_sample": false,
+    "inference_seconds": 5.461942885000099,
+    "gpu_peak_allocated_mib": 4865.33154296875,
+    "gpu_peak_reserved_mib": 4894.0,
+    "error": "Expected flat finite 6D JSON pose"
+  },
+  {
+    "stage": "placement",
+    "asset": "shark",
+    "attempt": 3,
+    "mode": "geometry_candidates",
+    "screened_positions": 542,
+    "candidates": [
+      {
+        "pose": {
+          "center": [
+            -1.9625653203564601,
+            0.711121791848158,
+            0.9123169531404293
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "validation": {
+          "pass": true,
+          "inside_room_and_clear_of_other_boxes": true,
+          "upright": true,
+          "relation_pass": true,
+          "reference_edge_distance_m": 0.0,
+          "reference_footprint_fraction": 1.0000000000000007,
+          "support_pass": true,
+          "observed_obstacle_clearance_m": 0.17105314302715666,
+          "overhead_gap_m": null,
+          "surface_coverage": 1.0,
+          "contact_ratio": 0.999,
+          "max_penetration_m": 0.018303317829473587,
+          "median_bottom_gap_m": 0.0027069091964940784
+        }
+      },
+      {
+        "pose": {
+          "center": [
+            -2.30256532035646,
+            0.6261217918481581,
+            1.063051968978779
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            180.0
+          ]
+        },
+        "validation": {
+          "pass": true,
+          "inside_room_and_clear_of_other_boxes": true,
+          "upright": true,
+          "relation_pass": true,
+          "reference_edge_distance_m": 0.0,
+          "reference_footprint_fraction": 1.0000000000000007,
+          "support_pass": true,
+          "observed_obstacle_clearance_m": 0.10439731990829475,
+          "overhead_gap_m": null,
+          "surface_coverage": 1.0,
+          "contact_ratio": 1.0,
+          "max_penetration_m": 0.014999999999999902,
+          "median_bottom_gap_m": 0.007349234992546916
+        }
+      },
+      {
+        "pose": {
+          "center": [
+            -2.38756532035646,
+            0.711121791848158,
+            1.0566984118689462
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            180.0
+          ]
+        },
+        "validation": {
+          "pass": true,
+          "inside_room_and_clear_of_other_boxes": true,
+          "upright": true,
+          "relation_pass": true,
+          "reference_edge_distance_m": 0.0,
+          "reference_footprint_fraction": 1.0000000000000004,
+          "support_pass": true,
+          "observed_obstacle_clearance_m": 0.02453770163539983,
+          "overhead_gap_m": null,
+          "surface_coverage": 1.0,
+          "contact_ratio": 1.0,
+          "max_penetration_m": 0.014999999999999902,
+          "median_bottom_gap_m": 0.00959692345851998
+        }
+      },
+      {
+        "pose": {
+          "center": [
+            -2.30256532035646,
+            0.5411217918481581,
+            1.0582829677100152
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            90.0
+          ]
+        },
+        "validation": {
+          "pass": true,
+          "inside_room_and_clear_of_other_boxes": true,
+          "upright": true,
+          "relation_pass": true,
+          "reference_edge_distance_m": 0.0,
+          "reference_footprint_fraction": 1.0,
+          "support_pass": true,
+          "observed_obstacle_clearance_m": 0.22302540663433415,
+          "overhead_gap_m": null,
+          "surface_coverage": 1.0,
+          "contact_ratio": 1.0,
+          "max_penetration_m": 0.011249603425163346,
+          "median_bottom_gap_m": 0.004353163530080195
+        }
+      }
+    ],
+    "input_messages": [
+      {
+        "role": "system",
+        "content": "You generate placements for a room geometry verifier. Follow the requested output format exactly."
+      },
+      {
+        "role": "user",
+        "content": "Select one verified geometry candidate for the original command. Return only the option number. Prefer safe clearance, physical contact, and the requested relation. \nCommand: 把shark.ply擺到床上。\nPrevious verifier feedback: {\"error\": \"Expected flat finite 6D JSON pose\"}\nAvailable options: {\"1\": {\"pose\": {\"center\": [-1.9626, 0.7111, 0.9123], \"rotation\": [0.0, 0.0, 0.0]}, \"validation\": {\"pass\": true, \"inside_room_and_clear_of_other_boxes\": true, \"upright\": true, \"relation_pass\": true, \"reference_edge_distance_m\": 0.0, \"reference_footprint_fraction\": 1.0, \"support_pass\": true, \"observed_obstacle_clearance_m\": 0.1711, \"overhead_gap_m\": null, \"surface_coverage\": 1.0, \"contact_ratio\": 0.999, \"max_penetration_m\": 0.0183, \"median_bottom_gap_m\": 0.0027}}, \"2\": {\"pose\": {\"center\": [-2.3026, 0.6261, 1.0631], \"rotation\": [0.0, 0.0, 180.0]}, \"validation\": {\"pass\": true, \"inside_room_and_clear_of_other_boxes\": true, \"upright\": true, \"relation_pass\": true, \"reference_edge_distance_m\": 0.0, \"reference_footprint_fraction\": 1.0, \"support_pass\": true, \"observed_obstacle_clearance_m\": 0.1044, \"overhead_gap_m\": null, \"surface_coverage\": 1.0, \"contact_ratio\": 1.0, \"max_penetration_m\": 0.015, \"median_bottom_gap_m\": 0.0073}}, \"3\": {\"pose\": {\"center\": [-2.3876, 0.7111, 1.0567], \"rotation\": [0.0, 0.0, 180.0]}, \"validation\": {\"pass\": true, \"inside_room_and_clear_of_other_boxes\": true, \"upright\": true, \"relation_pass\": true, \"reference_edge_distance_m\": 0.0, \"reference_footprint_fraction\": 1.0, \"support_pass\": true, \"observed_obstacle_clearance_m\": 0.0245, \"overhead_gap_m\": null, \"surface_coverage\": 1.0, \"contact_ratio\": 1.0, \"max_penetration_m\": 0.015, \"median_bottom_gap_m\": 0.0096}}, \"4\": {\"pose\": {\"center\": [-2.3026, 0.5411, 1.0583], \"rotation\": [0.0, 0.0, 90.0]}, \"validation\": {\"pass\": true, \"inside_room_and_clear_of_other_boxes\": true, \"upright\": true, \"relation_pass\": true, \"reference_edge_distance_m\": 0.0, \"reference_footprint_fraction\": 1.0, \"support_pass\": true, \"observed_obstacle_clearance_m\": 0.223, \"overhead_gap_m\": null, \"surface_coverage\": 1.0, \"contact_ratio\": 1.0, \"max_penetration_m\": 0.0112, \"median_bottom_gap_m\": 0.0044}}}"
+      }
+    ],
+    "rendered_input": "<s><|im_start|>system\nYou generate placements for a room geometry verifier. Follow the requested output format exactly.<|im_end|>\n<|im_start|>user\nSelect one verified geometry candidate for the original command. Return only the option number. Prefer safe clearance, physical contact, and the requested relation. \nCommand: 把shark.ply擺到床上。\nPrevious verifier feedback: {\"error\": \"Expected flat finite 6D JSON pose\"}\nAvailable options: {\"1\": {\"pose\": {\"center\": [-1.9626, 0.7111, 0.9123], \"rotation\": [0.0, 0.0, 0.0]}, \"validation\": {\"pass\": true, \"inside_room_and_clear_of_other_boxes\": true, \"upright\": true, \"relation_pass\": true, \"reference_edge_distance_m\": 0.0, \"reference_footprint_fraction\": 1.0, \"support_pass\": true, \"observed_obstacle_clearance_m\": 0.1711, \"overhead_gap_m\": null, \"surface_coverage\": 1.0, \"contact_ratio\": 0.999, \"max_penetration_m\": 0.0183, \"median_bottom_gap_m\": 0.0027}}, \"2\": {\"pose\": {\"center\": [-2.3026, 0.6261, 1.0631], \"rotation\": [0.0, 0.0, 180.0]}, \"validation\": {\"pass\": true, \"inside_room_and_clear_of_other_boxes\": true, \"upright\": true, \"relation_pass\": true, \"reference_edge_distance_m\": 0.0, \"reference_footprint_fraction\": 1.0, \"support_pass\": true, \"observed_obstacle_clearance_m\": 0.1044, \"overhead_gap_m\": null, \"surface_coverage\": 1.0, \"contact_ratio\": 1.0, \"max_penetration_m\": 0.015, \"median_bottom_gap_m\": 0.0073}}, \"3\": {\"pose\": {\"center\": [-2.3876, 0.7111, 1.0567], \"rotation\": [0.0, 0.0, 180.0]}, \"validation\": {\"pass\": true, \"inside_room_and_clear_of_other_boxes\": true, \"upright\": true, \"relation_pass\": true, \"reference_edge_distance_m\": 0.0, \"reference_footprint_fraction\": 1.0, \"support_pass\": true, \"observed_obstacle_clearance_m\": 0.0245, \"overhead_gap_m\": null, \"surface_coverage\": 1.0, \"contact_ratio\": 1.0, \"max_penetration_m\": 0.015, \"median_bottom_gap_m\": 0.0096}}, \"4\": {\"pose\": {\"center\": [-2.3026, 0.5411, 1.0583], \"rotation\": [0.0, 0.0, 90.0]}, \"validation\": {\"pass\": true, \"inside_room_and_clear_of_other_boxes\": true, \"upright\": true, \"relation_pass\": true, \"reference_edge_distance_m\": 0.0, \"reference_footprint_fraction\": 1.0, \"support_pass\": true, \"observed_obstacle_clearance_m\": 0.223, \"overhead_gap_m\": null, \"surface_coverage\": 1.0, \"contact_ratio\": 1.0, \"max_penetration_m\": 0.0112, \"median_bottom_gap_m\": 0.0044}}}<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+    "input_tokens": 830,
+    "raw_output": "2",
+    "output_text": "2",
+    "output_token_ids": [
+      39
+    ],
+    "allowed_option_token_ids": {
+      "38": 1,
+      "39": 2,
+      "40": 3,
+      "41": 4
+    },
+    "option_choice_scores": {
+      "1": 23.625,
+      "2": 24.875,
+      "3": 22.875,
+      "4": 24.75
+    },
+    "choice": 2,
+    "max_new_tokens": 1,
+    "do_sample": false,
+    "inference_seconds": 0.14412241700028972,
+    "gpu_peak_allocated_mib": 4887.908203125,
+    "gpu_peak_reserved_mib": 4922.0,
+    "pose": {
+      "center": [
+        -2.30256532035646,
+        0.6261217918481581,
+        1.063051968978779
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        180.0
+      ]
+    },
+    "validation": {
+      "pass": true,
+      "inside_room_and_clear_of_other_boxes": true,
+      "upright": true,
+      "relation_pass": true,
+      "reference_edge_distance_m": 0.0,
+      "reference_footprint_fraction": 1.0000000000000007,
+      "support_pass": true,
+      "observed_obstacle_clearance_m": 0.10439731990829475,
+      "overhead_gap_m": null,
+      "surface_coverage": 1.0,
+      "contact_ratio": 1.0,
+      "max_penetration_m": 0.014999999999999902,
+      "median_bottom_gap_m": 0.007349234992546916
+    }
+  }
+]

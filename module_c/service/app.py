@@ -48,7 +48,8 @@ from pydantic import BaseModel, Field
 
 SERVICE_DIR = Path(__file__).resolve().parent
 ROOT = SERVICE_DIR.parent
-sys.path.insert(0, str(ROOT))
+PIPELINE_DIR = ROOT / "pipeline"
+sys.path.insert(0, str(PIPELINE_DIR))
 
 from Integrate.grounding import detector_categories, file_hash, inventory, read  # noqa: E402
 from Integrate.live import get_cache, process  # noqa: E402
@@ -60,7 +61,7 @@ DATA_DIR = Path(os.environ.get("MODULE_C_DATA_DIR", SERVICE_DIR / "data")).resol
 LLM_BACKEND = os.environ.get("MODULE_C_LLM", "llamacpp")
 TOKEN = os.environ.get("MODULE_C_TOKEN") or None
 ASSET_DIR = DATA_DIR / "canonical"
-ALIASES = read(ROOT / "Integrate/asset_names.json")
+ALIASES = read(PIPELINE_DIR / "Integrate/asset_names.json")
 
 Status = Literal["queued", "running", "succeeded", "failed"]
 
