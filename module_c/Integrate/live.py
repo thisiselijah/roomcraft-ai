@@ -60,7 +60,8 @@ def get_cache(args, scan):
     return cache, calls
 
 
-def process(llm, instruction, out, scene, catalog, objects, meta, categories, cache, room_hash, builtins, render):
+def process(llm, instruction, out, scene, catalog, objects, meta, categories, cache, room_hash, builtins, render,
+            export_outputs=True):
     started = time.perf_counter()
     out.mkdir()
     log = []
@@ -105,7 +106,8 @@ def process(llm, instruction, out, scene, catalog, objects, meta, categories, ca
             pending.append((action, target, selected))
             hint = {'builtin': action['asset'], 'pose': selected['pose']} if builtins else None
             scene.add(placed, placement.colors, hint)
-        export(out, cache, scene, pending[-1][1])
+        if export_outputs:  # PLY/PNG/HTML/RRD; the HTTP service only needs summary.json
+            export(out, cache, scene, pending[-1][1])
         if render:
             try:
                 render(out, cache, scene)
