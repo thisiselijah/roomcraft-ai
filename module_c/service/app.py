@@ -76,6 +76,7 @@ import run as cli  # noqa: E402  (pipeline/run.py: scan, Blender helpers)
 from Integrate.grounding import detector_categories, file_hash, inventory, read  # noqa: E402
 from Integrate.live import get_cache, process  # noqa: E402
 from Integrate.placement import Scene, vertices, write_cloud  # noqa: E402
+from Integrate.portable import CASE  # noqa: E402
 from Integrate.prepare import build_demo_assets  # noqa: E402
 from Integrate.run_placement import load_llm  # noqa: E402
 
@@ -124,6 +125,17 @@ def spatiallm_status() -> dict[str, Any]:
     elif not shutil.which("nvidia-smi"):
         reason = "SpatialLM needs an NVIDIA GPU (nvidia-smi not found)"
     return {"available": reason is None, "reason": reason}
+
+
+EXAMPLE_FILES = [CASE / "points" / f"{name}.ply" for name in ("room_filled", "dog", "shark", "single_chair")]
+
+
+def examples_status() -> dict[str, Any]:
+    """The bundled demo room and built-in assets need examples/room/points/*.ply (not in git)."""
+    missing = [str(p.relative_to(CASE.parent.parent)) for p in EXAMPLE_FILES if not p.is_file()]
+    if missing:
+        return {"available": False, "reason": "missing " + ", ".join(missing)}
+    return {"available": True, "reason": None}
 
 
 def blender_status() -> dict[str, Any]:
@@ -427,12 +439,15 @@ def _worker() -> None:
 def _startup() -> None:
     for d in (ROOMS_DIR, CUSTOM_ASSET_DIR, PLACEMENTS_DIR):
         d.mkdir(parents=True, exist_ok=True)
-    if not BUILTIN_ASSET_DIR.is_dir():
-        build_demo_assets(BUILTIN_ASSET_DIR)
-    demo = RoomRecord(id="demo", name="Module C demo room", status="succeeded", method="bundled",
-                      source="examples/room", created_at=0)
-    _save_record(demo)
-    _load_room(demo)
+    # The demo room and built-in assets are optional: without the example point
+    # clouds the service still builds rooms from layouts and takes uploaded assets.
+    if examples_status()["available"]:
+        if not BUILTIN_ASSET_DIR.is_dir():
+            build_demo_assets(BUILTIN_ASSET_DIR)
+        demo = RoomRecord(id="demo", name="Module C demo room", status="succeeded", method="bundled",
+                          source="examples/room", created_at=0)
+        _save_record(demo)
+        _load_room(demo)
     for path in sorted(ROOMS_DIR.glob("*/room.json")):
         record = RoomRecord.model_validate_json(path.read_text(encoding="utf-8"))
         if record.status in ("queued", "running"):
@@ -478,7 +493,8 @@ app = FastAPI(title="Module C service", version="0.2.0", lifespan=lifespan,
 @app.get("/health")
 def health() -> dict[str, Any]:
     info: dict[str, Any] = {"ok": True, "llm_backend": LLM_BACKEND, "queued": _queue.qsize(),
-                            "spatiallm": spatiallm_status(), "blender": blender_status()}
+                            "spatiallm": spatiallm_status(), "blender": blender_status(),
+                            "examples": examples_status()}
     try:
         info["llm"] = _get_llm().info
     except Exception as exc:  # noqa: BLE001 - surfaced to the UI
