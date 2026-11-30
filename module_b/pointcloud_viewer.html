@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module B 點雲檢視器</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; overflow: hidden; background: #111827; }
+    canvas { display: block; }
+    #toolbar {
+      position: fixed; z-index: 2; top: 14px; left: 14px;
+      width: min(360px, calc(100vw - 28px)); padding: 14px;
+      border: 1px solid #334155; border-radius: 12px;
+      background: rgba(15, 23, 42, .9); box-shadow: 0 8px 30px #0007;
+      backdrop-filter: blur(8px);
+    }
+    h1 { margin: 0 0 8px; font-size: 18px; }
+    p { margin: 6px 0; color: #cbd5e1; font-size: 13px; line-height: 1.45; }
+    .row { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+    button, .file-label {
+      padding: 7px 10px; border: 1px solid #475569; border-radius: 7px;
+      color: #f8fafc; background: #1e293b; cursor: pointer; font-size: 13px;
+    }
+    button:hover, button.active, .file-label:hover { background: #2563eb; border-color: #60a5fa; }
+    input[type="file"] { display: none; }
+    input[type="range"] { flex: 1; }
+    #status { color: #93c5fd; }
+    #error { color: #fca5a5; white-space: pre-wrap; }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <section id="toolbar">
+    <h1>Module B 點雲檢視器</h1>
+    <p>先選擇移動／旋轉／縮放，再拖曳彩色控制軸。空白處左鍵旋轉視角、滾輪縮放、右鍵平移。</p>
+    <p id="status">正在載入 chair.ply…</p>
+    <p id="error"></p>
+    <div class="row">
+      <button id="translate" class="active" type="button">移動 W</button>
+      <button id="rotate" type="button">旋轉 E</button>
+      <button id="scale" type="button">縮放 R</button>
+    </div>
+    <div class="row">
+      <button id="fit" type="button">重新置中</button>
+      <button id="reset-object" type="button">恢復物件位置</button>
+      <button id="download-transform" type="button">下載 transform</button>
+    </div>
+    <div class="row">
+      <label class="file-label" for="file">開啟其他 PLY</label>
+      <input id="file" type="file" accept=".ply">
+    </div>
+    <div class="row">
+      <label for="size">點大小</label>
+      <input id="size" type="range" min="0.005" max="0.06" step="0.001" value="0.018">
+      <output id="size-value">0.018</output>
+    </div>
+  </section>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { TransformControls } from 'three/addons/controls/TransformControls.js';
+    import { PLYLoader } from 'three/addons/loaders/PLYLoader.js';
+
+    const status = document.querySelector('#status');
+    const error = document.querySelector('#error');
+    const sizeInput = document.querySelector('#size');
+    const sizeValue = document.querySelector('#size-value');
+    const scene = new THREE.Scene();
+    // Neutral mid-tone background keeps both light and dark point clouds visible.
+    scene.background = new THREE.Color(0x64748b);
+
+    const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.001, 1000);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setSize(innerWidth, innerHeight);
+    document.body.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.screenSpacePanning = true;
+
+    const gizmo = new TransformControls(camera, renderer.domElement);
+    gizmo.setMode('translate');
+    gizmo.setSize(0.8);
+    gizmo.addEventListener('dragging-changed', event => {
+      controls.enabled = !event.value;
+    });
+    scene.add(gizmo);
+
+    const grid = new THREE.GridHelper(2, 20, 0x334155, 0x94a3b8);
+    scene.add(grid);
+    const axes = new THREE.AxesHelper(0.35);
+    scene.add(axes);
+
+    const material = new THREE.PointsMaterial({
+      size: Number(sizeInput.value),
+      vertexColors: true,
+      sizeAttenuation: true
+    });
+    let cloud = null;
+
+    function fitCamera() {
+      if (!cloud) return;
+      cloud.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(cloud);
+      const sphere = box.getBoundingSphere(new THREE.Sphere());
+      const radius = Math.max(sphere.radius, 0.05);
+      controls.target.copy(sphere.center);
+      camera.near = Math.max(radius / 1000, 0.0001);
+      camera.far = radius * 100;
+      camera.position.copy(sphere.center).add(
+        new THREE.Vector3(radius * 1.8, radius * 1.25, radius * 1.8)
+      );
+      camera.updateProjectionMatrix();
+      controls.update();
+    }
+
+    function showGeometry(geometry, label) {
+      if (!geometry.getAttribute('position')) throw new Error('PLY 沒有 position 欄位');
+      if (!geometry.getAttribute('color')) {
+        const count = geometry.getAttribute('position').count;
+        const colors = new Float32Array(count * 3).fill(0.35);
+        geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      }
+      if (cloud) {
+        scene.remove(cloud);
+        cloud.geometry.dispose();
+      }
+      cloud = new THREE.Points(geometry, material);
+      scene.add(cloud);
+      gizmo.attach(cloud);
+      const count = geometry.getAttribute('position').count;
+      status.textContent = `${label}｜${count.toLocaleString()} 點`;
+      error.textContent = '';
+      fitCamera();
+    }
+
+    function loadUrl(url) {
+      status.textContent = `正在載入 ${url}…`;
+      new PLYLoader().load(
+        url,
+        geometry => showGeometry(geometry, url),
+        undefined,
+        reason => {
+          error.textContent = `載入失敗：${reason.message || reason}\n請確認網頁服務與 PLY 路徑。`;
+          status.textContent = '未載入點雲';
+        }
+      );
+    }
+
+    function applyMode(mode) {
+      gizmo.setMode(mode);
+      for (const button of document.querySelectorAll('#translate, #rotate, #scale')) {
+        button.classList.toggle('active', button.id === mode);
+      }
+    }
+
+    function resetObject() {
+      if (!cloud) return;
+      cloud.position.set(0, 0, 0);
+      cloud.quaternion.identity();
+      cloud.scale.set(1, 1, 1);
+      cloud.updateMatrix();
+      fitCamera();
+    }
+
+    function matrixRows(object) {
+      object.updateMatrix();
+      const e = object.matrix.elements;
+      return [
+        [e[0], e[4], e[8], e[12]],
+        [e[1], e[5], e[9], e[13]],
+        [e[2], e[6], e[10], e[14]],
+        [e[3], e[7], e[11], e[15]]
+      ];
+    }
+
+    function downloadTransform() {
+      if (!cloud) return;
+      const output = {
+        source: status.textContent.split('｜')[0],
+        convention: 'p_moved = transform @ [x, y, z, 1]',
+        transform: matrixRows(cloud)
+      };
+      const blob = new Blob([JSON.stringify(output, null, 2) + '\n'], { type: 'application/json' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'pointcloud_transform.json';
+      link.click();
+      URL.revokeObjectURL(link.href);
+    }
+
+    document.querySelector('#translate').addEventListener('click', () => applyMode('translate'));
+    document.querySelector('#rotate').addEventListener('click', () => applyMode('rotate'));
+    document.querySelector('#scale').addEventListener('click', () => applyMode('scale'));
+    document.querySelector('#fit').addEventListener('click', fitCamera);
+    document.querySelector('#reset-object').addEventListener('click', resetObject);
+    document.querySelector('#download-transform').addEventListener('click', downloadTransform);
+    document.querySelector('#file').addEventListener('change', event => {
+      const selected = event.target.files[0];
+      if (!selected) return;
+      selected.arrayBuffer().then(buffer => {
+        try {
+          showGeometry(new PLYLoader().parse(buffer), selected.name);
+        } catch (reason) {
+          error.textContent = `讀取失敗：${reason.message || reason}`;
+        }
+      });
+    });
+    sizeInput.addEventListener('input', () => {
+      material.size = Number(sizeInput.value);
+      sizeValue.value = sizeInput.value;
+    });
+    addEventListener('keydown', event => {
+      if (event.key.toLowerCase() === 'w') applyMode('translate');
+      if (event.key.toLowerCase() === 'e') applyMode('rotate');
+      if (event.key.toLowerCase() === 'r') applyMode('scale');
+    });
+    addEventListener('resize', () => {
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+    });
+
+    const requested = new URLSearchParams(location.search).get('file');
+    loadUrl(requested || 'output/chair/chair.ply');
+    renderer.setAnimationLoop(() => {
+      controls.update();
+      renderer.render(scene, camera);
+    });
+  </script>
+</body>
+</html>

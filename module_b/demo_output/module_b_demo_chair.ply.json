@@ -1,0 +1,46 @@
+{
+  "format_version": 1,
+  "source_mesh": "/home/cgvsl/yu/module_b_pointcloud/demo_output/module_b_demo_chair.glb",
+  "point_cloud": "/home/cgvsl/yu/module_b_pointcloud/demo_output/module_b_demo_chair.ply",
+  "point_count": 20000,
+  "coordinate_frame": "module_a_room",
+  "units": "meter",
+  "object_id": 1,
+  "aabb_min": [
+    -0.0016319296443340625,
+    -0.30083823180796954,
+    0.0
+  ],
+  "aabb_max": [
+    0.901820856218329,
+    0.6018100850074157,
+    1.2699999809265137
+  ],
+  "transform_b_to_a": [
+    [
+      0.9063077870366499,
+      -0.42261826174069944,
+      0.0,
+      0.45
+    ],
+    [
+      0.42261826174069944,
+      0.9063077870366499,
+      0.0,
+      0.15
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "transform_convention": "p_A = T_B_to_A @ [p_B.x, p_B.y, p_B.z, 1]"
+}

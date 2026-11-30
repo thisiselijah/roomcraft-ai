@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>開啟可移動點雲</title>
+</head>
+<body>
+  <p>正在開啟可移動點雲檢視器…</p>
+  <script>
+    const params = new URLSearchParams(location.search);
+    if (!params.has('file')) {
+      params.set(
+        'file',
+        'output/1447008_PE988916_S4/gray_background_test/' +
+        '1447008_gray_bg_v1/1447008_gray_bg_v1.ply'
+      );
+    }
+    params.set('viewer_version', '20261113-bed-gray-bg-v1');
+    location.replace(`pointcloud_viewer.html?${params.toString()}`);
+  </script>
+</body>
+</html>

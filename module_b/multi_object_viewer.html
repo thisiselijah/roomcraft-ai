@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module B 多物件編輯器</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; overflow: hidden; background: #0f172a; }
+    canvas { display: block; }
+    #panel {
+      position: fixed; z-index: 5; top: 14px; left: 14px;
+      width: min(390px, calc(100vw - 28px)); padding: 14px;
+      border: 1px solid #334155; border-radius: 12px;
+      background: rgba(15, 23, 42, .92); box-shadow: 0 8px 30px #0008;
+      backdrop-filter: blur(8px);
+    }
+    h1 { margin: 0 0 8px; font-size: 18px; }
+    p { margin: 6px 0; color: #cbd5e1; font-size: 13px; line-height: 1.45; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+    select, button {
+      min-height: 34px; padding: 6px 9px; border: 1px solid #475569;
+      border-radius: 7px; color: #f8fafc; background: #1e293b; cursor: pointer;
+    }
+    select { flex: 1; }
+    button:hover, button.active { background: #2563eb; border-color: #60a5fa; }
+    #status { color: #93c5fd; }
+    #error { color: #fca5a5; white-space: pre-wrap; }
+    kbd { padding: 1px 5px; border: 1px solid #64748b; border-radius: 4px; }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <section id="panel">
+    <h1>Module B 多物件編輯器</h1>
+    <p>選取桌子或椅子後，拖曳彩色控制軸。左鍵旋轉視角、滾輪縮放、右鍵平移。</p>
+    <p id="status">正在載入場景…</p>
+    <p id="error"></p>
+    <div class="row">
+      <label for="objects">物件</label>
+      <select id="objects"></select>
+    </div>
+    <div class="row">
+      <button id="translate" class="active" type="button">移動 <kbd>W</kbd></button>
+      <button id="rotate" type="button">旋轉 <kbd>E</kbd></button>
+      <button id="scale" type="button">縮放 <kbd>R</kbd></button>
+    </div>
+    <div class="row">
+      <button id="arrange" type="button">恢復真實比例排列</button>
+      <button id="fit" type="button">全部置中</button>
+      <button id="download" type="button">下載 transforms</button>
+    </div>
+    <div class="row">
+      <button id="front" type="button">正視圖</button>
+      <button id="side" type="button">側視圖</button>
+      <button id="top" type="button">俯視圖</button>
+      <button id="perspective" type="button">3D 視角</button>
+    </div>
+  </section>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { TransformControls } from 'three/addons/controls/TransformControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+    const status = document.querySelector('#status');
+    const error = document.querySelector('#error');
+    const select = document.querySelector('#objects');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xf3f4f6);
+
+    const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.01, 100);
+    camera.position.set(3.8, 2.9, 4.2);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    document.body.appendChild(renderer.domElement);
+
+    const orbit = new OrbitControls(camera, renderer.domElement);
+    orbit.enableDamping = true;
+    orbit.target.set(0, 0.25, 0);
+    const gizmo = new TransformControls(camera, renderer.domElement);
+    gizmo.setMode('translate');
+    gizmo.addEventListener('dragging-changed', event => { orbit.enabled = !event.value; });
+    scene.add(gizmo);
+
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x64748b, 2.2));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 3.0);
+    keyLight.position.set(4, 7, 5);
+    scene.add(keyLight);
+    const grid = new THREE.GridHelper(8, 32, 0x64748b, 0xcbd5e1);
+    scene.add(grid);
+    scene.add(new THREE.AxesHelper(0.5));
+
+    const roots = new Map();
+    let manifest = null;
+    let selected = null;
+
+    function servedPath(path) {
+      const normalized = String(path).replaceAll('\\', '/');
+      const marker = '/module_b_pointcloud/';
+      const markerIndex = normalized.indexOf(marker);
+      const relative = markerIndex >= 0
+        ? normalized.slice(markerIndex + marker.length)
+        : normalized.replace(/^\.\//, '');
+      return encodeURI(relative);
+    }
+
+    function setSelected(name) {
+      selected = roots.get(name) || null;
+      select.value = name;
+      if (selected) gizmo.attach(selected);
+      else gizmo.detach();
+    }
+
+    function matrixRows(object) {
+      object.updateMatrix();
+      const e = object.matrix.elements;
+      return [
+        [e[0], e[4], e[8], e[12]],
+        [e[1], e[5], e[9], e[13]],
+        [e[2], e[6], e[10], e[14]],
+        [e[3], e[7], e[11], e[15]]
+      ];
+    }
+
+    function applyMatrixRows(root, rows) {
+      const matrix = new THREE.Matrix4();
+      matrix.set(...rows.flat());
+      matrix.decompose(root.position, root.quaternion, root.scale);
+      root.updateMatrix();
+    }
+
+    function arrangeObjects() {
+      for (const item of manifest.objects) {
+        const root = roots.get(item.name);
+        if (!root) continue;
+        applyMatrixRows(root, item.transform);
+      }
+      fitAll();
+    }
+
+    function sceneBox() {
+      const box = new THREE.Box3();
+      for (const root of roots.values()) box.expandByObject(root);
+      return box;
+    }
+
+    function fitAll() {
+      const box = sceneBox();
+      if (box.isEmpty()) return;
+      const center = box.getCenter(new THREE.Vector3());
+      const size = box.getSize(new THREE.Vector3());
+      const radius = Math.max(size.length() / 2, 0.5);
+      camera.up.set(0, 1, 0);
+      orbit.target.copy(center);
+      camera.position.copy(center).add(new THREE.Vector3(radius * 1.5, radius, radius * 1.5));
+      camera.near = Math.max(radius / 1000, 0.001);
+      camera.far = radius * 100;
+      camera.updateProjectionMatrix();
+      orbit.update();
+    }
+
+    function presetView(mode) {
+      const box = sceneBox();
+      if (box.isEmpty()) return;
+      const center = box.getCenter(new THREE.Vector3());
+      const radius = Math.max(box.getSize(new THREE.Vector3()).length() / 2, 0.5);
+      const directions = {
+        front: new THREE.Vector3(0, 0, radius * 2.5),
+        side: new THREE.Vector3(radius * 2.5, 0, 0),
+        top: new THREE.Vector3(0, radius * 2.5, 0)
+      };
+      camera.up.set(0, 1, 0);
+      if (mode === 'top') camera.up.set(0, 0, -1);
+      orbit.target.copy(center);
+      camera.position.copy(center).add(directions[mode]);
+      camera.near = Math.max(radius / 1000, 0.001);
+      camera.far = radius * 100;
+      camera.updateProjectionMatrix();
+      camera.lookAt(center);
+      orbit.update();
+    }
+
+    function applyMode(mode) {
+      gizmo.setMode(mode);
+      for (const button of document.querySelectorAll('#translate, #rotate, #scale')) {
+        button.classList.toggle('active', button.id === mode);
+      }
+    }
+
+    function downloadTransforms() {
+      const exported = structuredClone(manifest);
+      for (const item of exported.objects) {
+        const root = roots.get(item.name);
+        if (root) item.transform = matrixRows(root);
+      }
+      const blob = new Blob([JSON.stringify(exported, null, 2) + '\n'], { type: 'application/json' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'scene_manifest_transformed.json';
+      link.click();
+      URL.revokeObjectURL(link.href);
+    }
+
+    async function loadScene() {
+      const defaultManifest = 'output/1255122_PE924440_S4/improved_metric_scene/scene_manifest.json';
+      const manifestUrl = new URLSearchParams(location.search).get('manifest') || defaultManifest;
+      const response = await fetch(manifestUrl);
+      if (!response.ok) throw new Error(`manifest HTTP ${response.status}`);
+      manifest = await response.json();
+      const loader = new GLTFLoader();
+      await Promise.all(manifest.objects.map(async item => {
+        if (!item.glb) return;
+        const gltf = await loader.loadAsync(servedPath(item.glb));
+        const root = new THREE.Group();
+        root.name = item.name;
+        root.userData.item = item;
+        root.add(gltf.scene);
+        roots.set(item.name, root);
+        scene.add(root);
+        const option = document.createElement('option');
+        option.value = item.name;
+        option.textContent = `${item.name} (ID ${item.object_id})`;
+        select.appendChild(option);
+      }));
+      arrangeObjects();
+      const first = manifest.objects.find(item => roots.has(item.name));
+      if (first) setSelected(first.name);
+      status.textContent = `已載入 ${roots.size} 個獨立物件`;
+    }
+
+    select.addEventListener('change', () => setSelected(select.value));
+    document.querySelector('#translate').addEventListener('click', () => applyMode('translate'));
+    document.querySelector('#rotate').addEventListener('click', () => applyMode('rotate'));
+    document.querySelector('#scale').addEventListener('click', () => applyMode('scale'));
+    document.querySelector('#arrange').addEventListener('click', arrangeObjects);
+    document.querySelector('#fit').addEventListener('click', fitAll);
+    document.querySelector('#front').addEventListener('click', () => presetView('front'));
+    document.querySelector('#side').addEventListener('click', () => presetView('side'));
+    document.querySelector('#top').addEventListener('click', () => presetView('top'));
+    document.querySelector('#perspective').addEventListener('click', fitAll);
+    document.querySelector('#download').addEventListener('click', downloadTransforms);
+    addEventListener('keydown', event => {
+      if (event.key.toLowerCase() === 'w') applyMode('translate');
+      if (event.key.toLowerCase() === 'e') applyMode('rotate');
+      if (event.key.toLowerCase() === 'r') applyMode('scale');
+    });
+    addEventListener('resize', () => {
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+    });
+
+    loadScene().catch(reason => {
+      error.textContent = `載入失敗：${reason.message || reason}`;
+      status.textContent = '場景未載入';
+    });
+    renderer.setAnimationLoop(() => {
+      orbit.update();
+      renderer.render(scene, camera);
+    });
+  </script>
+</body>
+</html>
