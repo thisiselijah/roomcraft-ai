@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>房間點雲 · MiniCPM5</title>
+<style>
+:root{color-scheme:dark;font:15px system-ui,sans-serif;background:#101821;color:#f1f5f9}
+*{box-sizing:border-box}
+body{margin:0;display:flex;flex-direction:column;height:100dvh}
+header{padding:14px 18px;background:#18242e;border-bottom:1px solid #365060;display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px}
+h1{font-size:17px;margin:0 10px 0 0}
+button,select{font:inherit;background:#253746;color:#f1f5f9;border:1px solid #607789;border-radius:6px;padding:7px 9px}
+button{cursor:pointer}
+button[aria-pressed=true]{background:#bde5d7;color:#102d2a;border-color:#bde5d7}
+label{display:inline-flex;align-items:center;gap:6px}
+main{position:relative;min-height:0;flex:1}
+canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+#status{font-size:13px;position:absolute;inset:auto auto 12px 12px;max-width:calc(100% - 24px);padding:6px 10px;background:#18242ee8;border:1px solid #365060;border-radius:6px;pointer-events:none}
+@media(max-width:650px){h1{width:100%}}
+</style>
+<header>
+<h1>房間點雲</h1>
+<select id="stage" aria-label="顯示階段">
+<option value="final">放入物件後</option>
+<option value="original">原始掃描</option>
+<option value="converted">轉換後</option>
+</select>
+<button id="orbit" aria-pressed="true">環繞</button>
+<button id="walk" aria-pressed="false">進入房間</button>
+<button id="desk">看桌下</button>
+<button id="bed">看床面</button>
+<label>點大小 <input id="pointSize" type="range" min="1" max="6" value="2.5" step=".5"></label>
+</header>
+<main>
+<canvas id="view" aria-label="可操作的房間與家具三維點雲" tabindex="0"></canvas>
+<div id="status" role="status">載入點雲中</div>
+</main>
+<script id="point-data" type="application/json">__POINT_BLOBS__</script>
+<script id="viewer-config" type="application/json">__VIEWER_CONFIG__</script>
+<script>
+'use strict';
+const canvas = document.querySelector('#view');
+const status = document.querySelector('#status');
+const stage = document.querySelector('#stage');
+const pointSize = document.querySelector('#pointSize');
+const orbit = document.querySelector('#orbit');
+const walk = document.querySelector('#walk');
+const gl = canvas.getContext('webgl', {antialias: false, alpha: false});
+if (!gl) {
+  status.textContent = '這個瀏覽器無法開啟 WebGL。可以改開同資料夾的 Rerun 檔。';
+} else {
+  try { start(gl); } catch (error) { status.textContent = '載入失敗。' + error.message; throw error; }
+}
+
+function start(gl) {
+  const vertex = `
+    attribute vec3 position, color;
+    uniform vec3 eye, rightAxis, upAxis, forwardAxis;
+    uniform float aspect, pointSize;
+    varying vec3 rgb;
+    void main() {
+      vec3 delta = position - eye;
+      float z = dot(delta, forwardAxis);
+      gl_Position = vec4(dot(delta,rightAxis)/(0.55 * aspect),
+                         dot(delta,upAxis)/0.55, 1.002 * z - 0.041, z);
+      gl_PointSize = clamp(pointSize * 2.0 / max(.4,z), pointSize, pointSize * 2.25);
+      rgb = color;
+    }`;
+  const fragment = `
+    precision mediump float;
+    varying vec3 rgb;
+    void main() {
+      if (length(gl_PointCoord - vec2(0.5)) > 0.51) discard;
+      gl_FragColor = vec4(rgb,1.0);
+    }`;
+  const shader = (type, source) => {
+    const compiled = gl.createShader(type);
+    gl.shaderSource(compiled, source);
+    gl.compileShader(compiled);
+    if (!gl.getShaderParameter(compiled, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(compiled));
+    return compiled;
+  };
+  const program = gl.createProgram();
+  gl.attachShader(program, shader(gl.VERTEX_SHADER, vertex));
+  gl.attachShader(program, shader(gl.FRAGMENT_SHADER, fragment));
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
+  gl.useProgram(program);
+  gl.enable(gl.DEPTH_TEST);
+  gl.clearColor(.055, .084, .112, 1);
+
+  const attribute = name => gl.getAttribLocation(program, name);
+  const uniform = name => gl.getUniformLocation(program, name);
+  const position = attribute('position'), color = attribute('color');
+  const u = Object.fromEntries(['eye','rightAxis','upAxis','forwardAxis','aspect','pointSize']
+    .map(name => [name,uniform(name)]));
+  gl.enableVertexAttribArray(position);
+  gl.enableVertexAttribArray(color);
+
+  const add = (a,b) => a.map((n,i) => n + b[i]);
+  const scale = (a,s) => a.map(n => n * s);
+  const cross = (a,b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+  const unit = a => scale(a, 1 / Math.hypot(...a));
+  const clamp = (a,min,max) => Math.min(max, Math.max(min,a));
+  const up = [0,0,1];
+  const configText = document.querySelector('#viewer-config').textContent.trim();
+  const config = configText.startsWith('{') ? JSON.parse(configText) : {};
+  const views = config.views ?? {
+    room: {target: [-1.12,2.04,.45], down: -.94, heading: 2.54, radius: 7.1},
+    desk: {target: [-.23,2.68,.43], down: -.23, heading: -.2, radius: 1.18},
+    bed: {target: [-2.08,.82,.85], down: -.72, heading: 2.55, radius: 1.85}
+  };
+  let camera = {...views.room};
+  const startingEye = config.eye ?? [-1.20,1.80,1.07];
+  let eye = [...startingEye];
+  let inside = false;
+  let last = null;
+  const keys = new Set();
+  const labels = {final:'放入物件後',original:'原始掃描',converted:'轉換後'};
+  const blobs = JSON.parse(document.querySelector('#point-data').textContent);
+  const layers = new Map();
+  function buffers(key) {
+    if (layers.has(key)) return layers.get(key);
+    const bytes = Uint8Array.from(atob(blobs[key]), c => c.charCodeAt(0));
+    const n = bytes.length / 15;
+    const save = data => {
+      const buffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+      return buffer;
+    };
+    const result = {n, xyz: save(bytes.subarray(0,n*12)), rgb: save(bytes.subarray(n*12))};
+    layers.set(key,result);
+    return result;
+  }
+  const stageNames = () => stage.value === 'final' ? Object.keys(blobs).filter(name => name !== 'converted') : [stage.value];
+  function info() {
+    const n = stageNames().reduce((sum,name) => sum + buffers(name).n,0);
+    const help = inside ? 'WASD 移動 · Q / E 升降 · 拖曳轉頭 · 雙擊鎖定滑鼠，Esc 解除' :
+                          '拖曳旋轉 · 滾輪縮放 · Shift + 拖曳平移';
+    status.textContent = labels[stage.value] + ' · ' + n.toLocaleString('zh-TW') + ' 點 · ' + help;
+  }
+
+  function changeMode(goInside) {
+    inside = goInside;
+    orbit.setAttribute('aria-pressed', String(!inside));
+    walk.setAttribute('aria-pressed', String(inside));
+    if (inside) {
+      camera = {...camera, heading:.48, down:-.16};
+      eye = [...startingEye];
+      canvas.focus();
+    } else {
+      if (document.pointerLockElement === canvas) document.exitPointerLock();
+      camera = {...views.room};
+    }
+    keys.clear();
+    info();
+  }
+  walk.onclick = () => changeMode(true);
+  orbit.onclick = () => changeMode(false);
+  for (const key of ['desk','bed']) {
+    const button = document.querySelector('#'+key);
+    if (config.labels?.[key]) button.textContent = config.labels[key];
+    button.onclick = () => {
+      changeMode(false);
+      camera = {...views[key]};
+    };
+  }
+  stage.onchange = info;
+  canvas.ondblclick = () => {
+    if (inside && document.pointerLockElement !== canvas) canvas.requestPointerLock?.()?.catch?.(() => {});
+  };
+  canvas.onpointerdown = event => {
+    if (document.pointerLockElement !== canvas) {
+      canvas.setPointerCapture(event.pointerId);
+      last = [event.clientX,event.clientY];
+      canvas.focus();
+    }
+  };
+  canvas.onpointerup = canvas.onpointercancel = () => { last = null; };
+  canvas.onwheel = event => {
+    if (!inside) {
+      event.preventDefault();
+      camera.radius = clamp(camera.radius * Math.exp(event.deltaY*.00125), .2, 35);
+    }
+  };
+  const axes = () => {
+    const {heading,down} = camera;
+    const forward = [Math.cos(heading)*Math.cos(down), Math.sin(heading)*Math.cos(down), Math.sin(down)];
+    const right = unit(cross(forward,up));
+    return [forward, right, cross(right,forward)];
+  };
+  function turn(dx,dy,pan) {
+    if (pan) {
+      const [,right,vertical] = axes();
+      camera.target = add(add(camera.target,scale(right,-dx * camera.radius * .0013)),
+                          scale(vertical,dy * camera.radius * .0013));
+      return;
+    }
+    const direction = inside ? -1 : 1;
+    camera.heading += direction * dx * .005;
+    camera.down = clamp(camera.down - direction * dy * .005,-1.535,1.535);
+  }
+  canvas.onpointermove = event => {
+    if (!last || document.pointerLockElement === canvas) return;
+    turn(event.clientX-last[0],event.clientY-last[1],event.shiftKey && !inside);
+    last = [event.clientX,event.clientY];
+  };
+  document.addEventListener('mousemove', event => {
+    if (document.pointerLockElement === canvas) turn(event.movementX,event.movementY,false);
+  });
+  window.addEventListener('keydown',event => {
+    const key = event.key.toLowerCase();
+    if (key === 'escape' && document.pointerLockElement === canvas) {
+      document.exitPointerLock();
+      keys.clear();
+      return;
+    }
+    if (!inside || !'wasdqe'.includes(key) || key.length !== 1) return;
+    keys.add(key);
+    event.preventDefault();
+  });
+  window.addEventListener('keyup',event => keys.delete(event.key.toLowerCase()));
+  window.addEventListener('blur',() => keys.clear());
+
+  let previousTime = performance.now();
+  function draw(time) {
+    const pixelRatio = Math.min(window.devicePixelRatio || 1,2);
+    const width = Math.round(canvas.clientWidth*pixelRatio), height = Math.round(canvas.clientHeight*pixelRatio);
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width; canvas.height = height;
+      gl.viewport(0,0,width,height);
+    }
+    const dt = Math.min((time-previousTime)/1000,.05);
+    previousTime = time;
+    const [forward,right,vertical] = axes();
+    if (inside) {
+      const walkAxis = unit([forward[0],forward[1],0]);
+      const axisValue = (a,b) => Number(keys.has(a))-Number(keys.has(b));
+      eye = add(eye,scale(add(add(scale(walkAxis,axisValue('w','s')),scale(right,axisValue('d','a'))),
+                              scale(up,axisValue('e','q'))),dt*1.15));
+    }
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.uniform3fv(u.eye, inside ? eye : add(camera.target,scale(forward,-camera.radius)));
+    gl.uniform3fv(u.rightAxis,right);
+    gl.uniform3fv(u.upAxis,vertical);
+    gl.uniform3fv(u.forwardAxis,forward);
+    gl.uniform1f(u.aspect,width/Math.max(height,1));
+    gl.uniform1f(u.pointSize,Number(pointSize.value)*pixelRatio);
+    for (const layer of stageNames()) {
+      const {n,xyz,rgb} = buffers(layer);
+      gl.bindBuffer(gl.ARRAY_BUFFER,xyz);
+      gl.vertexAttribPointer(position,3,gl.FLOAT,false,0,0);
+      gl.bindBuffer(gl.ARRAY_BUFFER,rgb);
+      gl.vertexAttribPointer(color,3,gl.UNSIGNED_BYTE,true,0,0);
+      gl.drawArrays(gl.POINTS,0,n);
+    }
+    requestAnimationFrame(draw);
+  }
+  info();
+  requestAnimationFrame(draw);
+}
+</script>
+</html>

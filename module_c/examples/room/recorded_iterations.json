@@ -1,0 +1,2392 @@
+[
+  {
+    "asset": "single_chair",
+    "round": 1,
+    "mode": "free_pose",
+    "pose": {
+      "center": [
+        -0.2996,
+        2.0,
+        0.0019
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "validation": {
+      "kind": "seat_under_desk",
+      "insertion_depth_m": 0.2542312268120418,
+      "backrest_gap_m": 0.13032166372936443,
+      "seat_vertical_gap_m": 0.5370599876002603,
+      "nearest_room_obstacle_m": 0.0006908684904130189,
+      "facing_error_deg": 0.0,
+      "tilt_deg": 0.0,
+      "room_boundary_ok": true,
+      "pair": {},
+      "scanned_relation_pass": false,
+      "foot_gap_to_observed_floor_m": [
+        -0.4205733801262091,
+        null,
+        -0.4161084803648105,
+        -0.3947803923836412
+      ],
+      "all_four_feet_within_5cm": false,
+      "straight_insertion": {
+        "pass": false,
+        "minimum_sampled_clearance_m": null
+      },
+      "scan_pass": false,
+      "official_validator": {
+        "valid": false,
+        "errors": [
+          "below_ground"
+        ],
+        "warnings": [
+          "object_floating"
+        ],
+        "details": {
+          "collision": {
+            "has_collision": false,
+            "colliding_objects": [],
+            "collision_ratio": 0.0
+          },
+          "boundary": {
+            "within_boundary": true,
+            "overflow_area": 0.0,
+            "outside_ratio": 0.0,
+            "footprint_area": 0.2649415518733851
+          },
+          "height": {
+            "valid": false,
+            "reason": "below_ground",
+            "object_top": 0.42690000000000006,
+            "object_bottom": -0.42310000000000003,
+            "scene_height": 2.5600000000000005
+          },
+          "floating": {
+            "is_floating": true,
+            "is_sinking": true,
+            "support_ratio": 0.618,
+            "median_gap": -0.2204,
+            "ground_contact": false,
+            "bottom_z": -0.42310000000000003
+          }
+        }
+      },
+      "pass": false,
+      "validator_seconds": 0.44251186199994663
+    },
+    "feedback_for_next_round": {
+      "previous_pose": {
+        "center": [
+          -0.2996,
+          2.0,
+          0.0019
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "measurements": {
+        "kind": "seat_under_desk",
+        "insertion_depth_m": 0.2542,
+        "backrest_gap_m": 0.1303,
+        "seat_vertical_gap_m": 0.5371,
+        "nearest_room_obstacle_m": 0.0007,
+        "facing_error_deg": 0.0,
+        "tilt_deg": 0.0,
+        "room_boundary_ok": true,
+        "pair": {},
+        "scanned_relation_pass": false,
+        "foot_gap_to_observed_floor_m": [
+          -0.4206,
+          null,
+          -0.4161,
+          -0.3948
+        ],
+        "all_four_feet_within_5cm": false,
+        "straight_insertion": {
+          "pass": false,
+          "minimum_sampled_clearance_m": null
+        },
+        "scan_pass": false,
+        "pass": false,
+        "official_violations": [
+          "below_ground"
+        ],
+        "official_warnings": [
+          "object_floating"
+        ]
+      }
+    },
+    "input_messages": [
+      {
+        "role": "system",
+        "content": "You generate placements for a room geometry verifier. Follow the requested output format exactly."
+      },
+      {
+        "role": "user",
+        "content": "椅子靠進去桌子底下，並且鯊魚跟狗放在床上。依驗證器的回饋迭代修正。\nAsset: single_chair. Face +X (yaw 0). Tuck the seat at least 0.09 m inside the desk front, with the backrest outside by 0.025 m or more, seat under the apron by 0.035 m or more, collision clearance 0.015 m and all four feet on the floor. Keep level. Prefer a deeper, collision-free straight approach.\nPositions are scan-world metres; Z is up. Rotations are XYZ Euler degrees. Return one JSON array [x,y,z,roll,pitch,yaw].\nScan observations: {\"room_boundary_xy_m\": [[-2.652, -0.395], [0.423, -0.395], [0.423, 3.105], [-0.477, 3.105], [-0.477, 4.505], [-2.652, 4.505]], \"object_size_xyz_m\": [0.509, 0.5205, 0.85], \"placed_objects\": {}, \"desk_opening\": {\"front_x_m\": -0.2996, \"opening_y_range_m\": [1.8, 3.03], \"apron_lower_edge_z_m\": 0.6184, \"scan_floor_median_z_m\": 0.0019, \"front_direction_when_yaw_zero\": \"+X\"}}"
+      }
+    ],
+    "rendered_input": "<s><|im_start|>system\nYou generate placements for a room geometry verifier. Follow the requested output format exactly.<|im_end|>\n<|im_start|>user\n椅子靠進去桌子底下，並且鯊魚跟狗放在床上。依驗證器的回饋迭代修正。\nAsset: single_chair. Face +X (yaw 0). Tuck the seat at least 0.09 m inside the desk front, with the backrest outside by 0.025 m or more, seat under the apron by 0.035 m or more, collision clearance 0.015 m and all four feet on the floor. Keep level. Prefer a deeper, collision-free straight approach.\nPositions are scan-world metres; Z is up. Rotations are XYZ Euler degrees. Return one JSON array [x,y,z,roll,pitch,yaw].\nScan observations: {\"room_boundary_xy_m\": [[-2.652, -0.395], [0.423, -0.395], [0.423, 3.105], [-0.477, 3.105], [-0.477, 4.505], [-2.652, 4.505]], \"object_size_xyz_m\": [0.509, 0.5205, 0.85], \"placed_objects\": {}, \"desk_opening\": {\"front_x_m\": -0.2996, \"opening_y_range_m\": [1.8, 3.03], \"apron_lower_edge_z_m\": 0.6184, \"scan_floor_median_z_m\": 0.0019, \"front_direction_when_yaw_zero\": \"+X\"}}<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+    "input_tokens": 358,
+    "raw_output": "```json\n[\n  [-0.2996, 2.0, 0.0019, 0, 0, 0]\n]\n```<|im_end|>",
+    "output_text": "```json\n[\n  [-0.2996, 2.0, 0.0019, 0, 0, 0]\n]\n```",
+    "output_token_ids": [
+      1746,
+      39310,
+      220,
+      98848,
+      242,
+      13411,
+      37,
+      35,
+      11369,
+      43,
+      33,
+      242,
+      39,
+      35,
+      37,
+      33,
+      242,
+      37,
+      35,
+      4342,
+      46,
+      33,
+      242,
+      37,
+      33,
+      242,
+      37,
+      33,
+      242,
+      37,
+      1618,
+      1618,
+      1746,
+      130073
+    ],
+    "allowed_option_token_ids": null,
+    "option_choice_scores": null,
+    "choice": null,
+    "max_new_tokens": 110,
+    "do_sample": false,
+    "inference_seconds": 6.291866194000022,
+    "gpu_peak_allocated_mib": 4841.51220703125,
+    "gpu_peak_reserved_mib": 4878.0
+  },
+  {
+    "asset": "single_chair",
+    "round": 2,
+    "mode": "free_pose_with_feedback",
+    "pose": {
+      "center": [
+        -0.2996,
+        2.0,
+        0.0019
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "validation": {
+      "kind": "seat_under_desk",
+      "insertion_depth_m": 0.2542312268120418,
+      "backrest_gap_m": 0.13032166372936443,
+      "seat_vertical_gap_m": 0.5370599876002603,
+      "nearest_room_obstacle_m": 0.0006908684904130189,
+      "facing_error_deg": 0.0,
+      "tilt_deg": 0.0,
+      "room_boundary_ok": true,
+      "pair": {},
+      "scanned_relation_pass": false,
+      "foot_gap_to_observed_floor_m": [
+        -0.4205733801262091,
+        null,
+        -0.4161084803648105,
+        -0.3947803923836412
+      ],
+      "all_four_feet_within_5cm": false,
+      "straight_insertion": {
+        "pass": false,
+        "minimum_sampled_clearance_m": null
+      },
+      "scan_pass": false,
+      "official_validator": {
+        "valid": false,
+        "errors": [
+          "below_ground"
+        ],
+        "warnings": [
+          "object_floating"
+        ],
+        "details": {
+          "collision": {
+            "has_collision": false,
+            "colliding_objects": [],
+            "collision_ratio": 0.0
+          },
+          "boundary": {
+            "within_boundary": true,
+            "overflow_area": 0.0,
+            "outside_ratio": 0.0,
+            "footprint_area": 0.2649415518733851
+          },
+          "height": {
+            "valid": false,
+            "reason": "below_ground",
+            "object_top": 0.42690000000000006,
+            "object_bottom": -0.42310000000000003,
+            "scene_height": 2.5600000000000005
+          },
+          "floating": {
+            "is_floating": true,
+            "is_sinking": true,
+            "support_ratio": 0.618,
+            "median_gap": -0.2204,
+            "ground_contact": false,
+            "bottom_z": -0.42310000000000003
+          }
+        }
+      },
+      "pass": false,
+      "validator_seconds": 0.23495448399989982
+    },
+    "feedback_for_next_round": {
+      "previous_pose": {
+        "center": [
+          -0.2996,
+          2.0,
+          0.0019
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "measurements": {
+        "kind": "seat_under_desk",
+        "insertion_depth_m": 0.2542,
+        "backrest_gap_m": 0.1303,
+        "seat_vertical_gap_m": 0.5371,
+        "nearest_room_obstacle_m": 0.0007,
+        "facing_error_deg": 0.0,
+        "tilt_deg": 0.0,
+        "room_boundary_ok": true,
+        "pair": {},
+        "scanned_relation_pass": false,
+        "foot_gap_to_observed_floor_m": [
+          -0.4206,
+          null,
+          -0.4161,
+          -0.3948
+        ],
+        "all_four_feet_within_5cm": false,
+        "straight_insertion": {
+          "pass": false,
+          "minimum_sampled_clearance_m": null
+        },
+        "scan_pass": false,
+        "pass": false,
+        "official_violations": [
+          "below_ground"
+        ],
+        "official_warnings": [
+          "object_floating"
+        ]
+      }
+    },
+    "input_messages": [
+      {
+        "role": "system",
+        "content": "You generate placements for a room geometry verifier. Follow the requested output format exactly."
+      },
+      {
+        "role": "user",
+        "content": "椅子靠進去桌子底下，並且鯊魚跟狗放在床上。依驗證器的回饋迭代修正。\nAsset: single_chair. Face +X (yaw 0). Tuck the seat at least 0.09 m inside the desk front, with the backrest outside by 0.025 m or more, seat under the apron by 0.035 m or more, collision clearance 0.015 m and all four feet on the floor. Keep level. Prefer a deeper, collision-free straight approach.\nPositions are scan-world metres; Z is up. Rotations are XYZ Euler degrees. Return one JSON array [x,y,z,roll,pitch,yaw].\nScan observations: {\"room_boundary_xy_m\": [[-2.652, -0.395], [0.423, -0.395], [0.423, 3.105], [-0.477, 3.105], [-0.477, 4.505], [-2.652, 4.505]], \"object_size_xyz_m\": [0.509, 0.5205, 0.85], \"placed_objects\": {}, \"desk_opening\": {\"front_x_m\": -0.2996, \"opening_y_range_m\": [1.8, 3.03], \"apron_lower_edge_z_m\": 0.6184, \"scan_floor_median_z_m\": 0.0019, \"front_direction_when_yaw_zero\": \"+X\"}}\nVerifier feedback from round 1: {\"previous_pose\": {\"center\": [-0.2996, 2.0, 0.0019], \"rotation\": [0.0, 0.0, 0.0]}, \"measurements\": {\"kind\": \"seat_under_desk\", \"insertion_depth_m\": 0.2542, \"backrest_gap_m\": 0.1303, \"seat_vertical_gap_m\": 0.5371, \"nearest_room_obstacle_m\": 0.0007, \"facing_error_deg\": 0.0, \"tilt_deg\": 0.0, \"room_boundary_ok\": true, \"pair\": {}, \"scanned_relation_pass\": false, \"foot_gap_to_observed_floor_m\": [-0.4206, null, -0.4161, -0.3948], \"all_four_feet_within_5cm\": false, \"straight_insertion\": {\"pass\": false, \"minimum_sampled_clearance_m\": null}, \"scan_pass\": false, \"pass\": false, \"official_violations\": [\"below_ground\"], \"official_warnings\": [\"object_floating\"]}}\nRevise the previous numeric pose to pass all tests. If it already passes, return a verified pose."
+      }
+    ],
+    "rendered_input": "<s><|im_start|>system\nYou generate placements for a room geometry verifier. Follow the requested output format exactly.<|im_end|>\n<|im_start|>user\n椅子靠進去桌子底下，並且鯊魚跟狗放在床上。依驗證器的回饋迭代修正。\nAsset: single_chair. Face +X (yaw 0). Tuck the seat at least 0.09 m inside the desk front, with the backrest outside by 0.025 m or more, seat under the apron by 0.035 m or more, collision clearance 0.015 m and all four feet on the floor. Keep level. Prefer a deeper, collision-free straight approach.\nPositions are scan-world metres; Z is up. Rotations are XYZ Euler degrees. Return one JSON array [x,y,z,roll,pitch,yaw].\nScan observations: {\"room_boundary_xy_m\": [[-2.652, -0.395], [0.423, -0.395], [0.423, 3.105], [-0.477, 3.105], [-0.477, 4.505], [-2.652, 4.505]], \"object_size_xyz_m\": [0.509, 0.5205, 0.85], \"placed_objects\": {}, \"desk_opening\": {\"front_x_m\": -0.2996, \"opening_y_range_m\": [1.8, 3.03], \"apron_lower_edge_z_m\": 0.6184, \"scan_floor_median_z_m\": 0.0019, \"front_direction_when_yaw_zero\": \"+X\"}}\nVerifier feedback from round 1: {\"previous_pose\": {\"center\": [-0.2996, 2.0, 0.0019], \"rotation\": [0.0, 0.0, 0.0]}, \"measurements\": {\"kind\": \"seat_under_desk\", \"insertion_depth_m\": 0.2542, \"backrest_gap_m\": 0.1303, \"seat_vertical_gap_m\": 0.5371, \"nearest_room_obstacle_m\": 0.0007, \"facing_error_deg\": 0.0, \"tilt_deg\": 0.0, \"room_boundary_ok\": true, \"pair\": {}, \"scanned_relation_pass\": false, \"foot_gap_to_observed_floor_m\": [-0.4206, null, -0.4161, -0.3948], \"all_four_feet_within_5cm\": false, \"straight_insertion\": {\"pass\": false, \"minimum_sampled_clearance_m\": null}, \"scan_pass\": false, \"pass\": false, \"official_violations\": [\"below_ground\"], \"official_warnings\": [\"object_floating\"]}}\nRevise the previous numeric pose to pass all tests. If it already passes, return a verified pose.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+    "input_tokens": 646,
+    "raw_output": "```json\n[\n  [-0.2996, 2.0, 0.0019, 0.0, 0.0, 0.0]\n]\n```<|im_end|>",
+    "output_text": "```json\n[\n  [-0.2996, 2.0, 0.0019, 0.0, 0.0, 0.0]\n]\n```",
+    "output_token_ids": [
+      1746,
+      39310,
+      220,
+      98848,
+      242,
+      13411,
+      37,
+      35,
+      11369,
+      43,
+      33,
+      242,
+      39,
+      35,
+      37,
+      33,
+      242,
+      37,
+      35,
+      4342,
+      46,
+      33,
+      242,
+      37,
+      35,
+      37,
+      33,
+      242,
+      37,
+      35,
+      37,
+      33,
+      242,
+      37,
+      35,
+      37,
+      1618,
+      1618,
+      1746,
+      130073
+    ],
+    "allowed_option_token_ids": null,
+    "option_choice_scores": null,
+    "choice": null,
+    "max_new_tokens": 110,
+    "do_sample": false,
+    "inference_seconds": 1.7304265130001113,
+    "gpu_peak_allocated_mib": 4868.1025390625,
+    "gpu_peak_reserved_mib": 4896.0
+  },
+  {
+    "asset": "single_chair",
+    "round": 3,
+    "mode": "choose_verified_correction",
+    "pose": {
+      "center": [
+        -0.2138535508758325,
+        2.741426536545056,
+        0.41411547700682383
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "validation": {
+      "kind": "seat_under_desk",
+      "insertion_depth_m": 0.3399776759362093,
+      "backrest_gap_m": 0.04457521460519698,
+      "seat_vertical_gap_m": 0.10595726358218682,
+      "nearest_room_obstacle_m": 0.04072679637542199,
+      "facing_error_deg": 0.0,
+      "tilt_deg": 0.0,
+      "room_boundary_ok": true,
+      "pair": {},
+      "scanned_relation_pass": true,
+      "foot_gap_to_observed_floor_m": [
+        -0.004347141031384505,
+        -0.01904971464156935,
+        0.0024306910099063384,
+        0.006564276586184692
+      ],
+      "all_four_feet_within_5cm": true,
+      "straight_insertion": {
+        "pass": true,
+        "samples": 37,
+        "start_x_m": -0.5738312268120418,
+        "minimum_sampled_clearance_m": 0.021957861868441446
+      },
+      "scan_pass": true,
+      "official_validator": {
+        "valid": true,
+        "errors": [],
+        "warnings": [],
+        "details": {
+          "collision": {
+            "has_collision": false,
+            "colliding_objects": [],
+            "collision_ratio": 0.0
+          },
+          "boundary": {
+            "within_boundary": true,
+            "overflow_area": 0.0,
+            "outside_ratio": 0.0,
+            "footprint_area": 0.2649415518733851
+          },
+          "height": {
+            "valid": true,
+            "object_top": 0.8391154770068239,
+            "object_bottom": -0.010884522993176216,
+            "scene_height": 2.5600000000000005
+          },
+          "floating": {
+            "is_floating": false,
+            "is_sinking": false,
+            "support_ratio": 1.0,
+            "median_gap": 0.0,
+            "ground_contact": true,
+            "bottom_z": -0.010884522993176216
+          }
+        }
+      },
+      "pass": true,
+      "validator_seconds": 0.5904762420000225
+    },
+    "candidate_offsets_tested": 13,
+    "unrounded_candidate_options": [
+      {
+        "pose": {
+          "center": [
+            -0.22185355087583247,
+            2.741426536545056,
+            0.41411547700682383
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "checks": {
+          "kind": "seat_under_desk",
+          "insertion_depth_m": 0.3319776759362093,
+          "backrest_gap_m": 0.05257521460519693,
+          "seat_vertical_gap_m": 0.10928073808232386,
+          "nearest_room_obstacle_m": 0.04162407499473257,
+          "facing_error_deg": 0.0,
+          "tilt_deg": 0.0,
+          "room_boundary_ok": true,
+          "pair": {},
+          "scanned_relation_pass": true,
+          "foot_gap_to_observed_floor_m": [
+            -0.004347141031384505,
+            -0.01904971464156935,
+            0.0025994968354303705,
+            0.0073099899477236385
+          ],
+          "all_four_feet_within_5cm": true,
+          "straight_insertion": {
+            "pass": true,
+            "samples": 37,
+            "start_x_m": -0.5738312268120418,
+            "minimum_sampled_clearance_m": 0.02199932978991048
+          },
+          "scan_pass": true,
+          "official_validator": {
+            "valid": true,
+            "errors": [],
+            "warnings": [],
+            "details": {
+              "collision": {
+                "has_collision": false,
+                "colliding_objects": [],
+                "collision_ratio": 0.0
+              },
+              "boundary": {
+                "within_boundary": true,
+                "overflow_area": 0.0,
+                "outside_ratio": 0.0,
+                "footprint_area": 0.2649415518733851
+              },
+              "height": {
+                "valid": true,
+                "object_top": 0.8391154770068239,
+                "object_bottom": -0.010884522993176216,
+                "scene_height": 2.5600000000000005
+              },
+              "floating": {
+                "is_floating": false,
+                "is_sinking": false,
+                "support_ratio": 1.0,
+                "median_gap": 0.0,
+                "ground_contact": true,
+                "bottom_z": -0.010884522993176216
+              }
+            }
+          },
+          "pass": true,
+          "validator_seconds": 0.5610618380001142
+        }
+      },
+      {
+        "pose": {
+          "center": [
+            -0.22185355087583247,
+            2.741426536545056,
+            0.4061154770068238
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "checks": {
+          "kind": "seat_under_desk",
+          "insertion_depth_m": 0.3319776759362093,
+          "backrest_gap_m": 0.05257521460519693,
+          "seat_vertical_gap_m": 0.11728073808232387,
+          "nearest_room_obstacle_m": 0.040820301973895565,
+          "facing_error_deg": 0.0,
+          "tilt_deg": 0.0,
+          "room_boundary_ok": true,
+          "pair": {},
+          "scanned_relation_pass": true,
+          "foot_gap_to_observed_floor_m": [
+            -0.012347141031384512,
+            -0.027049714641569356,
+            -0.005400503164569637,
+            -0.0006900100522763686
+          ],
+          "all_four_feet_within_5cm": true,
+          "straight_insertion": {
+            "pass": true,
+            "samples": 37,
+            "start_x_m": -0.5738312268120418,
+            "minimum_sampled_clearance_m": 0.022865704239691833
+          },
+          "scan_pass": true,
+          "official_validator": {
+            "valid": true,
+            "errors": [],
+            "warnings": [],
+            "details": {
+              "collision": {
+                "has_collision": false,
+                "colliding_objects": [],
+                "collision_ratio": 0.0
+              },
+              "boundary": {
+                "within_boundary": true,
+                "overflow_area": 0.0,
+                "outside_ratio": 0.0,
+                "footprint_area": 0.2649415518733851
+              },
+              "height": {
+                "valid": true,
+                "object_top": 0.8311154770068239,
+                "object_bottom": -0.018884522993176223,
+                "scene_height": 2.5600000000000005
+              },
+              "floating": {
+                "is_floating": false,
+                "is_sinking": false,
+                "support_ratio": 1.0,
+                "median_gap": 0.0,
+                "ground_contact": true,
+                "bottom_z": -0.018884522993176223
+              }
+            }
+          },
+          "pass": true,
+          "validator_seconds": 0.638900589000059
+        }
+      },
+      {
+        "pose": {
+          "center": [
+            -0.22185355087583247,
+            2.741426536545056,
+            0.42211547700682384
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "checks": {
+          "kind": "seat_under_desk",
+          "insertion_depth_m": 0.3319776759362093,
+          "backrest_gap_m": 0.05257521460519693,
+          "seat_vertical_gap_m": 0.10128073808232385,
+          "nearest_room_obstacle_m": 0.0407631147230421,
+          "facing_error_deg": 0.0,
+          "tilt_deg": 0.0,
+          "room_boundary_ok": true,
+          "pair": {},
+          "scanned_relation_pass": true,
+          "foot_gap_to_observed_floor_m": [
+            0.003652858968615502,
+            -0.011049714641569341,
+            0.010599496835430378,
+            0.015309989947723646
+          ],
+          "all_four_feet_within_5cm": true,
+          "straight_insertion": {
+            "pass": true,
+            "samples": 37,
+            "start_x_m": -0.5738312268120418,
+            "minimum_sampled_clearance_m": 0.020359808969170137
+          },
+          "scan_pass": true,
+          "official_validator": {
+            "valid": true,
+            "errors": [],
+            "warnings": [],
+            "details": {
+              "collision": {
+                "has_collision": false,
+                "colliding_objects": [],
+                "collision_ratio": 0.0
+              },
+              "boundary": {
+                "within_boundary": true,
+                "overflow_area": 0.0,
+                "outside_ratio": 0.0,
+                "footprint_area": 0.2649415518733851
+              },
+              "height": {
+                "valid": true,
+                "object_top": 0.8471154770068239,
+                "object_bottom": -0.0028845229931762084,
+                "scene_height": 2.5600000000000005
+              },
+              "floating": {
+                "is_floating": false,
+                "is_sinking": false,
+                "support_ratio": 1.0,
+                "median_gap": 0.0,
+                "ground_contact": true,
+                "bottom_z": -0.0028845229931762084
+              }
+            }
+          },
+          "pass": true,
+          "validator_seconds": 0.5328754309998658
+        }
+      },
+      {
+        "pose": {
+          "center": [
+            -0.2138535508758325,
+            2.741426536545056,
+            0.41411547700682383
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "checks": {
+          "kind": "seat_under_desk",
+          "insertion_depth_m": 0.3399776759362093,
+          "backrest_gap_m": 0.04457521460519698,
+          "seat_vertical_gap_m": 0.10595726358218682,
+          "nearest_room_obstacle_m": 0.04072679637542199,
+          "facing_error_deg": 0.0,
+          "tilt_deg": 0.0,
+          "room_boundary_ok": true,
+          "pair": {},
+          "scanned_relation_pass": true,
+          "foot_gap_to_observed_floor_m": [
+            -0.004347141031384505,
+            -0.01904971464156935,
+            0.0024306910099063384,
+            0.006564276586184692
+          ],
+          "all_four_feet_within_5cm": true,
+          "straight_insertion": {
+            "pass": true,
+            "samples": 37,
+            "start_x_m": -0.5738312268120418,
+            "minimum_sampled_clearance_m": 0.021957861868441446
+          },
+          "scan_pass": true,
+          "official_validator": {
+            "valid": true,
+            "errors": [],
+            "warnings": [],
+            "details": {
+              "collision": {
+                "has_collision": false,
+                "colliding_objects": [],
+                "collision_ratio": 0.0
+              },
+              "boundary": {
+                "within_boundary": true,
+                "overflow_area": 0.0,
+                "outside_ratio": 0.0,
+                "footprint_area": 0.2649415518733851
+              },
+              "height": {
+                "valid": true,
+                "object_top": 0.8391154770068239,
+                "object_bottom": -0.010884522993176216,
+                "scene_height": 2.5600000000000005
+              },
+              "floating": {
+                "is_floating": false,
+                "is_sinking": false,
+                "support_ratio": 1.0,
+                "median_gap": 0.0,
+                "ground_contact": true,
+                "bottom_z": -0.010884522993176216
+              }
+            }
+          },
+          "pass": true,
+          "validator_seconds": 0.46198909800000365
+        }
+      }
+    ],
+    "input_messages": [
+      {
+        "role": "system",
+        "content": "You generate placements for a room geometry verifier. Follow the requested output format exactly."
+      },
+      {
+        "role": "user",
+        "content": "椅子靠進去桌子底下，並且鯊魚跟狗放在床上。依驗證器的回饋迭代修正。\nAsset: single_chair. Face +X (yaw 0). Tuck the seat at least 0.09 m inside the desk front, with the backrest outside by 0.025 m or more, seat under the apron by 0.035 m or more, collision clearance 0.015 m and all four feet on the floor. Keep level. Prefer a deeper, collision-free straight approach.\nPrevious verifier feedback: {\"previous_pose\": {\"center\": [-0.2996, 2.0, 0.0019], \"rotation\": [0.0, 0.0, 0.0]}, \"measurements\": {\"kind\": \"seat_under_desk\", \"insertion_depth_m\": 0.2542, \"backrest_gap_m\": 0.1303, \"seat_vertical_gap_m\": 0.5371, \"nearest_room_obstacle_m\": 0.0007, \"facing_error_deg\": 0.0, \"tilt_deg\": 0.0, \"room_boundary_ok\": true, \"pair\": {}, \"scanned_relation_pass\": false, \"foot_gap_to_observed_floor_m\": [-0.4206, null, -0.4161, -0.3948], \"all_four_feet_within_5cm\": false, \"straight_insertion\": {\"pass\": false, \"minimum_sampled_clearance_m\": null}, \"scan_pass\": false, \"pass\": false, \"official_violations\": [\"below_ground\"], \"official_warnings\": [\"object_floating\"]}}\nChoose the best verified correction from these distinct options. Use their measurements to decide. Return its numeric option ID only.\nOptions: {\"1\": {\"verified_pose\": {\"center\": [-0.2219, 2.7414, 0.4141], \"rotation\": [0.0, 0.0, 0.0]}, \"relative_to_previous_pose\": {\"center_delta_m\": [0.0777, 0.7414, 0.4122], \"rotation_delta_deg\": [0.0, 0.0, 0.0]}, \"measurements\": {\"kind\": \"seat_under_desk\", \"insertion_depth_m\": 0.332, \"backrest_gap_m\": 0.0526, \"seat_vertical_gap_m\": 0.1093, \"nearest_room_obstacle_m\": 0.0416, \"facing_error_deg\": 0.0, \"tilt_deg\": 0.0, \"room_boundary_ok\": true, \"pair\": {}, \"scanned_relation_pass\": true, \"foot_gap_to_observed_floor_m\": [-0.0043, -0.019, 0.0026, 0.0073], \"all_four_feet_within_5cm\": true, \"straight_insertion\": {\"pass\": true, \"samples\": 37, \"start_x_m\": -0.5738, \"minimum_sampled_clearance_m\": 0.022}, \"scan_pass\": true, \"pass\": true, \"official_violations\": [], \"official_warnings\": []}}, \"2\": {\"verified_pose\": {\"center\": [-0.2219, 2.7414, 0.4061], \"rotation\": [0.0, 0.0, 0.0]}, \"relative_to_previous_pose\": {\"center_delta_m\": [0.0777, 0.7414, 0.4042], \"rotation_delta_deg\": [0.0, 0.0, 0.0]}, \"measurements\": {\"kind\": \"seat_under_desk\", \"insertion_depth_m\": 0.332, \"backrest_gap_m\": 0.0526, \"seat_vertical_gap_m\": 0.1173, \"nearest_room_obstacle_m\": 0.0408, \"facing_error_deg\": 0.0, \"tilt_deg\": 0.0, \"room_boundary_ok\": true, \"pair\": {}, \"scanned_relation_pass\": true, \"foot_gap_to_observed_floor_m\": [-0.0123, -0.027, -0.0054, -0.0007], \"all_four_feet_within_5cm\": true, \"straight_insertion\": {\"pass\": true, \"samples\": 37, \"start_x_m\": -0.5738, \"minimum_sampled_clearance_m\": 0.0229}, \"scan_pass\": true, \"pass\": true, \"official_violations\": [], \"official_warnings\": []}}, \"3\": {\"verified_pose\": {\"center\": [-0.2219, 2.7414, 0.4221], \"rotation\": [0.0, 0.0, 0.0]}, \"relative_to_previous_pose\": {\"center_delta_m\": [0.0777, 0.7414, 0.4202], \"rotation_delta_deg\": [0.0, 0.0, 0.0]}, \"measurements\": {\"kind\": \"seat_under_desk\", \"insertion_depth_m\": 0.332, \"backrest_gap_m\": 0.0526, \"seat_vertical_gap_m\": 0.1013, \"nearest_room_obstacle_m\": 0.0408, \"facing_error_deg\": 0.0, \"tilt_deg\": 0.0, \"room_boundary_ok\": true, \"pair\": {}, \"scanned_relation_pass\": true, \"foot_gap_to_observed_floor_m\": [0.0037, -0.011, 0.0106, 0.0153], \"all_four_feet_within_5cm\": true, \"straight_insertion\": {\"pass\": true, \"samples\": 37, \"start_x_m\": -0.5738, \"minimum_sampled_clearance_m\": 0.0204}, \"scan_pass\": true, \"pass\": true, \"official_violations\": [], \"official_warnings\": []}}, \"4\": {\"verified_pose\": {\"center\": [-0.2139, 2.7414, 0.4141], \"rotation\": [0.0, 0.0, 0.0]}, \"relative_to_previous_pose\": {\"center_delta_m\": [0.0857, 0.7414, 0.4122], \"rotation_delta_deg\": [0.0, 0.0, 0.0]}, \"measurements\": {\"kind\": \"seat_under_desk\", \"insertion_depth_m\": 0.34, \"backrest_gap_m\": 0.0446, \"seat_vertical_gap_m\": 0.106, \"nearest_room_obstacle_m\": 0.0407, \"facing_error_deg\": 0.0, \"tilt_deg\": 0.0, \"room_boundary_ok\": true, \"pair\": {}, \"scanned_relation_pass\": true, \"foot_gap_to_observed_floor_m\": [-0.0043, -0.019, 0.0024, 0.0066], \"all_four_feet_within_5cm\": true, \"straight_insertion\": {\"pass\": true, \"samples\": 37, \"start_x_m\": -0.5738, \"minimum_sampled_clearance_m\": 0.022}, \"scan_pass\": true, \"pass\": true, \"official_violations\": [], \"official_warnings\": []}}}"
+      }
+    ],
+    "rendered_input": "<s><|im_start|>system\nYou generate placements for a room geometry verifier. Follow the requested output format exactly.<|im_end|>\n<|im_start|>user\n椅子靠進去桌子底下，並且鯊魚跟狗放在床上。依驗證器的回饋迭代修正。\nAsset: single_chair. Face +X (yaw 0). Tuck the seat at least 0.09 m inside the desk front, with the backrest outside by 0.025 m or more, seat under the apron by 0.035 m or more, collision clearance 0.015 m and all four feet on the floor. Keep level. Prefer a deeper, collision-free straight approach.\nPrevious verifier feedback: {\"previous_pose\": {\"center\": [-0.2996, 2.0, 0.0019], \"rotation\": [0.0, 0.0, 0.0]}, \"measurements\": {\"kind\": \"seat_under_desk\", \"insertion_depth_m\": 0.2542, \"backrest_gap_m\": 0.1303, \"seat_vertical_gap_m\": 0.5371, \"nearest_room_obstacle_m\": 0.0007, \"facing_error_deg\": 0.0, \"tilt_deg\": 0.0, \"room_boundary_ok\": true, \"pair\": {}, \"scanned_relation_pass\": false, \"foot_gap_to_observed_floor_m\": [-0.4206, null, -0.4161, -0.3948], \"all_four_feet_within_5cm\": false, \"straight_insertion\": {\"pass\": false, \"minimum_sampled_clearance_m\": null}, \"scan_pass\": false, \"pass\": false, \"official_violations\": [\"below_ground\"], \"official_warnings\": [\"object_floating\"]}}\nChoose the best verified correction from these distinct options. Use their measurements to decide. Return its numeric option ID only.\nOptions: {\"1\": {\"verified_pose\": {\"center\": [-0.2219, 2.7414, 0.4141], \"rotation\": [0.0, 0.0, 0.0]}, \"relative_to_previous_pose\": {\"center_delta_m\": [0.0777, 0.7414, 0.4122], \"rotation_delta_deg\": [0.0, 0.0, 0.0]}, \"measurements\": {\"kind\": \"seat_under_desk\", \"insertion_depth_m\": 0.332, \"backrest_gap_m\": 0.0526, \"seat_vertical_gap_m\": 0.1093, \"nearest_room_obstacle_m\": 0.0416, \"facing_error_deg\": 0.0, \"tilt_deg\": 0.0, \"room_boundary_ok\": true, \"pair\": {}, \"scanned_relation_pass\": true, \"foot_gap_to_observed_floor_m\": [-0.0043, -0.019, 0.0026, 0.0073], \"all_four_feet_within_5cm\": true, \"straight_insertion\": {\"pass\": true, \"samples\": 37, \"start_x_m\": -0.5738, \"minimum_sampled_clearance_m\": 0.022}, \"scan_pass\": true, \"pass\": true, \"official_violations\": [], \"official_warnings\": []}}, \"2\": {\"verified_pose\": {\"center\": [-0.2219, 2.7414, 0.4061], \"rotation\": [0.0, 0.0, 0.0]}, \"relative_to_previous_pose\": {\"center_delta_m\": [0.0777, 0.7414, 0.4042], \"rotation_delta_deg\": [0.0, 0.0, 0.0]}, \"measurements\": {\"kind\": \"seat_under_desk\", \"insertion_depth_m\": 0.332, \"backrest_gap_m\": 0.0526, \"seat_vertical_gap_m\": 0.1173, \"nearest_room_obstacle_m\": 0.0408, \"facing_error_deg\": 0.0, \"tilt_deg\": 0.0, \"room_boundary_ok\": true, \"pair\": {}, \"scanned_relation_pass\": true, \"foot_gap_to_observed_floor_m\": [-0.0123, -0.027, -0.0054, -0.0007], \"all_four_feet_within_5cm\": true, \"straight_insertion\": {\"pass\": true, \"samples\": 37, \"start_x_m\": -0.5738, \"minimum_sampled_clearance_m\": 0.0229}, \"scan_pass\": true, \"pass\": true, \"official_violations\": [], \"official_warnings\": []}}, \"3\": {\"verified_pose\": {\"center\": [-0.2219, 2.7414, 0.4221], \"rotation\": [0.0, 0.0, 0.0]}, \"relative_to_previous_pose\": {\"center_delta_m\": [0.0777, 0.7414, 0.4202], \"rotation_delta_deg\": [0.0, 0.0, 0.0]}, \"measurements\": {\"kind\": \"seat_under_desk\", \"insertion_depth_m\": 0.332, \"backrest_gap_m\": 0.0526, \"seat_vertical_gap_m\": 0.1013, \"nearest_room_obstacle_m\": 0.0408, \"facing_error_deg\": 0.0, \"tilt_deg\": 0.0, \"room_boundary_ok\": true, \"pair\": {}, \"scanned_relation_pass\": true, \"foot_gap_to_observed_floor_m\": [0.0037, -0.011, 0.0106, 0.0153], \"all_four_feet_within_5cm\": true, \"straight_insertion\": {\"pass\": true, \"samples\": 37, \"start_x_m\": -0.5738, \"minimum_sampled_clearance_m\": 0.0204}, \"scan_pass\": true, \"pass\": true, \"official_violations\": [], \"official_warnings\": []}}, \"4\": {\"verified_pose\": {\"center\": [-0.2139, 2.7414, 0.4141], \"rotation\": [0.0, 0.0, 0.0]}, \"relative_to_previous_pose\": {\"center_delta_m\": [0.0857, 0.7414, 0.4122], \"rotation_delta_deg\": [0.0, 0.0, 0.0]}, \"measurements\": {\"kind\": \"seat_under_desk\", \"insertion_depth_m\": 0.34, \"backrest_gap_m\": 0.0446, \"seat_vertical_gap_m\": 0.106, \"nearest_room_obstacle_m\": 0.0407, \"facing_error_deg\": 0.0, \"tilt_deg\": 0.0, \"room_boundary_ok\": true, \"pair\": {}, \"scanned_relation_pass\": true, \"foot_gap_to_observed_floor_m\": [-0.0043, -0.019, 0.0024, 0.0066], \"all_four_feet_within_5cm\": true, \"straight_insertion\": {\"pass\": true, \"samples\": 37, \"start_x_m\": -0.5738, \"minimum_sampled_clearance_m\": 0.022}, \"scan_pass\": true, \"pass\": true, \"official_violations\": [], \"official_warnings\": []}}}<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+    "input_tokens": 1746,
+    "raw_output": "4",
+    "output_text": "4",
+    "output_token_ids": [
+      41
+    ],
+    "allowed_option_token_ids": {
+      "38": 1,
+      "39": 2,
+      "40": 3,
+      "41": 4
+    },
+    "option_choice_scores": {
+      "1": 19.75,
+      "2": 18.0,
+      "3": 19.75,
+      "4": 23.875
+    },
+    "choice": 4,
+    "max_new_tokens": 1,
+    "do_sample": false,
+    "inference_seconds": 0.2637231569999585,
+    "gpu_peak_allocated_mib": 4970.01708984375,
+    "gpu_peak_reserved_mib": 5068.0
+  },
+  {
+    "asset": "shark",
+    "round": 1,
+    "mode": "free_pose",
+    "pose": null,
+    "validation": null,
+    "feedback_for_next_round": {
+      "format_error": "Previous complete reply did not contain a usable six-number JSON pose."
+    },
+    "input_messages": [
+      {
+        "role": "system",
+        "content": "You generate placements for a room geometry verifier. Follow the requested output format exactly."
+      },
+      {
+        "role": "user",
+        "content": "椅子靠進去桌子底下，並且鯊魚跟狗放在床上。依驗證器的回饋迭代修正。\nAsset: shark. Place flat on the scanned mattress, dorsal fin up, in the high-Y half to leave the low-Y half for the dog. Stay inside the mattress and in good contact with no points more than 0.02 m below the measured surface.\nPositions are scan-world metres; Z is up. Rotations are XYZ Euler degrees. Return one JSON array [x,y,z,roll,pitch,yaw].\nScan observations: {\"room_boundary_xy_m\": [[-2.652, -0.395], [0.423, -0.395], [0.423, 3.105], [-0.477, 3.105], [-0.477, 4.505], [-2.652, 4.505]], \"object_size_xyz_m\": [0.5, 0.2602, 0.362], \"placed_objects\": {\"single_chair\": {\"center\": [-0.2139, 2.7414, 0.4141], \"rotation\": [0.0, 0.0, 0.0]}}, \"mattress_bounds_xy_m\": [[-2.61, -0.26], [-1.58, 1.72]], \"mattress_observed_z_quantiles_m\": [0.604, 0.718, 0.862], \"canonical_upright_rotation_deg\": [0, 0, 0]}"
+      }
+    ],
+    "rendered_input": "<s><|im_start|>system\nYou generate placements for a room geometry verifier. Follow the requested output format exactly.<|im_end|>\n<|im_start|>user\n椅子靠進去桌子底下，並且鯊魚跟狗放在床上。依驗證器的回饋迭代修正。\nAsset: shark. Place flat on the scanned mattress, dorsal fin up, in the high-Y half to leave the low-Y half for the dog. Stay inside the mattress and in good contact with no points more than 0.02 m below the measured surface.\nPositions are scan-world metres; Z is up. Rotations are XYZ Euler degrees. Return one JSON array [x,y,z,roll,pitch,yaw].\nScan observations: {\"room_boundary_xy_m\": [[-2.652, -0.395], [0.423, -0.395], [0.423, 3.105], [-0.477, 3.105], [-0.477, 4.505], [-2.652, 4.505]], \"object_size_xyz_m\": [0.5, 0.2602, 0.362], \"placed_objects\": {\"single_chair\": {\"center\": [-0.2139, 2.7414, 0.4141], \"rotation\": [0.0, 0.0, 0.0]}}, \"mattress_bounds_xy_m\": [[-2.61, -0.26], [-1.58, 1.72]], \"mattress_observed_z_quantiles_m\": [0.604, 0.718, 0.862], \"canonical_upright_rotation_deg\": [0, 0, 0]}<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+    "input_tokens": 368,
+    "raw_output": "```json\n[\n  {\"x\": -0.2139, \"y\": 2.7414, \"z\": 0.4141, \"roll\": 0.0, \"pitch\": 0.0, \"yaw\": 0.0}\n]\n```<|im_end|>",
+    "output_text": "```json\n[\n  {\"x\": -0.2139, \"y\": 2.7414, \"z\": 0.4141, \"roll\": 0.0, \"pitch\": 0.0, \"yaw\": 0.0}\n]\n```",
+    "output_token_ids": [
+      1746,
+      39310,
+      220,
+      98848,
+      242,
+      5163,
+      109,
+      977,
+      442,
+      37,
+      35,
+      9075,
+      46,
+      33,
+      458,
+      110,
+      977,
+      242,
+      39,
+      35,
+      17837,
+      41,
+      33,
+      458,
+      111,
+      977,
+      242,
+      37,
+      35,
+      10977,
+      38,
+      33,
+      458,
+      3124,
+      977,
+      242,
+      37,
+      35,
+      37,
+      33,
+      458,
+      77011,
+      977,
+      242,
+      37,
+      35,
+      37,
+      33,
+      458,
+      110,
+      1707,
+      977,
+      242,
+      37,
+      35,
+      37,
+      1534,
+      1618,
+      1746,
+      130073
+    ],
+    "allowed_option_token_ids": null,
+    "option_choice_scores": null,
+    "choice": null,
+    "max_new_tokens": 110,
+    "do_sample": false,
+    "inference_seconds": 1.7172973520000596,
+    "gpu_peak_allocated_mib": 4842.43505859375,
+    "gpu_peak_reserved_mib": 5068.0
+  },
+  {
+    "asset": "shark",
+    "round": 2,
+    "mode": "free_pose_with_feedback",
+    "pose": {
+      "center": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "validation": {
+      "kind": "on_mattress",
+      "footprint_sample_inside_ratio": 0.0,
+      "contact_ratio": 0.0,
+      "penetration_ratio": 0.0,
+      "tilt_deg": 0.0,
+      "observed_mattress_coverage": 0.0,
+      "room_boundary_ok": true,
+      "pair": {
+        "single_chair": {
+          "projected_edge_gap_m": 2.354554680835344,
+          "overlap_voxels_2cm": 0,
+          "pass": true
+        }
+      },
+      "scanned_relation_pass": false,
+      "bottom_median_gap_m": null,
+      "bottom_min_gap_m": null,
+      "scan_pass": false,
+      "official_validator": {
+        "valid": false,
+        "errors": [
+          "below_ground"
+        ],
+        "warnings": [
+          "object_floating"
+        ],
+        "details": {
+          "collision": {
+            "has_collision": false,
+            "colliding_objects": [],
+            "collision_ratio": 0.0
+          },
+          "boundary": {
+            "within_boundary": true,
+            "overflow_area": 0.0,
+            "outside_ratio": 0.0,
+            "footprint_area": 0.1300792491920003
+          },
+          "height": {
+            "valid": false,
+            "reason": "below_ground",
+            "object_top": 0.18098312407554717,
+            "object_bottom": -0.18098312407554717,
+            "scene_height": 2.5600000000000005
+          },
+          "floating": {
+            "is_floating": true,
+            "is_sinking": true,
+            "support_ratio": 0.6206,
+            "median_gap": -0.1485,
+            "ground_contact": false,
+            "bottom_z": -0.18098312407554717
+          }
+        }
+      },
+      "pass": false,
+      "validator_seconds": 0.18421662900004776
+    },
+    "feedback_for_next_round": {
+      "previous_pose": {
+        "center": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "measurements": {
+        "kind": "on_mattress",
+        "footprint_sample_inside_ratio": 0.0,
+        "contact_ratio": 0.0,
+        "penetration_ratio": 0.0,
+        "tilt_deg": 0.0,
+        "observed_mattress_coverage": 0.0,
+        "room_boundary_ok": true,
+        "pair": {
+          "single_chair": {
+            "projected_edge_gap_m": 2.3546,
+            "overlap_voxels_2cm": 0,
+            "pass": true
+          }
+        },
+        "scanned_relation_pass": false,
+        "bottom_median_gap_m": null,
+        "bottom_min_gap_m": null,
+        "scan_pass": false,
+        "pass": false,
+        "official_violations": [
+          "below_ground"
+        ],
+        "official_warnings": [
+          "object_floating"
+        ]
+      }
+    },
+    "input_messages": [
+      {
+        "role": "system",
+        "content": "You generate placements for a room geometry verifier. Follow the requested output format exactly."
+      },
+      {
+        "role": "user",
+        "content": "椅子靠進去桌子底下，並且鯊魚跟狗放在床上。依驗證器的回饋迭代修正。\nAsset: shark. Place flat on the scanned mattress, dorsal fin up, in the high-Y half to leave the low-Y half for the dog. Stay inside the mattress and in good contact with no points more than 0.02 m below the measured surface.\nPositions are scan-world metres; Z is up. Rotations are XYZ Euler degrees. Return one JSON array [x,y,z,roll,pitch,yaw].\nScan observations: {\"room_boundary_xy_m\": [[-2.652, -0.395], [0.423, -0.395], [0.423, 3.105], [-0.477, 3.105], [-0.477, 4.505], [-2.652, 4.505]], \"object_size_xyz_m\": [0.5, 0.2602, 0.362], \"placed_objects\": {\"single_chair\": {\"center\": [-0.2139, 2.7414, 0.4141], \"rotation\": [0.0, 0.0, 0.0]}}, \"mattress_bounds_xy_m\": [[-2.61, -0.26], [-1.58, 1.72]], \"mattress_observed_z_quantiles_m\": [0.604, 0.718, 0.862], \"canonical_upright_rotation_deg\": [0, 0, 0]}\nVerifier feedback from round 1: {\"format_error\": \"Previous complete reply did not contain a usable six-number JSON pose.\"}\nRevise the previous numeric pose to pass all tests. If it already passes, return a verified pose."
+      }
+    ],
+    "rendered_input": "<s><|im_start|>system\nYou generate placements for a room geometry verifier. Follow the requested output format exactly.<|im_end|>\n<|im_start|>user\n椅子靠進去桌子底下，並且鯊魚跟狗放在床上。依驗證器的回饋迭代修正。\nAsset: shark. Place flat on the scanned mattress, dorsal fin up, in the high-Y half to leave the low-Y half for the dog. Stay inside the mattress and in good contact with no points more than 0.02 m below the measured surface.\nPositions are scan-world metres; Z is up. Rotations are XYZ Euler degrees. Return one JSON array [x,y,z,roll,pitch,yaw].\nScan observations: {\"room_boundary_xy_m\": [[-2.652, -0.395], [0.423, -0.395], [0.423, 3.105], [-0.477, 3.105], [-0.477, 4.505], [-2.652, 4.505]], \"object_size_xyz_m\": [0.5, 0.2602, 0.362], \"placed_objects\": {\"single_chair\": {\"center\": [-0.2139, 2.7414, 0.4141], \"rotation\": [0.0, 0.0, 0.0]}}, \"mattress_bounds_xy_m\": [[-2.61, -0.26], [-1.58, 1.72]], \"mattress_observed_z_quantiles_m\": [0.604, 0.718, 0.862], \"canonical_upright_rotation_deg\": [0, 0, 0]}\nVerifier feedback from round 1: {\"format_error\": \"Previous complete reply did not contain a usable six-number JSON pose.\"}\nRevise the previous numeric pose to pass all tests. If it already passes, return a verified pose.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+    "input_tokens": 416,
+    "raw_output": "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0]<|im_end|>",
+    "output_text": "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0]",
+    "output_token_ids": [
+      80,
+      37,
+      35,
+      37,
+      33,
+      242,
+      37,
+      35,
+      37,
+      33,
+      242,
+      37,
+      35,
+      37,
+      33,
+      242,
+      37,
+      35,
+      37,
+      33,
+      242,
+      37,
+      35,
+      37,
+      33,
+      242,
+      37,
+      35,
+      37,
+      82,
+      130073
+    ],
+    "allowed_option_token_ids": null,
+    "option_choice_scores": null,
+    "choice": null,
+    "max_new_tokens": 110,
+    "do_sample": false,
+    "inference_seconds": 0.9465361420000136,
+    "gpu_peak_allocated_mib": 4847.6171875,
+    "gpu_peak_reserved_mib": 5068.0
+  },
+  {
+    "asset": "shark",
+    "round": 3,
+    "mode": "choose_verified_correction",
+    "pose": {
+      "center": [
+        -2.2149999999999985,
+        1.123,
+        0.8007070378731006
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "validation": {
+      "kind": "on_mattress",
+      "footprint_sample_inside_ratio": 1.0,
+      "contact_ratio": 1.0,
+      "penetration_ratio": 0.0,
+      "tilt_deg": 0.0,
+      "observed_mattress_coverage": 1.0,
+      "room_boundary_ok": true,
+      "pair": {
+        "single_chair": {
+          "projected_edge_gap_m": 2.0053802251095325,
+          "overlap_voxels_2cm": 0,
+          "pass": true
+        }
+      },
+      "scanned_relation_pass": true,
+      "bottom_median_gap_m": 0.017100455724891273,
+      "bottom_min_gap_m": 0.0011166311590036226,
+      "scan_pass": true,
+      "official_validator": {
+        "valid": true,
+        "errors": [],
+        "warnings": [],
+        "details": {
+          "collision": {
+            "has_collision": false,
+            "colliding_objects": [],
+            "collision_ratio": 0.0
+          },
+          "boundary": {
+            "within_boundary": true,
+            "overflow_area": 0.0,
+            "outside_ratio": 0.0,
+            "footprint_area": 0.13007924919200042
+          },
+          "height": {
+            "valid": true,
+            "object_top": 0.9816901619486478,
+            "object_bottom": 0.6197239137975534,
+            "scene_height": 2.5600000000000005
+          },
+          "floating": {
+            "is_floating": false,
+            "is_sinking": false,
+            "support_ratio": 1.0,
+            "median_gap": 0.0089,
+            "ground_contact": false,
+            "bottom_z": 0.6197239137975534
+          }
+        }
+      },
+      "pass": true,
+      "validator_seconds": 0.31392820300015956
+    },
+    "candidate_offsets_tested": 7,
+    "unrounded_candidate_options": [
+      {
+        "pose": {
+          "center": [
+            -2.2149999999999985,
+            1.088,
+            0.8007070378731006
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "checks": {
+          "kind": "on_mattress",
+          "footprint_sample_inside_ratio": 1.0,
+          "contact_ratio": 1.0,
+          "penetration_ratio": 0.0,
+          "tilt_deg": 0.0,
+          "observed_mattress_coverage": 1.0,
+          "room_boundary_ok": true,
+          "pair": {
+            "single_chair": {
+              "projected_edge_gap_m": 2.0285545290281863,
+              "overlap_voxels_2cm": 0,
+              "pass": true
+            }
+          },
+          "scanned_relation_pass": true,
+          "bottom_median_gap_m": 0.012436179150046578,
+          "bottom_min_gap_m": -0.007340075841728799,
+          "scan_pass": true,
+          "official_validator": {
+            "valid": true,
+            "errors": [],
+            "warnings": [],
+            "details": {
+              "collision": {
+                "has_collision": false,
+                "colliding_objects": [],
+                "collision_ratio": 0.0
+              },
+              "boundary": {
+                "within_boundary": true,
+                "overflow_area": 0.0,
+                "outside_ratio": 0.0,
+                "footprint_area": 0.13007924919200042
+              },
+              "height": {
+                "valid": true,
+                "object_top": 0.9816901619486478,
+                "object_bottom": 0.6197239137975534,
+                "scene_height": 2.5600000000000005
+              },
+              "floating": {
+                "is_floating": false,
+                "is_sinking": false,
+                "support_ratio": 1.0,
+                "median_gap": 0.0043,
+                "ground_contact": false,
+                "bottom_z": 0.6197239137975534
+              }
+            }
+          },
+          "pass": true,
+          "validator_seconds": 0.3198484560000452
+        }
+      },
+      {
+        "pose": {
+          "center": [
+            -2.2149999999999985,
+            1.088,
+            0.7927070378731006
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "checks": {
+          "kind": "on_mattress",
+          "footprint_sample_inside_ratio": 1.0,
+          "contact_ratio": 0.9998,
+          "penetration_ratio": 0.0,
+          "tilt_deg": 0.0,
+          "observed_mattress_coverage": 1.0,
+          "room_boundary_ok": true,
+          "pair": {
+            "single_chair": {
+              "projected_edge_gap_m": 2.0285545290281863,
+              "overlap_voxels_2cm": 0,
+              "pass": true
+            }
+          },
+          "scanned_relation_pass": true,
+          "bottom_median_gap_m": 0.004436179150046571,
+          "bottom_min_gap_m": -0.015340075841728806,
+          "scan_pass": true,
+          "official_validator": {
+            "valid": true,
+            "errors": [],
+            "warnings": [],
+            "details": {
+              "collision": {
+                "has_collision": false,
+                "colliding_objects": [],
+                "collision_ratio": 0.0
+              },
+              "boundary": {
+                "within_boundary": true,
+                "overflow_area": 0.0,
+                "outside_ratio": 0.0,
+                "footprint_area": 0.13007924919200042
+              },
+              "height": {
+                "valid": true,
+                "object_top": 0.9736901619486478,
+                "object_bottom": 0.6117239137975534,
+                "scene_height": 2.5600000000000005
+              },
+              "floating": {
+                "is_floating": false,
+                "is_sinking": false,
+                "support_ratio": 1.0,
+                "median_gap": -0.0037,
+                "ground_contact": false,
+                "bottom_z": 0.6117239137975534
+              }
+            }
+          },
+          "pass": true,
+          "validator_seconds": 0.322768017000044
+        }
+      },
+      {
+        "pose": {
+          "center": [
+            -2.2149999999999985,
+            1.088,
+            0.8087070378731006
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "checks": {
+          "kind": "on_mattress",
+          "footprint_sample_inside_ratio": 1.0,
+          "contact_ratio": 1.0,
+          "penetration_ratio": 0.0,
+          "tilt_deg": 0.0,
+          "observed_mattress_coverage": 1.0,
+          "room_boundary_ok": true,
+          "pair": {
+            "single_chair": {
+              "projected_edge_gap_m": 2.0285545290281863,
+              "overlap_voxels_2cm": 0,
+              "pass": true
+            }
+          },
+          "scanned_relation_pass": true,
+          "bottom_median_gap_m": 0.020436179150046585,
+          "bottom_min_gap_m": 0.0006599241582712079,
+          "scan_pass": true,
+          "official_validator": {
+            "valid": true,
+            "errors": [],
+            "warnings": [],
+            "details": {
+              "collision": {
+                "has_collision": false,
+                "colliding_objects": [],
+                "collision_ratio": 0.0
+              },
+              "boundary": {
+                "within_boundary": true,
+                "overflow_area": 0.0,
+                "outside_ratio": 0.0,
+                "footprint_area": 0.13007924919200042
+              },
+              "height": {
+                "valid": true,
+                "object_top": 0.9896901619486478,
+                "object_bottom": 0.6277239137975534,
+                "scene_height": 2.5600000000000005
+              },
+              "floating": {
+                "is_floating": false,
+                "is_sinking": false,
+                "support_ratio": 1.0,
+                "median_gap": 0.0123,
+                "ground_contact": false,
+                "bottom_z": 0.6277239137975534
+              }
+            }
+          },
+          "pass": true,
+          "validator_seconds": 0.22124808199987456
+        }
+      },
+      {
+        "pose": {
+          "center": [
+            -2.2149999999999985,
+            1.123,
+            0.8007070378731006
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "checks": {
+          "kind": "on_mattress",
+          "footprint_sample_inside_ratio": 1.0,
+          "contact_ratio": 1.0,
+          "penetration_ratio": 0.0,
+          "tilt_deg": 0.0,
+          "observed_mattress_coverage": 1.0,
+          "room_boundary_ok": true,
+          "pair": {
+            "single_chair": {
+              "projected_edge_gap_m": 2.0053802251095325,
+              "overlap_voxels_2cm": 0,
+              "pass": true
+            }
+          },
+          "scanned_relation_pass": true,
+          "bottom_median_gap_m": 0.017100455724891273,
+          "bottom_min_gap_m": 0.0011166311590036226,
+          "scan_pass": true,
+          "official_validator": {
+            "valid": true,
+            "errors": [],
+            "warnings": [],
+            "details": {
+              "collision": {
+                "has_collision": false,
+                "colliding_objects": [],
+                "collision_ratio": 0.0
+              },
+              "boundary": {
+                "within_boundary": true,
+                "overflow_area": 0.0,
+                "outside_ratio": 0.0,
+                "footprint_area": 0.13007924919200042
+              },
+              "height": {
+                "valid": true,
+                "object_top": 0.9816901619486478,
+                "object_bottom": 0.6197239137975534,
+                "scene_height": 2.5600000000000005
+              },
+              "floating": {
+                "is_floating": false,
+                "is_sinking": false,
+                "support_ratio": 1.0,
+                "median_gap": 0.0089,
+                "ground_contact": false,
+                "bottom_z": 0.6197239137975534
+              }
+            }
+          },
+          "pass": true,
+          "validator_seconds": 0.3052705730001435
+        }
+      }
+    ],
+    "input_messages": [
+      {
+        "role": "system",
+        "content": "You generate placements for a room geometry verifier. Follow the requested output format exactly."
+      },
+      {
+        "role": "user",
+        "content": "椅子靠進去桌子底下，並且鯊魚跟狗放在床上。依驗證器的回饋迭代修正。\nAsset: shark. Place flat on the scanned mattress, dorsal fin up, in the high-Y half to leave the low-Y half for the dog. Stay inside the mattress and in good contact with no points more than 0.02 m below the measured surface.\nPrevious verifier feedback: {\"previous_pose\": {\"center\": [0.0, 0.0, 0.0], \"rotation\": [0.0, 0.0, 0.0]}, \"measurements\": {\"kind\": \"on_mattress\", \"footprint_sample_inside_ratio\": 0.0, \"contact_ratio\": 0.0, \"penetration_ratio\": 0.0, \"tilt_deg\": 0.0, \"observed_mattress_coverage\": 0.0, \"room_boundary_ok\": true, \"pair\": {\"single_chair\": {\"projected_edge_gap_m\": 2.3546, \"overlap_voxels_2cm\": 0, \"pass\": true}}, \"scanned_relation_pass\": false, \"bottom_median_gap_m\": null, \"bottom_min_gap_m\": null, \"scan_pass\": false, \"pass\": false, \"official_violations\": [\"below_ground\"], \"official_warnings\": [\"object_floating\"]}}\nChoose the best verified correction from these distinct options. Use their measurements to decide. Return its numeric option ID only.\nOptions: {\"1\": {\"verified_pose\": {\"center\": [-2.215, 1.088, 0.8007], \"rotation\": [0.0, 0.0, 0.0]}, \"relative_to_previous_pose\": {\"center_delta_m\": [-2.215, 1.088, 0.8007], \"rotation_delta_deg\": [0.0, 0.0, 0.0]}, \"measurements\": {\"kind\": \"on_mattress\", \"footprint_sample_inside_ratio\": 1.0, \"contact_ratio\": 1.0, \"penetration_ratio\": 0.0, \"tilt_deg\": 0.0, \"observed_mattress_coverage\": 1.0, \"room_boundary_ok\": true, \"pair\": {\"single_chair\": {\"projected_edge_gap_m\": 2.0286, \"overlap_voxels_2cm\": 0, \"pass\": true}}, \"scanned_relation_pass\": true, \"bottom_median_gap_m\": 0.0124, \"bottom_min_gap_m\": -0.0073, \"scan_pass\": true, \"pass\": true, \"official_violations\": [], \"official_warnings\": []}}, \"2\": {\"verified_pose\": {\"center\": [-2.215, 1.088, 0.7927], \"rotation\": [0.0, 0.0, 0.0]}, \"relative_to_previous_pose\": {\"center_delta_m\": [-2.215, 1.088, 0.7927], \"rotation_delta_deg\": [0.0, 0.0, 0.0]}, \"measurements\": {\"kind\": \"on_mattress\", \"footprint_sample_inside_ratio\": 1.0, \"contact_ratio\": 0.9998, \"penetration_ratio\": 0.0, \"tilt_deg\": 0.0, \"observed_mattress_coverage\": 1.0, \"room_boundary_ok\": true, \"pair\": {\"single_chair\": {\"projected_edge_gap_m\": 2.0286, \"overlap_voxels_2cm\": 0, \"pass\": true}}, \"scanned_relation_pass\": true, \"bottom_median_gap_m\": 0.0044, \"bottom_min_gap_m\": -0.0153, \"scan_pass\": true, \"pass\": true, \"official_violations\": [], \"official_warnings\": []}}, \"3\": {\"verified_pose\": {\"center\": [-2.215, 1.088, 0.8087], \"rotation\": [0.0, 0.0, 0.0]}, \"relative_to_previous_pose\": {\"center_delta_m\": [-2.215, 1.088, 0.8087], \"rotation_delta_deg\": [0.0, 0.0, 0.0]}, \"measurements\": {\"kind\": \"on_mattress\", \"footprint_sample_inside_ratio\": 1.0, \"contact_ratio\": 1.0, \"penetration_ratio\": 0.0, \"tilt_deg\": 0.0, \"observed_mattress_coverage\": 1.0, \"room_boundary_ok\": true, \"pair\": {\"single_chair\": {\"projected_edge_gap_m\": 2.0286, \"overlap_voxels_2cm\": 0, \"pass\": true}}, \"scanned_relation_pass\": true, \"bottom_median_gap_m\": 0.0204, \"bottom_min_gap_m\": 0.0007, \"scan_pass\": true, \"pass\": true, \"official_violations\": [], \"official_warnings\": []}}, \"4\": {\"verified_pose\": {\"center\": [-2.215, 1.123, 0.8007], \"rotation\": [0.0, 0.0, 0.0]}, \"relative_to_previous_pose\": {\"center_delta_m\": [-2.215, 1.123, 0.8007], \"rotation_delta_deg\": [0.0, 0.0, 0.0]}, \"measurements\": {\"kind\": \"on_mattress\", \"footprint_sample_inside_ratio\": 1.0, \"contact_ratio\": 1.0, \"penetration_ratio\": 0.0, \"tilt_deg\": 0.0, \"observed_mattress_coverage\": 1.0, \"room_boundary_ok\": true, \"pair\": {\"single_chair\": {\"projected_edge_gap_m\": 2.0054, \"overlap_voxels_2cm\": 0, \"pass\": true}}, \"scanned_relation_pass\": true, \"bottom_median_gap_m\": 0.0171, \"bottom_min_gap_m\": 0.0011, \"scan_pass\": true, \"pass\": true, \"official_violations\": [], \"official_warnings\": []}}}"
+      }
+    ],
+    "rendered_input": "<s><|im_start|>system\nYou generate placements for a room geometry verifier. Follow the requested output format exactly.<|im_end|>\n<|im_start|>user\n椅子靠進去桌子底下，並且鯊魚跟狗放在床上。依驗證器的回饋迭代修正。\nAsset: shark. Place flat on the scanned mattress, dorsal fin up, in the high-Y half to leave the low-Y half for the dog. Stay inside the mattress and in good contact with no points more than 0.02 m below the measured surface.\nPrevious verifier feedback: {\"previous_pose\": {\"center\": [0.0, 0.0, 0.0], \"rotation\": [0.0, 0.0, 0.0]}, \"measurements\": {\"kind\": \"on_mattress\", \"footprint_sample_inside_ratio\": 0.0, \"contact_ratio\": 0.0, \"penetration_ratio\": 0.0, \"tilt_deg\": 0.0, \"observed_mattress_coverage\": 0.0, \"room_boundary_ok\": true, \"pair\": {\"single_chair\": {\"projected_edge_gap_m\": 2.3546, \"overlap_voxels_2cm\": 0, \"pass\": true}}, \"scanned_relation_pass\": false, \"bottom_median_gap_m\": null, \"bottom_min_gap_m\": null, \"scan_pass\": false, \"pass\": false, \"official_violations\": [\"below_ground\"], \"official_warnings\": [\"object_floating\"]}}\nChoose the best verified correction from these distinct options. Use their measurements to decide. Return its numeric option ID only.\nOptions: {\"1\": {\"verified_pose\": {\"center\": [-2.215, 1.088, 0.8007], \"rotation\": [0.0, 0.0, 0.0]}, \"relative_to_previous_pose\": {\"center_delta_m\": [-2.215, 1.088, 0.8007], \"rotation_delta_deg\": [0.0, 0.0, 0.0]}, \"measurements\": {\"kind\": \"on_mattress\", \"footprint_sample_inside_ratio\": 1.0, \"contact_ratio\": 1.0, \"penetration_ratio\": 0.0, \"tilt_deg\": 0.0, \"observed_mattress_coverage\": 1.0, \"room_boundary_ok\": true, \"pair\": {\"single_chair\": {\"projected_edge_gap_m\": 2.0286, \"overlap_voxels_2cm\": 0, \"pass\": true}}, \"scanned_relation_pass\": true, \"bottom_median_gap_m\": 0.0124, \"bottom_min_gap_m\": -0.0073, \"scan_pass\": true, \"pass\": true, \"official_violations\": [], \"official_warnings\": []}}, \"2\": {\"verified_pose\": {\"center\": [-2.215, 1.088, 0.7927], \"rotation\": [0.0, 0.0, 0.0]}, \"relative_to_previous_pose\": {\"center_delta_m\": [-2.215, 1.088, 0.7927], \"rotation_delta_deg\": [0.0, 0.0, 0.0]}, \"measurements\": {\"kind\": \"on_mattress\", \"footprint_sample_inside_ratio\": 1.0, \"contact_ratio\": 0.9998, \"penetration_ratio\": 0.0, \"tilt_deg\": 0.0, \"observed_mattress_coverage\": 1.0, \"room_boundary_ok\": true, \"pair\": {\"single_chair\": {\"projected_edge_gap_m\": 2.0286, \"overlap_voxels_2cm\": 0, \"pass\": true}}, \"scanned_relation_pass\": true, \"bottom_median_gap_m\": 0.0044, \"bottom_min_gap_m\": -0.0153, \"scan_pass\": true, \"pass\": true, \"official_violations\": [], \"official_warnings\": []}}, \"3\": {\"verified_pose\": {\"center\": [-2.215, 1.088, 0.8087], \"rotation\": [0.0, 0.0, 0.0]}, \"relative_to_previous_pose\": {\"center_delta_m\": [-2.215, 1.088, 0.8087], \"rotation_delta_deg\": [0.0, 0.0, 0.0]}, \"measurements\": {\"kind\": \"on_mattress\", \"footprint_sample_inside_ratio\": 1.0, \"contact_ratio\": 1.0, \"penetration_ratio\": 0.0, \"tilt_deg\": 0.0, \"observed_mattress_coverage\": 1.0, \"room_boundary_ok\": true, \"pair\": {\"single_chair\": {\"projected_edge_gap_m\": 2.0286, \"overlap_voxels_2cm\": 0, \"pass\": true}}, \"scanned_relation_pass\": true, \"bottom_median_gap_m\": 0.0204, \"bottom_min_gap_m\": 0.0007, \"scan_pass\": true, \"pass\": true, \"official_violations\": [], \"official_warnings\": []}}, \"4\": {\"verified_pose\": {\"center\": [-2.215, 1.123, 0.8007], \"rotation\": [0.0, 0.0, 0.0]}, \"relative_to_previous_pose\": {\"center_delta_m\": [-2.215, 1.123, 0.8007], \"rotation_delta_deg\": [0.0, 0.0, 0.0]}, \"measurements\": {\"kind\": \"on_mattress\", \"footprint_sample_inside_ratio\": 1.0, \"contact_ratio\": 1.0, \"penetration_ratio\": 0.0, \"tilt_deg\": 0.0, \"observed_mattress_coverage\": 1.0, \"room_boundary_ok\": true, \"pair\": {\"single_chair\": {\"projected_edge_gap_m\": 2.0054, \"overlap_voxels_2cm\": 0, \"pass\": true}}, \"scanned_relation_pass\": true, \"bottom_median_gap_m\": 0.0171, \"bottom_min_gap_m\": 0.0011, \"scan_pass\": true, \"pass\": true, \"official_violations\": [], \"official_warnings\": []}}}<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+    "input_tokens": 1476,
+    "raw_output": "4",
+    "output_text": "4",
+    "output_token_ids": [
+      41
+    ],
+    "allowed_option_token_ids": {
+      "38": 1,
+      "39": 2,
+      "40": 3,
+      "41": 4
+    },
+    "option_choice_scores": {
+      "1": 18.875,
+      "2": 20.75,
+      "3": 19.625,
+      "4": 22.125
+    },
+    "choice": 4,
+    "max_new_tokens": 1,
+    "do_sample": false,
+    "inference_seconds": 0.22590730000001713,
+    "gpu_peak_allocated_mib": 4945.07470703125,
+    "gpu_peak_reserved_mib": 5068.0
+  },
+  {
+    "asset": "dog",
+    "round": 1,
+    "mode": "free_pose",
+    "pose": null,
+    "validation": null,
+    "feedback_for_next_round": {
+      "format_error": "Previous complete reply did not contain a usable six-number JSON pose."
+    },
+    "input_messages": [
+      {
+        "role": "system",
+        "content": "You generate placements for a room geometry verifier. Follow the requested output format exactly."
+      },
+      {
+        "role": "user",
+        "content": "椅子靠進去桌子底下，並且鯊魚跟狗放在床上。依驗證器的回饋迭代修正。\nAsset: dog. Keep the dog upright, 0.40 m tall, on the low-Y half of the mattress, separate from the shark by at least 0.05 m in XY. Keep the whole footprint inside and in contact with no points more than 0.02 m below the measured surface.\nPositions are scan-world metres; Z is up. Rotations are XYZ Euler degrees. Return one JSON array [x,y,z,roll,pitch,yaw].\nScan observations: {\"room_boundary_xy_m\": [[-2.652, -0.395], [0.423, -0.395], [0.423, 3.105], [-0.477, 3.105], [-0.477, 4.505], [-2.652, 4.505]], \"object_size_xyz_m\": [0.4154, 0.7267, 0.4], \"placed_objects\": {\"single_chair\": {\"center\": [-0.2139, 2.7414, 0.4141], \"rotation\": [0.0, 0.0, 0.0]}, \"shark\": {\"center\": [-2.215, 1.123, 0.8007], \"rotation\": [0.0, 0.0, 0.0]}}, \"mattress_bounds_xy_m\": [[-2.61, -0.26], [-1.58, 1.72]], \"mattress_observed_z_quantiles_m\": [0.604, 0.718, 0.862], \"canonical_upright_rotation_deg\": [0, 0, 0]}"
+      }
+    ],
+    "rendered_input": "<s><|im_start|>system\nYou generate placements for a room geometry verifier. Follow the requested output format exactly.<|im_end|>\n<|im_start|>user\n椅子靠進去桌子底下，並且鯊魚跟狗放在床上。依驗證器的回饋迭代修正。\nAsset: dog. Keep the dog upright, 0.40 m tall, on the low-Y half of the mattress, separate from the shark by at least 0.05 m in XY. Keep the whole footprint inside and in contact with no points more than 0.02 m below the measured surface.\nPositions are scan-world metres; Z is up. Rotations are XYZ Euler degrees. Return one JSON array [x,y,z,roll,pitch,yaw].\nScan observations: {\"room_boundary_xy_m\": [[-2.652, -0.395], [0.423, -0.395], [0.423, 3.105], [-0.477, 3.105], [-0.477, 4.505], [-2.652, 4.505]], \"object_size_xyz_m\": [0.4154, 0.7267, 0.4], \"placed_objects\": {\"single_chair\": {\"center\": [-0.2139, 2.7414, 0.4141], \"rotation\": [0.0, 0.0, 0.0]}, \"shark\": {\"center\": [-2.215, 1.123, 0.8007], \"rotation\": [0.0, 0.0, 0.0]}}, \"mattress_bounds_xy_m\": [[-2.61, -0.26], [-1.58, 1.72]], \"mattress_observed_z_quantiles_m\": [0.604, 0.718, 0.862], \"canonical_upright_rotation_deg\": [0, 0, 0]}<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+    "input_tokens": 420,
+    "raw_output": "```json\n[\n  {\"x\": -2.215, \"y\": 1.123, \"z\": 0.8007, \"roll\": 0.0, \"pitch\": 0.0, \"yaw\": 0.0}\n]\n```<|im_end|>",
+    "output_text": "```json\n[\n  {\"x\": -2.215, \"y\": 1.123, \"z\": 0.8007, \"roll\": 0.0, \"pitch\": 0.0, \"yaw\": 0.0}\n]\n```",
+    "output_token_ids": [
+      1746,
+      39310,
+      220,
+      98848,
+      242,
+      5163,
+      109,
+      977,
+      442,
+      39,
+      35,
+      8937,
+      33,
+      458,
+      110,
+      977,
+      242,
+      38,
+      35,
+      5645,
+      33,
+      458,
+      111,
+      977,
+      242,
+      37,
+      35,
+      5358,
+      44,
+      33,
+      458,
+      3124,
+      977,
+      242,
+      37,
+      35,
+      37,
+      33,
+      458,
+      77011,
+      977,
+      242,
+      37,
+      35,
+      37,
+      33,
+      458,
+      110,
+      1707,
+      977,
+      242,
+      37,
+      35,
+      37,
+      1534,
+      1618,
+      1746,
+      130073
+    ],
+    "allowed_option_token_ids": null,
+    "option_choice_scores": null,
+    "choice": null,
+    "max_new_tokens": 110,
+    "do_sample": false,
+    "inference_seconds": 1.6044432080000206,
+    "gpu_peak_allocated_mib": 4847.955078125,
+    "gpu_peak_reserved_mib": 5068.0
+  },
+  {
+    "asset": "dog",
+    "round": 2,
+    "mode": "free_pose_with_feedback",
+    "pose": {
+      "center": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "validation": {
+      "kind": "on_mattress",
+      "footprint_sample_inside_ratio": 0.0,
+      "contact_ratio": 0.0,
+      "penetration_ratio": 0.0,
+      "tilt_deg": 0.0,
+      "observed_mattress_coverage": 0.0,
+      "room_boundary_ok": true,
+      "pair": {
+        "single_chair": {
+          "projected_edge_gap_m": 2.1185957304987064,
+          "overlap_voxels_2cm": 0,
+          "pass": true
+        },
+        "shark": {
+          "projected_edge_gap_m": 2.0659814915232704,
+          "overlap_voxels_2cm": 0,
+          "pass": true
+        }
+      },
+      "scanned_relation_pass": false,
+      "bottom_median_gap_m": null,
+      "bottom_min_gap_m": null,
+      "scan_pass": false,
+      "official_validator": {
+        "valid": false,
+        "errors": [
+          "below_ground"
+        ],
+        "warnings": [
+          "object_floating"
+        ],
+        "details": {
+          "collision": {
+            "has_collision": false,
+            "colliding_objects": [],
+            "collision_ratio": 0.0
+          },
+          "boundary": {
+            "within_boundary": true,
+            "overflow_area": 0.0,
+            "outside_ratio": 0.0,
+            "footprint_area": 0.30183513093238035
+          },
+          "height": {
+            "valid": false,
+            "reason": "below_ground",
+            "object_top": 0.2,
+            "object_bottom": -0.2,
+            "scene_height": 2.5600000000000005
+          },
+          "floating": {
+            "is_floating": true,
+            "is_sinking": true,
+            "support_ratio": 0.5814,
+            "median_gap": -0.127,
+            "ground_contact": false,
+            "bottom_z": -0.2
+          }
+        }
+      },
+      "pass": false,
+      "validator_seconds": 0.3462944979999065
+    },
+    "feedback_for_next_round": {
+      "previous_pose": {
+        "center": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "measurements": {
+        "kind": "on_mattress",
+        "footprint_sample_inside_ratio": 0.0,
+        "contact_ratio": 0.0,
+        "penetration_ratio": 0.0,
+        "tilt_deg": 0.0,
+        "observed_mattress_coverage": 0.0,
+        "room_boundary_ok": true,
+        "pair": {
+          "single_chair": {
+            "projected_edge_gap_m": 2.1186,
+            "overlap_voxels_2cm": 0,
+            "pass": true
+          },
+          "shark": {
+            "projected_edge_gap_m": 2.066,
+            "overlap_voxels_2cm": 0,
+            "pass": true
+          }
+        },
+        "scanned_relation_pass": false,
+        "bottom_median_gap_m": null,
+        "bottom_min_gap_m": null,
+        "scan_pass": false,
+        "pass": false,
+        "official_violations": [
+          "below_ground"
+        ],
+        "official_warnings": [
+          "object_floating"
+        ]
+      }
+    },
+    "input_messages": [
+      {
+        "role": "system",
+        "content": "You generate placements for a room geometry verifier. Follow the requested output format exactly."
+      },
+      {
+        "role": "user",
+        "content": "椅子靠進去桌子底下，並且鯊魚跟狗放在床上。依驗證器的回饋迭代修正。\nAsset: dog. Keep the dog upright, 0.40 m tall, on the low-Y half of the mattress, separate from the shark by at least 0.05 m in XY. Keep the whole footprint inside and in contact with no points more than 0.02 m below the measured surface.\nPositions are scan-world metres; Z is up. Rotations are XYZ Euler degrees. Return one JSON array [x,y,z,roll,pitch,yaw].\nScan observations: {\"room_boundary_xy_m\": [[-2.652, -0.395], [0.423, -0.395], [0.423, 3.105], [-0.477, 3.105], [-0.477, 4.505], [-2.652, 4.505]], \"object_size_xyz_m\": [0.4154, 0.7267, 0.4], \"placed_objects\": {\"single_chair\": {\"center\": [-0.2139, 2.7414, 0.4141], \"rotation\": [0.0, 0.0, 0.0]}, \"shark\": {\"center\": [-2.215, 1.123, 0.8007], \"rotation\": [0.0, 0.0, 0.0]}}, \"mattress_bounds_xy_m\": [[-2.61, -0.26], [-1.58, 1.72]], \"mattress_observed_z_quantiles_m\": [0.604, 0.718, 0.862], \"canonical_upright_rotation_deg\": [0, 0, 0]}\nVerifier feedback from round 1: {\"format_error\": \"Previous complete reply did not contain a usable six-number JSON pose.\"}\nRevise the previous numeric pose to pass all tests. If it already passes, return a verified pose."
+      }
+    ],
+    "rendered_input": "<s><|im_start|>system\nYou generate placements for a room geometry verifier. Follow the requested output format exactly.<|im_end|>\n<|im_start|>user\n椅子靠進去桌子底下，並且鯊魚跟狗放在床上。依驗證器的回饋迭代修正。\nAsset: dog. Keep the dog upright, 0.40 m tall, on the low-Y half of the mattress, separate from the shark by at least 0.05 m in XY. Keep the whole footprint inside and in contact with no points more than 0.02 m below the measured surface.\nPositions are scan-world metres; Z is up. Rotations are XYZ Euler degrees. Return one JSON array [x,y,z,roll,pitch,yaw].\nScan observations: {\"room_boundary_xy_m\": [[-2.652, -0.395], [0.423, -0.395], [0.423, 3.105], [-0.477, 3.105], [-0.477, 4.505], [-2.652, 4.505]], \"object_size_xyz_m\": [0.4154, 0.7267, 0.4], \"placed_objects\": {\"single_chair\": {\"center\": [-0.2139, 2.7414, 0.4141], \"rotation\": [0.0, 0.0, 0.0]}, \"shark\": {\"center\": [-2.215, 1.123, 0.8007], \"rotation\": [0.0, 0.0, 0.0]}}, \"mattress_bounds_xy_m\": [[-2.61, -0.26], [-1.58, 1.72]], \"mattress_observed_z_quantiles_m\": [0.604, 0.718, 0.862], \"canonical_upright_rotation_deg\": [0, 0, 0]}\nVerifier feedback from round 1: {\"format_error\": \"Previous complete reply did not contain a usable six-number JSON pose.\"}\nRevise the previous numeric pose to pass all tests. If it already passes, return a verified pose.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+    "input_tokens": 468,
+    "raw_output": "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0]<|im_end|>",
+    "output_text": "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0]",
+    "output_token_ids": [
+      80,
+      37,
+      35,
+      37,
+      33,
+      242,
+      37,
+      35,
+      37,
+      33,
+      242,
+      37,
+      35,
+      37,
+      33,
+      242,
+      37,
+      35,
+      37,
+      33,
+      242,
+      37,
+      35,
+      37,
+      33,
+      242,
+      37,
+      35,
+      37,
+      82,
+      130073
+    ],
+    "allowed_option_token_ids": null,
+    "option_choice_scores": null,
+    "choice": null,
+    "max_new_tokens": 110,
+    "do_sample": false,
+    "inference_seconds": 0.8767813260001276,
+    "gpu_peak_allocated_mib": 4852.91845703125,
+    "gpu_peak_reserved_mib": 5068.0
+  },
+  {
+    "asset": "dog",
+    "round": 3,
+    "mode": "choose_verified_correction",
+    "pose": {
+      "center": [
+        -2.1449999999999982,
+        0.4930000000000001,
+        1.022361406491604
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        270.0
+      ]
+    },
+    "validation": {
+      "kind": "on_mattress",
+      "footprint_sample_inside_ratio": 1.0,
+      "contact_ratio": 0.5034,
+      "penetration_ratio": 0.0,
+      "tilt_deg": 0.0,
+      "observed_mattress_coverage": 1.0,
+      "room_boundary_ok": true,
+      "pair": {
+        "single_chair": {
+          "projected_edge_gap_m": 2.375096978328396,
+          "overlap_voxels_2cm": 0,
+          "pass": true
+        },
+        "shark": {
+          "projected_edge_gap_m": 0.31038973686737903,
+          "overlap_voxels_2cm": 0,
+          "pass": true
+        }
+      },
+      "scanned_relation_pass": true,
+      "bottom_median_gap_m": 0.04950770013345501,
+      "bottom_min_gap_m": -0.00796601078066006,
+      "scan_pass": true,
+      "official_validator": {
+        "valid": true,
+        "errors": [],
+        "warnings": [],
+        "details": {
+          "collision": {
+            "has_collision": false,
+            "colliding_objects": [],
+            "collision_ratio": 0.0
+          },
+          "boundary": {
+            "within_boundary": true,
+            "overflow_area": 0.0,
+            "outside_ratio": 0.0,
+            "footprint_area": 0.30183513093238035
+          },
+          "height": {
+            "valid": true,
+            "object_top": 1.222361406491604,
+            "object_bottom": 0.822361406491604,
+            "scene_height": 2.5600000000000005
+          },
+          "floating": {
+            "is_floating": false,
+            "is_sinking": false,
+            "support_ratio": 0.8966,
+            "median_gap": 0.0146,
+            "ground_contact": false,
+            "bottom_z": 0.822361406491604
+          }
+        }
+      },
+      "pass": true,
+      "validator_seconds": 0.4508318450000388
+    },
+    "candidate_offsets_tested": 7,
+    "unrounded_candidate_options": [
+      {
+        "pose": {
+          "center": [
+            -2.1449999999999982,
+            0.4580000000000001,
+            1.022361406491604
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            270.0
+          ]
+        },
+        "checks": {
+          "kind": "on_mattress",
+          "footprint_sample_inside_ratio": 1.0,
+          "contact_ratio": 0.384,
+          "penetration_ratio": 0.0,
+          "tilt_deg": 0.0,
+          "observed_mattress_coverage": 1.0,
+          "room_boundary_ok": true,
+          "pair": {
+            "single_chair": {
+              "projected_edge_gap_m": 2.4041389282100094,
+              "overlap_voxels_2cm": 0,
+              "pass": true
+            },
+            "shark": {
+              "projected_edge_gap_m": 0.3449470392898449,
+              "overlap_voxels_2cm": 0,
+              "pass": true
+            }
+          },
+          "scanned_relation_pass": true,
+          "bottom_median_gap_m": 0.10324197149023334,
+          "bottom_min_gap_m": -0.004126131862363325,
+          "scan_pass": true,
+          "official_validator": {
+            "valid": true,
+            "errors": [],
+            "warnings": [],
+            "details": {
+              "collision": {
+                "has_collision": false,
+                "colliding_objects": [],
+                "collision_ratio": 0.0
+              },
+              "boundary": {
+                "within_boundary": true,
+                "overflow_area": 0.0,
+                "outside_ratio": 0.0,
+                "footprint_area": 0.30183513093238035
+              },
+              "height": {
+                "valid": true,
+                "object_top": 1.222361406491604,
+                "object_bottom": 0.822361406491604,
+                "scene_height": 2.5600000000000005
+              },
+              "floating": {
+                "is_floating": false,
+                "is_sinking": false,
+                "support_ratio": 0.738,
+                "median_gap": 0.0271,
+                "ground_contact": false,
+                "bottom_z": 0.822361406491604
+              }
+            }
+          },
+          "pass": true,
+          "validator_seconds": 0.4286614580000787
+        }
+      },
+      {
+        "pose": {
+          "center": [
+            -2.1449999999999982,
+            0.4580000000000001,
+            1.014361406491604
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            270.0
+          ]
+        },
+        "checks": {
+          "kind": "on_mattress",
+          "footprint_sample_inside_ratio": 1.0,
+          "contact_ratio": 0.4072,
+          "penetration_ratio": 0.0,
+          "tilt_deg": 0.0,
+          "observed_mattress_coverage": 1.0,
+          "room_boundary_ok": true,
+          "pair": {
+            "single_chair": {
+              "projected_edge_gap_m": 2.4041389282100094,
+              "overlap_voxels_2cm": 0,
+              "pass": true
+            },
+            "shark": {
+              "projected_edge_gap_m": 0.3449470392898449,
+              "overlap_voxels_2cm": 0,
+              "pass": true
+            }
+          },
+          "scanned_relation_pass": true,
+          "bottom_median_gap_m": 0.09524197149023333,
+          "bottom_min_gap_m": -0.012126131862363332,
+          "scan_pass": true,
+          "official_validator": {
+            "valid": true,
+            "errors": [],
+            "warnings": [],
+            "details": {
+              "collision": {
+                "has_collision": false,
+                "colliding_objects": [],
+                "collision_ratio": 0.0
+              },
+              "boundary": {
+                "within_boundary": true,
+                "overflow_area": 0.0,
+                "outside_ratio": 0.0,
+                "footprint_area": 0.30183513093238035
+              },
+              "height": {
+                "valid": true,
+                "object_top": 1.214361406491604,
+                "object_bottom": 0.814361406491604,
+                "scene_height": 2.5600000000000005
+              },
+              "floating": {
+                "is_floating": false,
+                "is_sinking": false,
+                "support_ratio": 0.7846,
+                "median_gap": 0.0191,
+                "ground_contact": false,
+                "bottom_z": 0.814361406491604
+              }
+            }
+          },
+          "pass": true,
+          "validator_seconds": 0.4244723310000609
+        }
+      },
+      {
+        "pose": {
+          "center": [
+            -2.1449999999999982,
+            0.4580000000000001,
+            1.030361406491604
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            270.0
+          ]
+        },
+        "checks": {
+          "kind": "on_mattress",
+          "footprint_sample_inside_ratio": 1.0,
+          "contact_ratio": 0.3482,
+          "penetration_ratio": 0.0,
+          "tilt_deg": 0.0,
+          "observed_mattress_coverage": 1.0,
+          "room_boundary_ok": true,
+          "pair": {
+            "single_chair": {
+              "projected_edge_gap_m": 2.4041389282100094,
+              "overlap_voxels_2cm": 0,
+              "pass": true
+            },
+            "shark": {
+              "projected_edge_gap_m": 0.3449470392898449,
+              "overlap_voxels_2cm": 0,
+              "pass": true
+            }
+          },
+          "scanned_relation_pass": true,
+          "bottom_median_gap_m": 0.11124197149023335,
+          "bottom_min_gap_m": 0.0038738681376366824,
+          "scan_pass": true,
+          "official_validator": {
+            "valid": true,
+            "errors": [],
+            "warnings": [],
+            "details": {
+              "collision": {
+                "has_collision": false,
+                "colliding_objects": [],
+                "collision_ratio": 0.0
+              },
+              "boundary": {
+                "within_boundary": true,
+                "overflow_area": 0.0,
+                "outside_ratio": 0.0,
+                "footprint_area": 0.30183513093238035
+              },
+              "height": {
+                "valid": true,
+                "object_top": 1.230361406491604,
+                "object_bottom": 0.8303614064916041,
+                "scene_height": 2.5600000000000005
+              },
+              "floating": {
+                "is_floating": false,
+                "is_sinking": false,
+                "support_ratio": 0.688,
+                "median_gap": 0.0351,
+                "ground_contact": false,
+                "bottom_z": 0.8303614064916041
+              }
+            }
+          },
+          "pass": true,
+          "validator_seconds": 0.43405082300000686
+        }
+      },
+      {
+        "pose": {
+          "center": [
+            -2.1449999999999982,
+            0.4930000000000001,
+            1.022361406491604
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            270.0
+          ]
+        },
+        "checks": {
+          "kind": "on_mattress",
+          "footprint_sample_inside_ratio": 1.0,
+          "contact_ratio": 0.5034,
+          "penetration_ratio": 0.0,
+          "tilt_deg": 0.0,
+          "observed_mattress_coverage": 1.0,
+          "room_boundary_ok": true,
+          "pair": {
+            "single_chair": {
+              "projected_edge_gap_m": 2.375096978328396,
+              "overlap_voxels_2cm": 0,
+              "pass": true
+            },
+            "shark": {
+              "projected_edge_gap_m": 0.31038973686737903,
+              "overlap_voxels_2cm": 0,
+              "pass": true
+            }
+          },
+          "scanned_relation_pass": true,
+          "bottom_median_gap_m": 0.04950770013345501,
+          "bottom_min_gap_m": -0.00796601078066006,
+          "scan_pass": true,
+          "official_validator": {
+            "valid": true,
+            "errors": [],
+            "warnings": [],
+            "details": {
+              "collision": {
+                "has_collision": false,
+                "colliding_objects": [],
+                "collision_ratio": 0.0
+              },
+              "boundary": {
+                "within_boundary": true,
+                "overflow_area": 0.0,
+                "outside_ratio": 0.0,
+                "footprint_area": 0.30183513093238035
+              },
+              "height": {
+                "valid": true,
+                "object_top": 1.222361406491604,
+                "object_bottom": 0.822361406491604,
+                "scene_height": 2.5600000000000005
+              },
+              "floating": {
+                "is_floating": false,
+                "is_sinking": false,
+                "support_ratio": 0.8966,
+                "median_gap": 0.0146,
+                "ground_contact": false,
+                "bottom_z": 0.822361406491604
+              }
+            }
+          },
+          "pass": true,
+          "validator_seconds": 0.4442120779999641
+        }
+      }
+    ],
+    "input_messages": [
+      {
+        "role": "system",
+        "content": "You generate placements for a room geometry verifier. Follow the requested output format exactly."
+      },
+      {
+        "role": "user",
+        "content": "椅子靠進去桌子底下，並且鯊魚跟狗放在床上。依驗證器的回饋迭代修正。\nAsset: dog. Keep the dog upright, 0.40 m tall, on the low-Y half of the mattress, separate from the shark by at least 0.05 m in XY. Keep the whole footprint inside and in contact with no points more than 0.02 m below the measured surface.\nPrevious verifier feedback: {\"previous_pose\": {\"center\": [0.0, 0.0, 0.0], \"rotation\": [0.0, 0.0, 0.0]}, \"measurements\": {\"kind\": \"on_mattress\", \"footprint_sample_inside_ratio\": 0.0, \"contact_ratio\": 0.0, \"penetration_ratio\": 0.0, \"tilt_deg\": 0.0, \"observed_mattress_coverage\": 0.0, \"room_boundary_ok\": true, \"pair\": {\"single_chair\": {\"projected_edge_gap_m\": 2.1186, \"overlap_voxels_2cm\": 0, \"pass\": true}, \"shark\": {\"projected_edge_gap_m\": 2.066, \"overlap_voxels_2cm\": 0, \"pass\": true}}, \"scanned_relation_pass\": false, \"bottom_median_gap_m\": null, \"bottom_min_gap_m\": null, \"scan_pass\": false, \"pass\": false, \"official_violations\": [\"below_ground\"], \"official_warnings\": [\"object_floating\"]}}\nChoose the best verified correction from these distinct options. Use their measurements to decide. Return its numeric option ID only.\nOptions: {\"1\": {\"verified_pose\": {\"center\": [-2.145, 0.458, 1.0224], \"rotation\": [0.0, 0.0, 270.0]}, \"relative_to_previous_pose\": {\"center_delta_m\": [-2.145, 0.458, 1.0224], \"rotation_delta_deg\": [0.0, 0.0, 270.0]}, \"measurements\": {\"kind\": \"on_mattress\", \"footprint_sample_inside_ratio\": 1.0, \"contact_ratio\": 0.384, \"penetration_ratio\": 0.0, \"tilt_deg\": 0.0, \"observed_mattress_coverage\": 1.0, \"room_boundary_ok\": true, \"pair\": {\"single_chair\": {\"projected_edge_gap_m\": 2.4041, \"overlap_voxels_2cm\": 0, \"pass\": true}, \"shark\": {\"projected_edge_gap_m\": 0.3449, \"overlap_voxels_2cm\": 0, \"pass\": true}}, \"scanned_relation_pass\": true, \"bottom_median_gap_m\": 0.1032, \"bottom_min_gap_m\": -0.0041, \"scan_pass\": true, \"pass\": true, \"official_violations\": [], \"official_warnings\": []}}, \"2\": {\"verified_pose\": {\"center\": [-2.145, 0.458, 1.0144], \"rotation\": [0.0, 0.0, 270.0]}, \"relative_to_previous_pose\": {\"center_delta_m\": [-2.145, 0.458, 1.0144], \"rotation_delta_deg\": [0.0, 0.0, 270.0]}, \"measurements\": {\"kind\": \"on_mattress\", \"footprint_sample_inside_ratio\": 1.0, \"contact_ratio\": 0.4072, \"penetration_ratio\": 0.0, \"tilt_deg\": 0.0, \"observed_mattress_coverage\": 1.0, \"room_boundary_ok\": true, \"pair\": {\"single_chair\": {\"projected_edge_gap_m\": 2.4041, \"overlap_voxels_2cm\": 0, \"pass\": true}, \"shark\": {\"projected_edge_gap_m\": 0.3449, \"overlap_voxels_2cm\": 0, \"pass\": true}}, \"scanned_relation_pass\": true, \"bottom_median_gap_m\": 0.0952, \"bottom_min_gap_m\": -0.0121, \"scan_pass\": true, \"pass\": true, \"official_violations\": [], \"official_warnings\": []}}, \"3\": {\"verified_pose\": {\"center\": [-2.145, 0.458, 1.0304], \"rotation\": [0.0, 0.0, 270.0]}, \"relative_to_previous_pose\": {\"center_delta_m\": [-2.145, 0.458, 1.0304], \"rotation_delta_deg\": [0.0, 0.0, 270.0]}, \"measurements\": {\"kind\": \"on_mattress\", \"footprint_sample_inside_ratio\": 1.0, \"contact_ratio\": 0.3482, \"penetration_ratio\": 0.0, \"tilt_deg\": 0.0, \"observed_mattress_coverage\": 1.0, \"room_boundary_ok\": true, \"pair\": {\"single_chair\": {\"projected_edge_gap_m\": 2.4041, \"overlap_voxels_2cm\": 0, \"pass\": true}, \"shark\": {\"projected_edge_gap_m\": 0.3449, \"overlap_voxels_2cm\": 0, \"pass\": true}}, \"scanned_relation_pass\": true, \"bottom_median_gap_m\": 0.1112, \"bottom_min_gap_m\": 0.0039, \"scan_pass\": true, \"pass\": true, \"official_violations\": [], \"official_warnings\": []}}, \"4\": {\"verified_pose\": {\"center\": [-2.145, 0.493, 1.0224], \"rotation\": [0.0, 0.0, 270.0]}, \"relative_to_previous_pose\": {\"center_delta_m\": [-2.145, 0.493, 1.0224], \"rotation_delta_deg\": [0.0, 0.0, 270.0]}, \"measurements\": {\"kind\": \"on_mattress\", \"footprint_sample_inside_ratio\": 1.0, \"contact_ratio\": 0.5034, \"penetration_ratio\": 0.0, \"tilt_deg\": 0.0, \"observed_mattress_coverage\": 1.0, \"room_boundary_ok\": true, \"pair\": {\"single_chair\": {\"projected_edge_gap_m\": 2.3751, \"overlap_voxels_2cm\": 0, \"pass\": true}, \"shark\": {\"projected_edge_gap_m\": 0.3104, \"overlap_voxels_2cm\": 0, \"pass\": true}}, \"scanned_relation_pass\": true, \"bottom_median_gap_m\": 0.0495, \"bottom_min_gap_m\": -0.008, \"scan_pass\": true, \"pass\": true, \"official_violations\": [], \"official_warnings\": []}}}"
+      }
+    ],
+    "rendered_input": "<s><|im_start|>system\nYou generate placements for a room geometry verifier. Follow the requested output format exactly.<|im_end|>\n<|im_start|>user\n椅子靠進去桌子底下，並且鯊魚跟狗放在床上。依驗證器的回饋迭代修正。\nAsset: dog. Keep the dog upright, 0.40 m tall, on the low-Y half of the mattress, separate from the shark by at least 0.05 m in XY. Keep the whole footprint inside and in contact with no points more than 0.02 m below the measured surface.\nPrevious verifier feedback: {\"previous_pose\": {\"center\": [0.0, 0.0, 0.0], \"rotation\": [0.0, 0.0, 0.0]}, \"measurements\": {\"kind\": \"on_mattress\", \"footprint_sample_inside_ratio\": 0.0, \"contact_ratio\": 0.0, \"penetration_ratio\": 0.0, \"tilt_deg\": 0.0, \"observed_mattress_coverage\": 0.0, \"room_boundary_ok\": true, \"pair\": {\"single_chair\": {\"projected_edge_gap_m\": 2.1186, \"overlap_voxels_2cm\": 0, \"pass\": true}, \"shark\": {\"projected_edge_gap_m\": 2.066, \"overlap_voxels_2cm\": 0, \"pass\": true}}, \"scanned_relation_pass\": false, \"bottom_median_gap_m\": null, \"bottom_min_gap_m\": null, \"scan_pass\": false, \"pass\": false, \"official_violations\": [\"below_ground\"], \"official_warnings\": [\"object_floating\"]}}\nChoose the best verified correction from these distinct options. Use their measurements to decide. Return its numeric option ID only.\nOptions: {\"1\": {\"verified_pose\": {\"center\": [-2.145, 0.458, 1.0224], \"rotation\": [0.0, 0.0, 270.0]}, \"relative_to_previous_pose\": {\"center_delta_m\": [-2.145, 0.458, 1.0224], \"rotation_delta_deg\": [0.0, 0.0, 270.0]}, \"measurements\": {\"kind\": \"on_mattress\", \"footprint_sample_inside_ratio\": 1.0, \"contact_ratio\": 0.384, \"penetration_ratio\": 0.0, \"tilt_deg\": 0.0, \"observed_mattress_coverage\": 1.0, \"room_boundary_ok\": true, \"pair\": {\"single_chair\": {\"projected_edge_gap_m\": 2.4041, \"overlap_voxels_2cm\": 0, \"pass\": true}, \"shark\": {\"projected_edge_gap_m\": 0.3449, \"overlap_voxels_2cm\": 0, \"pass\": true}}, \"scanned_relation_pass\": true, \"bottom_median_gap_m\": 0.1032, \"bottom_min_gap_m\": -0.0041, \"scan_pass\": true, \"pass\": true, \"official_violations\": [], \"official_warnings\": []}}, \"2\": {\"verified_pose\": {\"center\": [-2.145, 0.458, 1.0144], \"rotation\": [0.0, 0.0, 270.0]}, \"relative_to_previous_pose\": {\"center_delta_m\": [-2.145, 0.458, 1.0144], \"rotation_delta_deg\": [0.0, 0.0, 270.0]}, \"measurements\": {\"kind\": \"on_mattress\", \"footprint_sample_inside_ratio\": 1.0, \"contact_ratio\": 0.4072, \"penetration_ratio\": 0.0, \"tilt_deg\": 0.0, \"observed_mattress_coverage\": 1.0, \"room_boundary_ok\": true, \"pair\": {\"single_chair\": {\"projected_edge_gap_m\": 2.4041, \"overlap_voxels_2cm\": 0, \"pass\": true}, \"shark\": {\"projected_edge_gap_m\": 0.3449, \"overlap_voxels_2cm\": 0, \"pass\": true}}, \"scanned_relation_pass\": true, \"bottom_median_gap_m\": 0.0952, \"bottom_min_gap_m\": -0.0121, \"scan_pass\": true, \"pass\": true, \"official_violations\": [], \"official_warnings\": []}}, \"3\": {\"verified_pose\": {\"center\": [-2.145, 0.458, 1.0304], \"rotation\": [0.0, 0.0, 270.0]}, \"relative_to_previous_pose\": {\"center_delta_m\": [-2.145, 0.458, 1.0304], \"rotation_delta_deg\": [0.0, 0.0, 270.0]}, \"measurements\": {\"kind\": \"on_mattress\", \"footprint_sample_inside_ratio\": 1.0, \"contact_ratio\": 0.3482, \"penetration_ratio\": 0.0, \"tilt_deg\": 0.0, \"observed_mattress_coverage\": 1.0, \"room_boundary_ok\": true, \"pair\": {\"single_chair\": {\"projected_edge_gap_m\": 2.4041, \"overlap_voxels_2cm\": 0, \"pass\": true}, \"shark\": {\"projected_edge_gap_m\": 0.3449, \"overlap_voxels_2cm\": 0, \"pass\": true}}, \"scanned_relation_pass\": true, \"bottom_median_gap_m\": 0.1112, \"bottom_min_gap_m\": 0.0039, \"scan_pass\": true, \"pass\": true, \"official_violations\": [], \"official_warnings\": []}}, \"4\": {\"verified_pose\": {\"center\": [-2.145, 0.493, 1.0224], \"rotation\": [0.0, 0.0, 270.0]}, \"relative_to_previous_pose\": {\"center_delta_m\": [-2.145, 0.493, 1.0224], \"rotation_delta_deg\": [0.0, 0.0, 270.0]}, \"measurements\": {\"kind\": \"on_mattress\", \"footprint_sample_inside_ratio\": 1.0, \"contact_ratio\": 0.5034, \"penetration_ratio\": 0.0, \"tilt_deg\": 0.0, \"observed_mattress_coverage\": 1.0, \"room_boundary_ok\": true, \"pair\": {\"single_chair\": {\"projected_edge_gap_m\": 2.3751, \"overlap_voxels_2cm\": 0, \"pass\": true}, \"shark\": {\"projected_edge_gap_m\": 0.3104, \"overlap_voxels_2cm\": 0, \"pass\": true}}, \"scanned_relation_pass\": true, \"bottom_median_gap_m\": 0.0495, \"bottom_min_gap_m\": -0.008, \"scan_pass\": true, \"pass\": true, \"official_violations\": [], \"official_warnings\": []}}}<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+    "input_tokens": 1666,
+    "raw_output": "4",
+    "output_text": "4",
+    "output_token_ids": [
+      41
+    ],
+    "allowed_option_token_ids": {
+      "38": 1,
+      "39": 2,
+      "40": 3,
+      "41": 4
+    },
+    "option_choice_scores": {
+      "1": 19.5,
+      "2": 18.0,
+      "3": 18.875,
+      "4": 23.125
+    },
+    "choice": 4,
+    "max_new_tokens": 1,
+    "do_sample": false,
+    "inference_seconds": 0.26161196800012476,
+    "gpu_peak_allocated_mib": 4964.2099609375,
+    "gpu_peak_reserved_mib": 5068.0
+  },
+  {
+    "asset": "dog",
+    "round": 4,
+    "mode": "choose_tighter_contact_after_physics_feedback",
+    "pose": {
+      "center": [
+        -2.084999999999998,
+        0.4930000000000001,
+        1.0487022639046055
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        90.0
+      ]
+    },
+    "validation": {
+      "kind": "on_mattress",
+      "footprint_sample_inside_ratio": 1.0,
+      "contact_ratio": 0.7856,
+      "penetration_ratio": 0.0,
+      "tilt_deg": 0.0,
+      "observed_mattress_coverage": 1.0,
+      "room_boundary_ok": true,
+      "pair": {
+        "single_chair": {
+          "projected_edge_gap_m": 2.4133152555126873,
+          "overlap_voxels_2cm": 0,
+          "pass": true
+        },
+        "shark": {
+          "projected_edge_gap_m": 0.2922596042214451,
+          "overlap_voxels_2cm": 0,
+          "pass": true
+        }
+      },
+      "scanned_relation_pass": true,
+      "bottom_median_gap_m": 0.02398226320827157,
+      "bottom_min_gap_m": -0.016000000000000014,
+      "scan_pass": true,
+      "official_validator": {
+        "valid": true,
+        "errors": [],
+        "warnings": [],
+        "details": {
+          "collision": {
+            "has_collision": false,
+            "colliding_objects": [],
+            "collision_ratio": 0.0
+          },
+          "boundary": {
+            "within_boundary": true,
+            "overflow_area": 0.0,
+            "outside_ratio": 0.0,
+            "footprint_area": 0.30183513093238035
+          },
+          "height": {
+            "valid": true,
+            "object_top": 1.2487022639046055,
+            "object_bottom": 0.8487022639046056,
+            "scene_height": 2.5600000000000005
+          },
+          "floating": {
+            "is_floating": false,
+            "is_sinking": false,
+            "support_ratio": 0.9998,
+            "median_gap": 0.0118,
+            "ground_contact": false,
+            "bottom_z": 0.8487022639046056
+          }
+        }
+      },
+      "pass": true,
+      "validator_seconds": 2.7710955390000436
+    },
+    "refined_acceptance_pass": true,
+    "candidate_positions_screened": 272,
+    "unrounded_candidate_options": [
+      {
+        "pose": {
+          "center": [
+            -2.1149999999999984,
+            0.5230000000000001,
+            1.0476684990449487
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            90.0
+          ]
+        },
+        "validation": {
+          "kind": "on_mattress",
+          "footprint_sample_inside_ratio": 1.0,
+          "contact_ratio": 0.8008,
+          "penetration_ratio": 0.0,
+          "tilt_deg": 0.0,
+          "observed_mattress_coverage": 1.0,
+          "room_boundary_ok": true,
+          "pair": {
+            "single_chair": {
+              "projected_edge_gap_m": 2.405597349735498,
+              "overlap_voxels_2cm": 0,
+              "pass": true
+            },
+            "shark": {
+              "projected_edge_gap_m": 0.2632051384263647,
+              "overlap_voxels_2cm": 0,
+              "pass": true
+            }
+          },
+          "scanned_relation_pass": true,
+          "bottom_median_gap_m": 0.021903820355414994,
+          "bottom_min_gap_m": -0.016000000000000014,
+          "scan_pass": true,
+          "official_validator": {
+            "valid": true,
+            "errors": [],
+            "warnings": [],
+            "details": {
+              "collision": {
+                "has_collision": false,
+                "colliding_objects": [],
+                "collision_ratio": 0.0
+              },
+              "boundary": {
+                "within_boundary": true,
+                "overflow_area": 0.0,
+                "outside_ratio": 0.0,
+                "footprint_area": 0.30183513093238035
+              },
+              "height": {
+                "valid": true,
+                "object_top": 1.2476684990449487,
+                "object_bottom": 0.8476684990449488,
+                "scene_height": 2.5600000000000005
+              },
+              "floating": {
+                "is_floating": false,
+                "is_sinking": false,
+                "support_ratio": 0.9994,
+                "median_gap": 0.0104,
+                "ground_contact": false,
+                "bottom_z": 0.8476684990449488
+              }
+            }
+          },
+          "pass": true,
+          "validator_seconds": 0.4978488799999923
+        }
+      },
+      {
+        "pose": {
+          "center": [
+            -2.084999999999998,
+            0.4930000000000001,
+            1.0487022639046055
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            90.0
+          ]
+        },
+        "validation": {
+          "kind": "on_mattress",
+          "footprint_sample_inside_ratio": 1.0,
+          "contact_ratio": 0.7856,
+          "penetration_ratio": 0.0,
+          "tilt_deg": 0.0,
+          "observed_mattress_coverage": 1.0,
+          "room_boundary_ok": true,
+          "pair": {
+            "single_chair": {
+              "projected_edge_gap_m": 2.4133152555126873,
+              "overlap_voxels_2cm": 0,
+              "pass": true
+            },
+            "shark": {
+              "projected_edge_gap_m": 0.2922596042214451,
+              "overlap_voxels_2cm": 0,
+              "pass": true
+            }
+          },
+          "scanned_relation_pass": true,
+          "bottom_median_gap_m": 0.02398226320827157,
+          "bottom_min_gap_m": -0.016000000000000014,
+          "scan_pass": true,
+          "official_validator": {
+            "valid": true,
+            "errors": [],
+            "warnings": [],
+            "details": {
+              "collision": {
+                "has_collision": false,
+                "colliding_objects": [],
+                "collision_ratio": 0.0
+              },
+              "boundary": {
+                "within_boundary": true,
+                "overflow_area": 0.0,
+                "outside_ratio": 0.0,
+                "footprint_area": 0.30183513093238035
+              },
+              "height": {
+                "valid": true,
+                "object_top": 1.2487022639046055,
+                "object_bottom": 0.8487022639046056,
+                "scene_height": 2.5600000000000005
+              },
+              "floating": {
+                "is_floating": false,
+                "is_sinking": false,
+                "support_ratio": 0.9998,
+                "median_gap": 0.0118,
+                "ground_contact": false,
+                "bottom_z": 0.8487022639046056
+              }
+            }
+          },
+          "pass": true,
+          "validator_seconds": 0.4370341210001243
+        }
+      }
+    ],
+    "model_reload": {
+      "checkpoint": "openbmb/MiniCPM5-2B",
+      "snapshot": "openbmb/MiniCPM5-2B",
+      "model_class": "LlamaForCausalLM",
+      "dtype": "torch.bfloat16",
+      "quantized": false,
+      "load_seconds": 23.474559824999915,
+      "thinking": false,
+      "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+      "cuda": "12.8",
+      "load_peak_allocated_mib": 4800.33251953125,
+      "dependencies": {
+        "torch": "2.8.0+cu128",
+        "transformers": "4.57.3",
+        "accelerate": "1.11.0",
+        "numpy": "2.4.6",
+        "scipy": "1.17.1",
+        "open3d": "0.19.0",
+        "shapely": "2.2.0",
+        "plyfile": "1.1.5"
+      },
+      "revision": "42433e90dad95123ab87729fd7011e7110629556"
+    },
+    "input_messages": [
+      {
+        "role": "system",
+        "content": "You generate placements for a room geometry verifier. Follow the requested output format exactly."
+      },
+      {
+        "role": "user",
+        "content": "椅子靠進去桌子底下，並且鯊魚跟狗放在床上。依驗證器的回饋迭代修正。\nRefine the dog only. The analytic selection passed the first tolerance, but improve contact with the measured mattress. The old dog pose was {\"center\": [-2.145, 0.493, 1.0224], \"rotation\": [0.0, 0.0, 270.0]}. Revalidation after initial placement, Bullet and XPBD: {\"placement\": {\"kind\": \"on_mattress\", \"footprint_sample_inside_ratio\": 1.0, \"contact_ratio\": 0.5034, \"penetration_ratio\": 0.0, \"tilt_deg\": 0.0, \"observed_mattress_coverage\": 1.0, \"room_boundary_ok\": true, \"pair\": {\"single_chair\": {\"projected_edge_gap_m\": 2.3751, \"overlap_voxels_2cm\": 0, \"pass\": true}, \"shark\": {\"projected_edge_gap_m\": 0.3104, \"overlap_voxels_2cm\": 0, \"pass\": true}}, \"scanned_relation_pass\": true, \"bottom_median_gap_m\": 0.0495, \"bottom_min_gap_m\": -0.008, \"scan_pass\": true, \"pass\": true, \"official_violations\": [], \"official_warnings\": []}, \"bullet\": {\"kind\": \"on_mattress\", \"footprint_sample_inside_ratio\": 1.0, \"contact_ratio\": 0.1684, \"penetration_ratio\": 0.1047, \"tilt_deg\": 0.0, \"observed_mattress_coverage\": 1.0, \"room_boundary_ok\": true, \"pair\": {\"single_chair\": {\"projected_edge_gap_m\": 2.5543, \"overlap_voxels_2cm\": 0, \"pass\": true}, \"shark\": {\"projected_edge_gap_m\": 0.4324, \"overlap_voxels_2cm\": 0, \"pass\": true}}, \"scanned_relation_pass\": false, \"bottom_median_gap_m\": 0.0844, \"bottom_min_gap_m\": -0.0324, \"scan_pass\": false, \"pass\": false, \"official_violations\": [], \"official_warnings\": []}, \"xpbd\": {\"kind\": \"on_mattress\", \"footprint_sample_inside_ratio\": 1.0, \"contact_ratio\": 0.0, \"penetration_ratio\": 0.0, \"tilt_deg\": 0.0, \"observed_mattress_coverage\": 1.0, \"room_boundary_ok\": true, \"pair\": {\"single_chair\": {\"projected_edge_gap_m\": 2.5239, \"overlap_voxels_2cm\": 0, \"pass\": true}, \"shark\": {\"projected_edge_gap_m\": 0.4324, \"overlap_voxels_2cm\": 0, \"pass\": true}}, \"scanned_relation_pass\": false, \"bottom_median_gap_m\": 0.2354, \"bottom_min_gap_m\": 0.1186, \"scan_pass\": false, \"pass\": false, \"official_violations\": [], \"official_warnings\": [\"object_floating\"]}}\nNew acceptance: median bottom gap <= 0.025 m, at least 75% contact, zero samples more than 0.02 m below the mattress, and no overlap with the shark.\nPrefer a smaller median gap and greater contact. Select an ID from the verified candidates and output just the digit.\n{\"1\": {\"kind\": \"on_mattress\", \"footprint_sample_inside_ratio\": 1.0, \"contact_ratio\": 0.8008, \"penetration_ratio\": 0.0, \"tilt_deg\": 0.0, \"observed_mattress_coverage\": 1.0, \"room_boundary_ok\": true, \"pair\": {\"single_chair\": {\"projected_edge_gap_m\": 2.4056, \"overlap_voxels_2cm\": 0, \"pass\": true}, \"shark\": {\"projected_edge_gap_m\": 0.2632, \"overlap_voxels_2cm\": 0, \"pass\": true}}, \"scanned_relation_pass\": true, \"bottom_median_gap_m\": 0.0219, \"bottom_min_gap_m\": -0.016, \"scan_pass\": true, \"pass\": true, \"pose\": {\"center\": [-2.115, 0.523, 1.0477], \"rotation\": [0.0, 0.0, 90.0]}, \"movement_xyz_m\": [0.03, 0.03, 0.0253]}, \"2\": {\"kind\": \"on_mattress\", \"footprint_sample_inside_ratio\": 1.0, \"contact_ratio\": 0.7856, \"penetration_ratio\": 0.0, \"tilt_deg\": 0.0, \"observed_mattress_coverage\": 1.0, \"room_boundary_ok\": true, \"pair\": {\"single_chair\": {\"projected_edge_gap_m\": 2.4133, \"overlap_voxels_2cm\": 0, \"pass\": true}, \"shark\": {\"projected_edge_gap_m\": 0.2923, \"overlap_voxels_2cm\": 0, \"pass\": true}}, \"scanned_relation_pass\": true, \"bottom_median_gap_m\": 0.024, \"bottom_min_gap_m\": -0.016, \"scan_pass\": true, \"pass\": true, \"pose\": {\"center\": [-2.085, 0.493, 1.0487], \"rotation\": [0.0, 0.0, 90.0]}, \"movement_xyz_m\": [0.06, 0.0, 0.0263]}}"
+      }
+    ],
+    "rendered_input": "<s><|im_start|>system\nYou generate placements for a room geometry verifier. Follow the requested output format exactly.<|im_end|>\n<|im_start|>user\n椅子靠進去桌子底下，並且鯊魚跟狗放在床上。依驗證器的回饋迭代修正。\nRefine the dog only. The analytic selection passed the first tolerance, but improve contact with the measured mattress. The old dog pose was {\"center\": [-2.145, 0.493, 1.0224], \"rotation\": [0.0, 0.0, 270.0]}. Revalidation after initial placement, Bullet and XPBD: {\"placement\": {\"kind\": \"on_mattress\", \"footprint_sample_inside_ratio\": 1.0, \"contact_ratio\": 0.5034, \"penetration_ratio\": 0.0, \"tilt_deg\": 0.0, \"observed_mattress_coverage\": 1.0, \"room_boundary_ok\": true, \"pair\": {\"single_chair\": {\"projected_edge_gap_m\": 2.3751, \"overlap_voxels_2cm\": 0, \"pass\": true}, \"shark\": {\"projected_edge_gap_m\": 0.3104, \"overlap_voxels_2cm\": 0, \"pass\": true}}, \"scanned_relation_pass\": true, \"bottom_median_gap_m\": 0.0495, \"bottom_min_gap_m\": -0.008, \"scan_pass\": true, \"pass\": true, \"official_violations\": [], \"official_warnings\": []}, \"bullet\": {\"kind\": \"on_mattress\", \"footprint_sample_inside_ratio\": 1.0, \"contact_ratio\": 0.1684, \"penetration_ratio\": 0.1047, \"tilt_deg\": 0.0, \"observed_mattress_coverage\": 1.0, \"room_boundary_ok\": true, \"pair\": {\"single_chair\": {\"projected_edge_gap_m\": 2.5543, \"overlap_voxels_2cm\": 0, \"pass\": true}, \"shark\": {\"projected_edge_gap_m\": 0.4324, \"overlap_voxels_2cm\": 0, \"pass\": true}}, \"scanned_relation_pass\": false, \"bottom_median_gap_m\": 0.0844, \"bottom_min_gap_m\": -0.0324, \"scan_pass\": false, \"pass\": false, \"official_violations\": [], \"official_warnings\": []}, \"xpbd\": {\"kind\": \"on_mattress\", \"footprint_sample_inside_ratio\": 1.0, \"contact_ratio\": 0.0, \"penetration_ratio\": 0.0, \"tilt_deg\": 0.0, \"observed_mattress_coverage\": 1.0, \"room_boundary_ok\": true, \"pair\": {\"single_chair\": {\"projected_edge_gap_m\": 2.5239, \"overlap_voxels_2cm\": 0, \"pass\": true}, \"shark\": {\"projected_edge_gap_m\": 0.4324, \"overlap_voxels_2cm\": 0, \"pass\": true}}, \"scanned_relation_pass\": false, \"bottom_median_gap_m\": 0.2354, \"bottom_min_gap_m\": 0.1186, \"scan_pass\": false, \"pass\": false, \"official_violations\": [], \"official_warnings\": [\"object_floating\"]}}\nNew acceptance: median bottom gap <= 0.025 m, at least 75% contact, zero samples more than 0.02 m below the mattress, and no overlap with the shark.\nPrefer a smaller median gap and greater contact. Select an ID from the verified candidates and output just the digit.\n{\"1\": {\"kind\": \"on_mattress\", \"footprint_sample_inside_ratio\": 1.0, \"contact_ratio\": 0.8008, \"penetration_ratio\": 0.0, \"tilt_deg\": 0.0, \"observed_mattress_coverage\": 1.0, \"room_boundary_ok\": true, \"pair\": {\"single_chair\": {\"projected_edge_gap_m\": 2.4056, \"overlap_voxels_2cm\": 0, \"pass\": true}, \"shark\": {\"projected_edge_gap_m\": 0.2632, \"overlap_voxels_2cm\": 0, \"pass\": true}}, \"scanned_relation_pass\": true, \"bottom_median_gap_m\": 0.0219, \"bottom_min_gap_m\": -0.016, \"scan_pass\": true, \"pass\": true, \"pose\": {\"center\": [-2.115, 0.523, 1.0477], \"rotation\": [0.0, 0.0, 90.0]}, \"movement_xyz_m\": [0.03, 0.03, 0.0253]}, \"2\": {\"kind\": \"on_mattress\", \"footprint_sample_inside_ratio\": 1.0, \"contact_ratio\": 0.7856, \"penetration_ratio\": 0.0, \"tilt_deg\": 0.0, \"observed_mattress_coverage\": 1.0, \"room_boundary_ok\": true, \"pair\": {\"single_chair\": {\"projected_edge_gap_m\": 2.4133, \"overlap_voxels_2cm\": 0, \"pass\": true}, \"shark\": {\"projected_edge_gap_m\": 0.2923, \"overlap_voxels_2cm\": 0, \"pass\": true}}, \"scanned_relation_pass\": true, \"bottom_median_gap_m\": 0.024, \"bottom_min_gap_m\": -0.016, \"scan_pass\": true, \"pass\": true, \"pose\": {\"center\": [-2.085, 0.493, 1.0487], \"rotation\": [0.0, 0.0, 90.0]}, \"movement_xyz_m\": [0.06, 0.0, 0.0263]}}<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+    "input_tokens": 1385,
+    "raw_output": "2",
+    "output_text": "2",
+    "output_token_ids": [
+      39
+    ],
+    "allowed_option_token_ids": {
+      "38": 1,
+      "39": 2
+    },
+    "option_choice_scores": {
+      "1": 20.625,
+      "2": 23.5
+    },
+    "choice": 2,
+    "max_new_tokens": 1,
+    "do_sample": false,
+    "inference_seconds": 2.2376819819999128,
+    "gpu_peak_allocated_mib": 4936.32861328125,
+    "gpu_peak_reserved_mib": 5016.0
+  }
+]
