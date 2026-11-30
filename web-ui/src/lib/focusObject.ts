@@ -6,7 +6,7 @@ import { useViewerStore } from "@/store/viewer";
 export function focusObject(id: string) {
   const obj = useObjectStore.getState().objects.find((o) => o.id === id);
   if (!obj) return;
-  const height = (getCatalogItem(obj.catalogId)?.dims?.[2] ?? 80) / 100;
+  const height = ((getCatalogItem(obj.catalogId)?.dims?.[2] ?? 80) / 100) * obj.scale[1];
   const [x, y, z] = obj.position;
   useViewerStore.getState().focusOn([x, y + height / 2, z]);
 }

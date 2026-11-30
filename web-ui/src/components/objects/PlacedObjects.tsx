@@ -14,7 +14,8 @@ import {
   setDropPointProvider,
   startObjectDrag,
 } from "@/lib/objectInteraction";
-import { useObjectStore, wrapDegrees, type PlacedObject, type Vec3 } from "@/store/objects";
+import { useObjectStore, wrapDegrees, type PartTransform, type PlacedObject, type Vec3 } from "@/store/objects";
+import { analyzeParts, partMatrix, usePartsInfo } from "@/lib/objectParts";
 import { isEditableFocused } from "@/components/FlyControls";
 import PointSplats from "@/components/PointSplats";
 
@@ -43,51 +44,43 @@ export default function PlacedObjects() {
   );
 }
 
-/**
- * Local frame of a metric object, normalized so its base center is the
- * origin: center x/z on the bounding box and put the lowest point at y = 0.
- * (Metric PLYs are already Y-up and in meters, so this is the only
- * calibration they need.)
- */
-function objectFrame(geometry: BufferGeometry): { offset: Vec3; size: Vec3 } {
-  const p = geometry.getAttribute("position").array;
-  let minX = Infinity, minY = Infinity, minZ = Infinity;
-  let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
-  for (let i = 0; i < p.length; i += 3) {
-    const x = p[i], y = p[i + 1], z = p[i + 2];
-    if (x < minX) minX = x; if (x > maxX) maxX = x;
-    if (y < minY) minY = y; if (y > maxY) maxY = y;
-    if (z < minZ) minZ = z; if (z > maxZ) maxZ = z;
-  }
-  return {
-    offset: [-(minX + maxX) / 2, -minY, -(minZ + maxZ) / 2],
-    size: [maxX - minX, maxY - minY, maxZ - minZ],
-  };
-}
-
 function PlacedObjectView({ object }: { object: PlacedObject }) {
   // A generated item can disappear (deleted, or the service is offline).
   const item = useCatalogItem(object.catalogId);
   return item ? <PlacedObjectPoints object={object} item={item} /> : null;
 }
 
+/**
+ * One placed object. Its PLY is split by object_id into parts (Module B's
+ * cabinet body / drawers / doors, or the instances of a multi-object photo),
+ * each drawn under its own transform so it can be moved, rotated and scaled.
+ * The frame offset puts the object's base center at its origin.
+ */
 function PlacedObjectPoints({ object, item }: { object: PlacedObject; item: CatalogItem }) {
   const loaded = useLoader(PLYLoader, item.url, (loader) =>
-    loader.setCustomPropertyNameMapping({ srgb: ["red", "green", "blue"] }),
+    loader.setCustomPropertyNameMapping({ srgb: ["red", "green", "blue"], objectId: ["object_id"] }),
   );
-  const geometry = useMemo(() => {
-    const display = makeDisplayGeometry(loaded);
-    if (!item.sourceToCanonical) return display;
+  const { display, info, geometries } = useMemo(() => {
+    const base = makeDisplayGeometry(loaded);
     // Module C-calibrated asset: to meters, upright, then Z-up -> Y-up.
-    return toYUpWithMatrix(display, item.sourceToCanonical);
+    const display = item.sourceToCanonical ? toYUpWithMatrix(base, item.sourceToCanonical) : base;
+    const ids = loaded.getAttribute("objectId")?.array ?? null;
+    return { display, ...analyzeParts(display, ids) };
   }, [loaded, item.sourceToCanonical]);
-  useEffect(() => () => geometry.dispose(), [geometry]);
-  const frame = useMemo(() => objectFrame(geometry), [geometry]);
-  const analysis = usePointAnalysis(geometry);
+  useEffect(
+    () => () => {
+      for (const g of geometries.values()) if (g !== display) g.dispose();
+      display.dispose();
+    },
+    [display, geometries],
+  );
+  const setInfo = usePartsInfo((s) => s.set);
+  useEffect(() => setInfo(item.id, info), [item.id, info, setInfo]);
 
   const selected = useObjectStore((s) => s.selectedId === object.id);
+  const selectedPart = useObjectStore((s) => (s.selectedId === object.id ? s.selectedPart : null));
   const select = useObjectStore((s) => s.select);
-  const [w, h, d] = frame.size;
+  const [w, h, d] = info.size;
 
   const onPointerDown = (e: ThreeEvent<PointerEvent>) => {
     if (e.button !== 0) return;
@@ -104,9 +97,29 @@ function PlacedObjectPoints({ object, item }: { object: PlacedObject; item: Cata
     document.body.style.cursor = "grabbing";
   };
 
+  const part = selectedPart === null ? null : info.parts.find((p) => p.objectId === selectedPart);
   return (
-    <group position={object.position} rotation={[0, object.rotationY * DEG, 0]} visible={object.visible}>
-      <PointSplats geometry={geometry} analysis={analysis} position={frame.offset} />
+    <group
+      position={object.position}
+      rotation={[0, object.rotationY * DEG, 0]}
+      scale={object.scale}
+      visible={object.visible}
+    >
+      <group position={info.frameOffset}>
+        {info.parts.map((p) => (
+          <PartPoints
+            key={p.objectId}
+            geometry={geometries.get(p.objectId)!}
+            center={p.center}
+            transform={object.parts[p.objectId]}
+          />
+        ))}
+        {part && (
+          <group matrix={partMatrix(part.center, object.parts[part.objectId])} matrixAutoUpdate={false}>
+            <SelectionBox size={part.size} center={part.center} color="#fbbf24" />
+          </group>
+        )}
+      </group>
       {object.visible && (
         // Invisible bounding box used for picking (cheaper than raycasting points).
         <mesh
@@ -124,12 +137,31 @@ function PlacedObjectPoints({ object, item }: { object: PlacedObject; item: Cata
           <boxGeometry args={[w, h, d]} />
         </mesh>
       )}
-      {selected && <SelectionBox size={frame.size} />}
+      {selected && <SelectionBox size={info.size} center={[0, h / 2, 0]} />}
     </group>
   );
 }
 
-function SelectionBox({ size }: { size: Vec3 }) {
+function PartPoints({
+  geometry,
+  center,
+  transform,
+}: {
+  geometry: BufferGeometry;
+  center: Vec3;
+  transform: PartTransform | undefined;
+}) {
+  const analysis = usePointAnalysis(geometry);
+  const matrix = useMemo(() => partMatrix(center, transform), [center, transform]);
+  if (transform && !transform.visible) return null;
+  return (
+    <group matrix={matrix} matrixAutoUpdate={false}>
+      <PointSplats geometry={geometry} analysis={analysis} />
+    </group>
+  );
+}
+
+function SelectionBox({ size, center, color = "#818cf8" }: { size: Vec3; center: Vec3; color?: string }) {
   const geometry = useMemo(() => {
     const box = new BoxGeometry(...size);
     const edges = new EdgesGeometry(box);
@@ -138,8 +170,8 @@ function SelectionBox({ size }: { size: Vec3 }) {
   }, [size]);
   useEffect(() => () => geometry.dispose(), [geometry]);
   return (
-    <lineSegments geometry={geometry} position={[0, size[1] / 2, 0]} renderOrder={1}>
-      <lineBasicMaterial color="#818cf8" depthTest={false} transparent opacity={0.9} toneMapped={false} />
+    <lineSegments geometry={geometry} position={center} renderOrder={1}>
+      <lineBasicMaterial color={color} depthTest={false} transparent opacity={0.9} toneMapped={false} />
     </lineSegments>
   );
 }

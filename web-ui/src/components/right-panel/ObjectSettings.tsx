@@ -6,6 +6,7 @@ import { NumberField, Section, Select, Slider, Toggle, Vec3Field, type Vec3 } fr
 import { CATEGORY_ICONS } from "@/components/objects/categoryIcons";
 import { getCatalogItem } from "@/lib/objectCatalog";
 import { useGeneratedFurniture } from "@/store/generatedFurniture";
+import PartsSection, { DraftVec3, formatScale, positiveScale } from "./PartsSection";
 import { useObjectStore, wrapDegrees, type PlacedObject } from "@/store/objects";
 
 // Objects list, visibility/lock/delete and transform are live; Appearance and
@@ -152,13 +153,27 @@ export default function ObjectSettings() {
               unit="°"
               onChange={(v) => update(selected.id, { rotationY: wrapDegrees(v) })}
             />
+            <DraftVec3
+              id={`${selected.id}:scale`}
+              label="Scale"
+              unit="×"
+              step={0.05}
+              value={selected.scale}
+              format={formatScale}
+              parse={positiveScale}
+              onCommit={(scale) => update(selected.id, { scale })}
+            />
             <div className="flex items-center justify-between text-sm text-zinc-300">
               Size (W × D × H)
               <span className="font-mono text-xs text-zinc-500">
-                {selectedItem?.dims ? `${selectedItem.dims.join(" × ")} cm` : "unknown"}
+                {selectedItem?.dims
+                  ? `${selectedItem.dims.map((v, i) => Math.round(v * selected.scale[[0, 2, 1][i]])).join(" × ")} cm`
+                  : "unknown"}
               </span>
             </div>
           </Section>
+
+          <PartsSection object={selected} item={selectedItem} />
 
           <Section title="Appearance">
             <Select label="Material" value={material} options={MATERIALS} onChange={setMaterial} />

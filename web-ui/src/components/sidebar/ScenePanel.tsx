@@ -5,6 +5,7 @@ import { Box, RotateCcw, Upload } from "lucide-react";
 import { Section, Segmented, Slider, Toggle } from "@/components/ui/controls";
 import { useViewerStore, type BackgroundMode, type PointShape } from "@/store/viewer";
 import { useObjectStore } from "@/store/objects";
+import ExportSection from "./ExportSection";
 import { getScene, SCENES, type SceneInfo, type SceneQuality, type SceneScale } from "@/lib/sceneCatalog";
 
 // Scan choice and display settings drive the 3D view via the viewer store;
@@ -78,6 +79,8 @@ export default function ScenePanel() {
           Upload scan
         </button>
       </Section>
+
+      <ExportSection />
 
       <Section title="Display">
         <Slider

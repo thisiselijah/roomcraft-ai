@@ -80,7 +80,10 @@ function existingBoxes(offset: Vec3) {
   for (const o of useObjectStore.getState().objects) {
     const item = getCatalogItem(o.catalogId);
     if (!o.visible || !item?.dims) continue;
-    const [w, d, h] = item.dims.map((cm) => cm / 100);
+    // Catalog dims are W × D × H (x, z, y); the object scale is x, y, z.
+    const [w, d, h] = [item.dims[0] * o.scale[0], item.dims[1] * o.scale[2], item.dims[2] * o.scale[1]].map(
+      (cm) => cm / 100,
+    );
     const [wx, wy, wz] = o.position; // base center
     boxes.push({
       center: [wx - ox, -(wz - oz), wy - oy + h / 2],

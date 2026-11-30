@@ -10,8 +10,9 @@ const proxy = serviceProxy({
   name: "Module B",
   baseUrl: process.env.MODULE_B_URL ?? "http://127.0.0.1:8100",
   token: process.env.MODULE_B_TOKEN,
-  allowed: /^(health|templates|furniture(\/[0-9a-f]{32}(\/files\/[\w.-]+(\/[\w.-]+)*)?)?)$/,
-  // Output files never change for a given item id.
+  allowed:
+    /^(health|templates|classify|exports|exports\/[0-9a-f]{32}\/files\/[\w.-]+(\/[\w.-]+)*|furniture(\/[0-9a-f]{32}(\/calibrate|\/files\/[\w.-]+(\/[\w.-]+)*)?)?)$/,
+  // Output files never change for a given path (calibration writes new names).
   immutable: /\/files\//,
 });
 

@@ -40,6 +40,10 @@ export type CatalogItem = {
   sourceToCanonical?: number[];
   /** Module C asset name, when AI placement can use this item. */
   placementAsset?: string;
+  /** Names of the PLY's parts by object_id (Module B manifests). */
+  partNames?: Record<number, string>;
+  /** Where Module B's export can read the PLY: a bundled object folder or a generated item. */
+  source: { kind: "bundled"; dir: string } | { kind: "generated"; id: string };
 };
 
 function item(
@@ -57,6 +61,7 @@ function item(
     thumbnail: `/objects/${dir}/${thumbnail}`,
     metric: dims !== null,
     dims,
+    source: { kind: "bundled", dir },
   };
 }
 
