@@ -1,0 +1,96 @@
+# Module C on a Linux + NVIDIA host, reachable only on your tailnet.
+#
+#   cp .env.example .env        # TS_AUTHKEY, MODULE_C_TOKEN, …
+#   docker compose up -d --build
+#   → https://${TS_HOSTNAME}.<your-tailnet>.ts.net   (Tailscale serve, HTTPS)
+#
+# module-c shares the tailscale container's network namespace and listens on
+# its loopback, so no port is published on the host or the internet.
+# llama.cpp instead of transformers: docker compose --profile llamacpp up -d
+# with MODULE_C_LLM=llamacpp in .env.
+name: module-c
+
+services:
+  tailscale:
+    image: ${TS_IMAGE:-tailscale/tailscale:stable}
+    hostname: ${TS_HOSTNAME:-module-c}
+    environment:
+      TS_AUTHKEY: ${TS_AUTHKEY:?set TS_AUTHKEY in deploy/.env}
+      TS_HOSTNAME: ${TS_HOSTNAME:-module-c}
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_USERSPACE: "true"
+      TS_SERVE_CONFIG: /config/serve.json
+      TS_EXTRA_ARGS: ${TS_EXTRA_ARGS:-}
+    volumes:
+      - tailscale-state:/var/lib/tailscale
+      - ./tailscale:/config:ro
+    restart: unless-stopped
+
+  module-c:
+    # x86_64 only: the CUDA wheels (torch, flash-attn, spconv) and open3d 0.19 have no Linux ARM builds.
+    platform: linux/amd64
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      platforms: [linux/amd64]
+      args:
+        WITH_TRANSFORMERS: ${WITH_TRANSFORMERS:-1}
+        WITH_SPATIALLM: ${WITH_SPATIALLM:-1}
+        WITH_BLENDER: ${WITH_BLENDER:-1}
+    image: ${MODULE_C_IMAGE:-module-c:latest}
+    network_mode: service:tailscale
+    depends_on: [tailscale]
+    environment:
+      MODULE_C_LLM: ${MODULE_C_LLM:-transformers}
+      MODULE_C_TOKEN: ${MODULE_C_TOKEN:?set MODULE_C_TOKEN in deploy/.env}
+      LLAMA_SERVER_URL: http://127.0.0.1:8090
+      MODULE_C_SCENE_DIR: /scenes
+      MODULE_C_SAMPLES: ${MODULE_C_SAMPLES:-24}
+    volumes:
+      - models:/app/models
+      - data:/data
+      # Optional: the example point clouds (demo room, dog / shark / single chair)
+      # and rooms that POST /rooms can take by id (<id>/<id>.ply).
+      - ${EXAMPLES_POINTS:-./empty}:/app/examples/room/points:ro
+      - ${EXAMPLES_MESHES:-./empty}:/app/examples/room/meshes:ro
+      - ${SCENE_DIR:-./empty}:/scenes:ro
+    healthcheck:
+      test: ["CMD", "/app/.venv/bin/python", "-c", "import urllib.request,os; urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:8110/rooms', headers={'Authorization': 'Bearer ' + os.environ['MODULE_C_TOKEN']}))"]
+      interval: 30s
+      timeout: 10s
+      start_period: 15m   # first start downloads the models
+      retries: 3
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  llama:
+    profiles: [llamacpp]
+    image: ${LLAMA_IMAGE:-ghcr.io/ggml-org/llama.cpp:server-cuda}
+    network_mode: service:tailscale
+    depends_on:
+      module-c:
+        condition: service_healthy   # module-c downloads the GGUF first
+    volumes:
+      - models:/models:ro
+    command: >
+      -m /models/minicpm5-gguf/MiniCPM5-2B-Q8_0.gguf --host 127.0.0.1 --port 8090
+      --ctx-size 8192 --parallel 1 --n-gpu-layers 999 --jinja --no-ui
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    restart: unless-stopped
+
+volumes:
+  tailscale-state:
+  models:
+  data:

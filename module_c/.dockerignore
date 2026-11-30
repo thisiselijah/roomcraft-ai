@@ -1,0 +1,12 @@
+# Build context for deploy/Dockerfile: code and small example files only.
+.venv/
+.venv-spatiallm/
+models/
+runtime/
+outputs/
+service/data/
+**/__pycache__/
+**/.pytest_cache/
+deploy/.env
+# Point clouds are mounted at run time (examples/room/points, meshes).
+**/*.ply

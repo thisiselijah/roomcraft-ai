@@ -1,0 +1,36 @@
+# Try the image on a machine without an NVIDIA GPU or Tailscale (e.g. a Mac):
+#
+#   MODULE_C_TOKEN=dev docker compose -f compose.yaml -f compose.local.yaml --profile llamacpp up --build
+#   → http://127.0.0.1:8111  (llama.cpp on the CPU; host models/ folder mounted)
+#
+# Only for testing: the port is published on the host's loopback.
+services:
+  tailscale:
+    profiles: [tailnet]          # not started
+    environment:
+      TS_AUTHKEY: unused
+  module-c:
+    build:
+      args:
+        WITH_TRANSFORMERS: "0"
+        WITH_SPATIALLM: "0"
+        WITH_BLENDER: "0"
+    image: module-c:cpu
+    network_mode: !reset null
+    depends_on: !reset []
+    ports: ["127.0.0.1:8111:8110"]
+    environment:
+      MODULE_C_LLM: llamacpp
+      MODULE_C_HOST: 0.0.0.0
+    volumes:
+      - ../models:/app/models
+    deploy: !reset {}
+  llama:
+    image: ${LLAMA_CPU_IMAGE:-ghcr.io/ggml-org/llama.cpp:server}
+    network_mode: !override service:module-c
+    volumes:
+      - ../models:/models:ro
+    command: >
+      -m /models/minicpm5-gguf/MiniCPM5-2B-Q8_0.gguf --host 127.0.0.1 --port 8090
+      --ctx-size 8192 --parallel 1 --jinja --no-ui
+    deploy: !reset {}
