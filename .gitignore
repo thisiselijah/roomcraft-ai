@@ -13,3 +13,6 @@ wheels/
 
 # Point clouds (large data, kept out of git)
 *.ply
+
+# Local service logs (scripts/dev.sh)
+.logs/
