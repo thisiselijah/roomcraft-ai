@@ -76,3 +76,22 @@ bash setup.sh
 
 用 `convert` 時可用 `--boundary-json`、`--floor-z` 和 `--scene-height` 提供掃描的測量值。若使用 Conda 提供 Python 3.11，可先執行 `conda create -n delivery-py311 python=3.11` 和 `conda activate delivery-py311`，再用 `PYTHON311=python bash setup.sh` 安裝。原始碼、模型與資料出處見 [來源與範圍](SOURCES.md)。
 
+## 用 llama.cpp 跑語意與擺放模型（macOS／無 NVIDIA GPU）
+
+`live` 的 MiniCPM5-2B 可以改由 llama.cpp 的 `llama-server` 執行（GGUF），在 Apple Silicon（Metal）或 CPU 上都能跑，不需要 BF16 CUDA。SpatialLM 辨識新房間仍需要 CUDA；使用包內房間或既有快取時不需要。
+
+```bash
+brew install llama.cpp                       # 或自行編譯，提供 llama-server
+uv venv --python 3.11 .venv && uv pip install --python .venv/bin/python -r requirements.txt
+mkdir -p models/minicpm5-gguf
+curl -fL -o models/minicpm5-gguf/MiniCPM5-2B-Q8_0.gguf \
+  https://huggingface.co/openbmb/MiniCPM5-2B-GGUF/resolve/main/MiniCPM5-2B-Q8_0.gguf
+bash scripts/start_llama_server.sh           # 另開一個終端機，預設 http://127.0.0.1:8090
+
+.venv/bin/python run.py live --llm llamacpp --point-cloud-only \
+  --instruction '幫我把鯊魚擺到床上。' --output outputs/llamacpp_shark
+```
+
+也可以設定 `MODULE_C_LLM=llamacpp` 取代 `--llm`，用 `--llama-server` 或 `LLAMA_SERVER_URL` 指定其他位址。解碼設定與原版相同（同一個聊天模板、關閉思考、greedy、最多 110 個 token；選項題用 grammar 限制只能回答選項編號）。GGUF 是量化權重（預設 Q8_0），輸出可能和 BF16 略有差異；`summary.json` 的 `model.backend` 會記錄 `llama.cpp`，選項分數改記 log-probability。
+
+`scripts/check_llamacpp_parity.py` 會把 `outputs/*/inferences.json` 裡記錄的提示重新送進 llama.cpp，檢查提示是否逐字相同、輸出是否一致。

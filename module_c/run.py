@@ -180,6 +180,9 @@ def main():
     p.add_argument('--blender', type=filepath)
     p.add_argument('--samples', type=int, default=24)
     p.add_argument('--point-cloud-only', action='store_true', help='Skip Blender and export RGB PLY, PNG, HTML and RRD')
+    p.add_argument('--llm', choices=('transformers', 'llamacpp'), default=os.getenv('MODULE_C_LLM', 'transformers'),
+                   help='transformers: local CUDA BF16 MiniCPM5; llamacpp: GGUF via llama-server (any platform)')
+    p.add_argument('--llama-server', help='llama-server URL (default $LLAMA_SERVER_URL or http://127.0.0.1:8090)')
     add_spatial_options(p)
 
     p = commands.add_parser('scan', help='Run official SpatialLM on a PLY and save a layout')

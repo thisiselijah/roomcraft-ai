@@ -77,6 +77,16 @@ class MiniCPM:
                 'gpu_peak_reserved_mib': t.cuda.max_memory_reserved() / 2**20}
 
 
+def load_llm(backend='transformers', server=None):
+    """The placement language model: local transformers (CUDA BF16) or llama.cpp."""
+    if backend == 'llamacpp':
+        from Integrate.llm_llamacpp import LlamaCppMiniCPM
+        return LlamaCppMiniCPM(server)
+    if backend != 'transformers':
+        raise ValueError(f'Unknown LLM backend: {backend}')
+    return MiniCPM()
+
+
 def parse(text):
     for match in re.finditer(r'\[[^\[\]]+\]', text):
         try:

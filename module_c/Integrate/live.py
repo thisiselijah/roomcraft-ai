@@ -11,7 +11,7 @@ from Integrate.live_outputs import export
 from Integrate.placement import Placement, Scene, plan, position, vertices
 from Integrate.portable import CASE, ROOT
 from Integrate.prepare import build_demo_assets, convert, prepare_demo_room
-from Integrate.run_placement import MiniCPM, parse
+from Integrate.run_placement import load_llm, parse
 
 
 DEMO_ROOM = CASE / 'points/room_filled.ply'
@@ -162,7 +162,7 @@ def run(args, scan, render=None):
         raise FileNotFoundError(f'No canonical PLY assets in {asset_dir}')
     save(args.output / 'room_inventory.json', {'cache': str(cache), 'room_sha256': content_hash,
                                                'objects': list(by_id.values()), 'detector_calls_this_run': build_calls})
-    llm = MiniCPM()
+    llm = load_llm(getattr(args, 'llm', 'transformers'), getattr(args, 'llama_server', None))
     statuses = []
     for i, instruction in enumerate(args.instruction, 1):
         target = args.output / f'{i:02d}'
