@@ -167,8 +167,12 @@ print("            SF3D device: %s, %s" % (s["device"], "available" if s["availa
 ' || true
 fi
 if wants web; then
-  start web "$ROOT/web-ui" env MODULE_B_URL="http://127.0.0.1:$MODULE_B_PORT" \
-    MODULE_C_URL="http://127.0.0.1:$MODULE_C_PORT" npx next dev -p "$WEB_PORT"
+  # Point web-ui at the services started here; otherwise leave MODULE_*_URL to the
+  # environment or web-ui/.env.local (e.g. Module C on another machine over Tailscale).
+  urls=()
+  wants module-b && urls+=("MODULE_B_URL=http://127.0.0.1:$MODULE_B_PORT")
+  wants module-c && urls+=("MODULE_C_URL=http://127.0.0.1:$MODULE_C_PORT")
+  start web "$ROOT/web-ui" env ${urls[@]+"${urls[@]}"} npx next dev -p "$WEB_PORT"
   wait_healthy web "http://127.0.0.1:$WEB_PORT/"
 fi
 
