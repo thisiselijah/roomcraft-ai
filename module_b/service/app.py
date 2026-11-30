@@ -1,117 +1,247 @@
-"""HTTP service for Module B: furniture photo -> metric point cloud.
+"""HTTP service for Module B: furniture photo -> metric colored point cloud.
 
-Wraps the hard-surface parametric entry point (build_parametric_furniture.py)
-as asynchronous jobs:
+Wraps Module B's scripts (module_b/pipeline/) as asynchronous jobs:
+  - parametric: hard-surface templates (build_parametric_furniture.py), CPU only
+  - sf3d: Stable Fast 3D single-image reconstruction (image_to_pointcloud.py)
+  - multi: YOLO11 instance segmentation, then SF3D per instance
+    (multi_object_image_to_pointcloud.py); every instance keeps its own object_id
 
-    POST   /furniture                      upload a photo + dimensions -> 202 {id, status}
+and the follow-up tools:
+  - preview_pointcloud.py renders a PNG of every result
+  - prepare_rgba_input.py cleans transparent inputs before SF3D (optional)
+  - convert_mesh_to_pointcloud.py --dimensions-m calibrates a normalized SF3D
+    result (or one instance of a multi result) to its real size afterwards
+  - merge_with_module_a.py merges furniture, aligned with 4x4 matrices, into a
+    Module A room point cloud
+
+API:
+    POST   /furniture                      photo + options -> 202 {id, status}
+    POST   /classify                       which template "auto" would pick (dry run)
     GET    /furniture                      all items, newest first
     GET    /furniture/{id}                 one item (status, parts, files)
-    GET    /furniture/{id}/files/{path}    an output file (PLY, GLB, JSON, input image)
+    POST   /furniture/{id}/calibrate       real size for a normalized result or part
+    GET    /furniture/{id}/files/{path}    an output file (PLY, GLB, PNG, JSON)
     DELETE /furniture/{id}                 remove an item and its files
-    GET    /templates                      supported furniture types
+    POST   /exports                        merge placed furniture into a room PLY
+    GET    /exports/{id}/files/{path}      merged PLY and its transforms
+    GET    /templates                      furniture types and route availability
     GET    /health
 
-Jobs run one at a time in a background thread, each in its own subprocess, so
-a failing template can't take the service down. Every item lives in
-DATA_DIR/<id>/ (input image, item.json, outputs under out/), so the list
-survives restarts.
-
-Outputs are Module B's native format: binary PLY in `module_b_metric_local`
-(meters, Y-up, base on y = 0) with normals, RGBA and a per-part object_id,
-plus scene_manifest.json listing the independently movable parts.
+Outputs are Module B's native format: binary PLY with x y z, nx ny nz, RGBA
+and a per-part object_id. Items are Y-up in their own frame
+(`module_b_metric_local` when in meters); exports are in the room's frame.
 
 Environment:
     MODULE_B_DATA_DIR   where items are stored (default: ./data)
-    MODULE_B_PYTHON     interpreter for the Module B scripts (default: this one)
+    MODULE_B_PYTHON     interpreter for the CPU scripts (default: this one)
     MODULE_B_TOKEN      if set, requests must send "Authorization: Bearer <token>"
-    MODULE_B_TIMEOUT_S  per-job timeout in seconds (default: 300)
+    MODULE_B_TIMEOUT_S  per-job timeout for templates (default: 300)
+    MODULE_B_DEVICE     torch device for SF3D / YOLO: cuda, mps, cpu or auto (default: auto
+                        = cuda if nvidia-smi exists, mps on Apple Silicon, else cpu)
+    MODULE_B_SF3D_PYTHON  Python with SF3D (and ultralytics) installed (default: module_b/.venv-sf3d/bin/python)
+    MODULE_B_SF3D_DIR     official stable-fast-3d checkout (default: module_b/third_party/stable-fast-3d)
+    MODULE_B_SF3D_RUNNER  replacement for <SF3D_DIR>/run.py (tests, compatible runners)
+    MODULE_B_SF3D_TIMEOUT_S  per-job timeout for SF3D and multi (default: 1800)
+    MODULE_B_SEG_MODEL  YOLO segmentation weights (default: module_b/models/yolo11s-seg.pt)
+    MODULE_B_SCENE_DIR  Module A rooms, <id>/<id>.ply (default: ../../scene)
+    MODULE_B_OBJECT_DIR bundled object point clouds, <id>/pointcloud.ply (default: ../../object)
 """
 
 from __future__ import annotations
 
 import json
 import os
+import platform
 import queue
+import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import uuid
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
+import numpy as np
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadFile
 from fastapi.responses import FileResponse
-from pydantic import BaseModel
+from plyfile import PlyData
+from pydantic import BaseModel, Field
 
 SERVICE_DIR = Path(__file__).resolve().parent
 MODULE_B_DIR = SERVICE_DIR.parent
-ENTRYPOINT = MODULE_B_DIR / "pipeline" / "build_parametric_furniture.py"
+REPO_DIR = MODULE_B_DIR.parent
+PIPELINE_DIR = MODULE_B_DIR / "pipeline"
+sys.path.insert(0, str(PIPELINE_DIR))
+
+from convert_mesh_to_pointcloud import write_binary_ply  # noqa: E402  (Module B's PLY writer)
+
+TEMPLATE_ENTRYPOINT = PIPELINE_DIR / "build_parametric_furniture.py"
+SF3D_ENTRYPOINT = PIPELINE_DIR / "image_to_pointcloud.py"
+MULTI_ENTRYPOINT = PIPELINE_DIR / "multi_object_image_to_pointcloud.py"
+CONVERTER = PIPELINE_DIR / "convert_mesh_to_pointcloud.py"
+PREVIEW = PIPELINE_DIR / "preview_pointcloud.py"
+PREPARE_RGBA = PIPELINE_DIR / "prepare_rgba_input.py"
+MERGE = PIPELINE_DIR / "merge_with_module_a.py"
 
 DATA_DIR = Path(os.environ.get("MODULE_B_DATA_DIR", SERVICE_DIR / "data")).resolve()
 PYTHON = os.environ.get("MODULE_B_PYTHON", sys.executable)
 TOKEN = os.environ.get("MODULE_B_TOKEN") or None
 TIMEOUT_S = float(os.environ.get("MODULE_B_TIMEOUT_S", "300"))
+SF3D_PYTHON = Path(os.environ.get("MODULE_B_SF3D_PYTHON", MODULE_B_DIR / ".venv-sf3d/bin/python"))
+SF3D_DIR = Path(os.environ.get("MODULE_B_SF3D_DIR", MODULE_B_DIR / "third_party/stable-fast-3d"))
+SF3D_RUNNER = Path(os.environ["MODULE_B_SF3D_RUNNER"]) if os.environ.get("MODULE_B_SF3D_RUNNER") else None
+SF3D_TIMEOUT_S = float(os.environ.get("MODULE_B_SF3D_TIMEOUT_S", "1800"))
+SEG_MODEL = Path(os.environ.get("MODULE_B_SEG_MODEL", MODULE_B_DIR / "models/yolo11s-seg.pt"))
+SCENE_DIR = Path(os.environ.get("MODULE_B_SCENE_DIR", REPO_DIR / "scene"))
+OBJECT_DIR = Path(os.environ.get("MODULE_B_OBJECT_DIR", REPO_DIR / "object"))
+DEVICES = ("cuda", "mps", "cpu")
+
+
+def _resolve_device(value: str) -> str:
+    value = value.strip().lower() or "auto"
+    if value in DEVICES:
+        return value
+    if value != "auto":
+        raise SystemExit(f"MODULE_B_DEVICE must be one of {', '.join(DEVICES)} or auto, not {value!r}")
+    if shutil.which("nvidia-smi"):
+        return "cuda"
+    if sys.platform == "darwin" and platform.machine() == "arm64":
+        return "mps"
+    return "cpu"
+
+
+DEVICE = _resolve_device(os.environ.get("MODULE_B_DEVICE", "auto"))
+SETUP_SCRIPT = "setup/setup_sf3d_mac.sh" if sys.platform == "darwin" else "setup/setup_sf3d.sh"
+
+
+def sf3d_status() -> dict[str, Any]:
+    """Whether the SF3D route can run here, and why not."""
+    runner = SF3D_RUNNER or SF3D_DIR / "run.py"
+    reason = None
+    if not runner.is_file():
+        reason = f"SF3D is not installed ({runner} missing); run module_b/{SETUP_SCRIPT}"
+    elif not SF3D_PYTHON.is_file():
+        reason = f"SF3D Python not found: {SF3D_PYTHON}"
+    elif DEVICE == "cuda" and not shutil.which("nvidia-smi"):
+        reason = "device is cuda but no NVIDIA driver (nvidia-smi) was found"
+    return {"available": reason is None, "device": DEVICE, "reason": reason}
+
+
+@lru_cache(maxsize=1)
+def _has_ultralytics() -> bool:
+    if not SF3D_PYTHON.is_file():
+        return False
+    probe = "import importlib.util, sys; sys.exit(0 if importlib.util.find_spec('ultralytics') else 1)"
+    return subprocess.run([str(SF3D_PYTHON), "-c", probe], check=False).returncode == 0
+
+
+def multi_status() -> dict[str, Any]:
+    """Whether the multi-object route (YOLO11 + SF3D) can run here."""
+    sf3d = sf3d_status()
+    reason = sf3d["reason"]
+    if reason is None and SF3D_RUNNER is not None:
+        reason = "the multi-object route needs the real SF3D (MODULE_B_SF3D_RUNNER is set)"
+    if reason is None and not _has_ultralytics():
+        reason = f"ultralytics is not installed in {SF3D_PYTHON}; run module_b/{SETUP_SCRIPT}"
+    if reason is None and not SEG_MODEL.is_file():
+        reason = f"segmentation weights missing: {SEG_MODEL}; run module_b/{SETUP_SCRIPT}"
+    return {"available": reason is None, "device": DEVICE, "reason": reason, "labels": ["table", "chair"]}
+
 
 # Mirrors build_parametric_furniture.SUPPORTED_TYPES (not imported, so the
-# service doesn't load cv2/trimesh in its own process).
+# service doesn't load cv2 in its own process).
 FURNITURE_TYPES = (
     "bed", "wardrobe", "shelf", "table", "desk", "chair", "bookshelf",
     "open_shelf", "drawer_cabinet", "cabinet", "tv_stand", "nightstand",
 )
 IMAGE_TYPES = {"image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp"}
 MAX_IMAGE_BYTES = 15 * 1024 * 1024
+LAYOUT_GAP_M = 0.15  # space between the instances of a multi-object result
 
 Status = Literal["queued", "running", "succeeded", "failed"]
+Method = Literal["parametric", "sf3d", "multi"]
+Category = Literal["Seating", "Tables", "Beds", "Storage", "Decor"]
+Remesh = Literal["none", "triangle", "quad"]
+Vec3 = tuple[float, float, float]
 
 
 # --- Models -------------------------------------------------------------------
 
 
 class Part(BaseModel):
+    """One independently movable piece: a template part or a detected instance."""
+
     name: str
     label: str | None = None
     object_id: int
     ply: str
-    """Path under /furniture/{id}/files/."""
+    """This part alone, under /furniture/{id}/files/."""
+    glb: str | None = None
+    metric: bool = True
+    size: Vec3 | None = None
+    """Bounding-box extents (x, y, z) of the part's point cloud."""
+    offset: Vec3 = (0.0, 0.0, 0.0)
+    """Where the part sits in the item's combined PLY (multi-object layout)."""
+    confidence: float | None = None
+    """Segmentation confidence (multi-object)."""
 
 
 class Item(BaseModel):
     id: str
     name: str
     status: Status
+    method: Method = "parametric"
+    device: str | None = None
+    """Torch device used for SF3D / YOLO."""
+    category: Category | None = None
+    """Catalog category chosen by the user (SF3D, multi); templates derive it from the type."""
+    metric: bool = True
+    """Whether the combined PLY is in meters (SF3D without a size stays normalized)."""
     created_at: float
     finished_at: float | None = None
     error: str | None = None
     requested_type: str
     selected_type: str | None = None
+    selection_method: str | None = None
     selection_confidence: float | None = None
     selection_explanation: str | None = None
-    dimensions_m: tuple[float, float, float]
+    dimensions_m: Vec3 | None = None
     """Width, height, depth (bed: length) in meters, as requested."""
-    parameters: dict[str, int]
+    parameters: dict[str, Any] = {}
     image: str
-    """Path of the uploaded photo under /furniture/{id}/files/."""
+    """The uploaded photo, under /furniture/{id}/files/."""
+    input_used: str | None = None
+    """The image actually reconstructed (after prepare_rgba_input.py)."""
     ply: str | None = None
-    """All parts in one PLY (object_id per part), once succeeded."""
+    """All parts in one PLY (object_id per part)."""
+    glb: str | None = None
     manifest: str | None = None
+    preview: str | None = None
+    segmentation_preview: str | None = None
     parts: list[Part] = []
-    aabb_min: tuple[float, float, float] | None = None
-    aabb_max: tuple[float, float, float] | None = None
+    point_count: int | None = None
+    aabb_min: Vec3 | None = None
+    aabb_max: Vec3 | None = None
     warnings: list[str] = []
+    version: int = 0
+    """Bumped when the PLY is regenerated (calibration); file names include it."""
 
 
 # --- Storage ------------------------------------------------------------------
 
 _lock = threading.Lock()
+HEX32 = re.compile(r"^[0-9a-f]{32}$")
+SAFE_ID = re.compile(r"^[A-Za-z0-9_-]{1,80}$")
 
 
 def _item_dir(item_id: str) -> Path:
-    # Ids are uuid4 hex; anything else can't be a stored item.
-    if len(item_id) != 32 or any(c not in "0123456789abcdef" for c in item_id):
+    if not HEX32.match(item_id):
         raise HTTPException(404, "item not found")
     return DATA_DIR / item_id
 
@@ -147,63 +277,275 @@ def _all_items() -> list[Item]:
     return sorted(items, key=lambda it: it.created_at, reverse=True)
 
 
-# --- Worker -------------------------------------------------------------------
-
-_jobs: queue.Queue[str] = queue.Queue()
+# --- Helpers --------------------------------------------------------------------
 
 
-def _relative(path_str: str | None, root: Path) -> str | None:
-    """Path of an output file relative to the item folder, if it is inside it."""
-    if not path_str:
-        return None
-    path = Path(path_str).resolve()
+def _rel(path: Path | str, root: Path) -> str:
+    return Path(path).resolve().relative_to(root.resolve()).as_posix()
+
+
+def _run_logged(command: list[str], log: Path, timeout: float, env: dict[str, str] | None = None) -> None:
+    """Run a Module B script, appending to the job log; raise with its last lines."""
+    with log.open("a", encoding="utf-8") as stream:
+        stream.write("\n$ " + " ".join(command) + "\n")
+        stream.flush()
+        proc = subprocess.run(command, cwd=MODULE_B_DIR, stdout=stream, stderr=subprocess.STDOUT,
+                              timeout=timeout, check=False, env=env)
+    if proc.returncode != 0:
+        tail = log.read_text(encoding="utf-8", errors="replace").strip().splitlines()[-6:]
+        raise RuntimeError("\n".join(tail) or f"exit code {proc.returncode}")
+
+
+def _read_ply(path: Path) -> np.ndarray:
+    return PlyData.read(str(path))["vertex"].data
+
+
+def _bounds(vertex: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    xyz = np.column_stack([vertex["x"], vertex["y"], vertex["z"]]).astype(float)
+    return xyz.min(axis=0), xyz.max(axis=0)
+
+
+def _columns(vertex: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    names = vertex.dtype.names or ()
+    points = np.column_stack([vertex["x"], vertex["y"], vertex["z"]]).astype(np.float64)
+    normals = (np.column_stack([vertex["nx"], vertex["ny"], vertex["nz"]]).astype(np.float64)
+               if "nx" in names else np.zeros_like(points))
+    alpha = vertex["alpha"] if "alpha" in names else np.full(len(points), 255)
+    rgba = (np.column_stack([vertex["red"], vertex["green"], vertex["blue"], alpha]).astype(np.uint8)
+            if "red" in names else np.tile(np.array([180, 180, 180, 255], np.uint8), (len(points), 1)))
+    ids = (np.asarray(vertex["object_id"], dtype=np.int64) if "object_id" in names
+           else np.ones(len(points), dtype=np.int64))
+    return points, normals, rgba, ids
+
+
+def _preview(item_dir: Path, ply_rel: str, name: str, log: Path) -> str | None:
+    """preview_pointcloud.py; a failed preview never fails the item."""
+    target = item_dir / name
     try:
-        return path.relative_to(root).as_posix()
-    except ValueError:
+        _run_logged([PYTHON, str(PREVIEW), str(item_dir / ply_rel), str(target), "--title", ""], log, 120)
+    except Exception:  # noqa: BLE001
         return None
+    return _rel(target, item_dir) if target.is_file() else None
 
 
-def _collect_outputs(item_dir: Path) -> dict[str, Any]:
-    out = item_dir / "out"
+def _ply_summary(path: Path) -> dict[str, Any]:
+    lo, hi = _bounds(_read_ply(path))
+    return {"aabb_min": tuple(lo.tolist()), "aabb_max": tuple(hi.tolist())}
+
+
+# --- Jobs ----------------------------------------------------------------------------
+
+
+def _collect_template(item_dir: Path, out: Path) -> dict[str, Any]:
     manifest_path = out / "scene_manifest.json"
     if not manifest_path.is_file():
         raise RuntimeError("Module B finished without writing scene_manifest.json")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     dispatch_path = out / "parametric_dispatch.json"
     dispatch = json.loads(dispatch_path.read_text(encoding="utf-8")) if dispatch_path.is_file() else {}
-
     complete = sorted(out.glob("*_complete.ply"))
     if not complete:
         raise RuntimeError("Module B finished without writing *_complete.ply")
 
     parts = []
     for obj in manifest.get("objects", []):
-        ply = _relative(obj.get("ply"), item_dir)
-        if ply:
-            parts.append(Part(name=obj["name"], label=obj.get("label"), object_id=int(obj["object_id"]), ply=ply))
-
-    # The library templates record the bounding box; read it from the
-    # complete PLY's metadata for the others.
-    meta_path = complete[0].with_name(complete[0].name + ".json")
-    meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.is_file() else {}
-    aabb_min = manifest.get("aabb_min") or meta.get("aabb_min")
-    aabb_max = manifest.get("aabb_max") or meta.get("aabb_max")
-
-    warnings = [w for w in (manifest.get("warning"), meta.get("warning")) if w]
+        ply = Path(obj["ply"])
+        if not ply.is_file():
+            continue
+        lo, hi = _bounds(_read_ply(ply))
+        parts.append(Part(name=obj["name"], label=obj.get("label"), object_id=int(obj["object_id"]),
+                          ply=_rel(ply, item_dir), glb=_rel(obj["glb"], item_dir) if obj.get("glb") else None,
+                          size=tuple((hi - lo).tolist())))
+    warnings = [w for w in (manifest.get("warning"),) if w]
     assumptions = manifest.get("test_assumptions") or {}
     if assumptions.get("dimension_status"):
         warnings.append(str(assumptions["dimension_status"]))
-
+    complete_glb = complete[0].with_suffix(".glb")
+    vertex = _read_ply(complete[0])
+    lo, hi = _bounds(vertex)
     return {
         "selected_type": dispatch.get("selected_type"),
+        "selection_method": dispatch.get("selection_method"),
         "selection_confidence": dispatch.get("selection_confidence"),
         "selection_explanation": dispatch.get("selection_explanation"),
-        "ply": complete[0].relative_to(item_dir).as_posix(),
-        "manifest": manifest_path.relative_to(item_dir).as_posix(),
+        "ply": _rel(complete[0], item_dir),
+        "glb": _rel(complete_glb, item_dir) if complete_glb.is_file() else None,
+        "manifest": _rel(manifest_path, item_dir),
         "parts": parts,
-        "aabb_min": tuple(aabb_min) if aabb_min else None,
-        "aabb_max": tuple(aabb_max) if aabb_max else None,
+        "point_count": len(vertex),
+        "aabb_min": tuple(lo.tolist()),
+        "aabb_max": tuple(hi.tolist()),
         "warnings": list(dict.fromkeys(warnings)),
+    }
+
+
+def _run_template(item: Item, item_dir: Path, out: Path, log: Path) -> dict[str, Any]:
+    p = item.parameters
+    command = [
+        PYTHON, str(TEMPLATE_ENTRYPOINT), str(item_dir / item.image),
+        "--type", item.requested_type,
+        "--dimensions-m", *(str(v) for v in item.dimensions_m or ()),
+        "--shelf-count", str(p["shelf_count"]),
+        "--drawer-count", str(p["drawer_count"]),
+        "--door-count", str(p["door_count"]),
+        "--drawer-open-m", str(p["drawer_open_m"]),
+        "--output-dir", str(out),
+    ]
+    if p.get("points"):
+        command += ["--points", str(p["points"])]
+    if p.get("mattress_dimensions_m"):
+        command += ["--mattress-dimensions-m", *(str(v) for v in p["mattress_dimensions_m"])]
+    _run_logged(command, log, TIMEOUT_S)
+    return _collect_template(item_dir, out)
+
+
+def _sf3d_env() -> dict[str, str]:
+    env = dict(os.environ)
+    if DEVICE == "mps":
+        env.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")  # CPU fallback for ops MPS lacks
+    return env
+
+
+def _run_sf3d(item: Item, item_dir: Path, out: Path, log: Path) -> dict[str, Any]:
+    p = item.parameters
+    source = item_dir / item.image
+    input_used = None
+    if p.get("prepare_rgba"):
+        prepared = item_dir / "input_prepared.png"
+        _run_logged([PYTHON, str(PREPARE_RGBA), str(source), str(prepared),
+                     "--alpha-floor", str(p["alpha_floor"]), "--margin", str(p["margin"])], log, 120)
+        source, input_used = prepared, _rel(prepared, item_dir)
+    command = [
+        PYTHON, str(SF3D_ENTRYPOINT), str(source),
+        "--output-dir", str(out),
+        "--points", str(p["points"]),
+        "--device", DEVICE,
+        "--texture-resolution", str(p["texture_resolution"]),
+        "--foreground-ratio", str(p["foreground_ratio"]),
+        "--remesh", p["remesh"],
+        "--target-vertex-count", str(p["target_vertex_count"]),
+        "--sf3d-python", str(SF3D_PYTHON),
+        "--sf3d-dir", str(SF3D_DIR),
+    ]
+    if SF3D_RUNNER:
+        command += ["--sf3d-runner", str(SF3D_RUNNER)]
+    if item.dimensions_m:
+        command += ["--dimensions-m", *(str(v) for v in item.dimensions_m)]
+    _run_logged(command, log, SF3D_TIMEOUT_S, _sf3d_env())
+
+    plys = sorted(out.glob("*/*.ply"))
+    if not plys:
+        raise RuntimeError("SF3D finished without writing a PLY")
+    ply = plys[0]
+    meta_path = ply.with_name(ply.name + ".json")
+    meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.is_file() else {}
+    metric = meta.get("units") == "meter"
+    vertex = _read_ply(ply)
+    lo, hi = _bounds(vertex)
+    glb = ply.with_suffix(".glb")
+    warnings = ["Shape and hidden sides are inferred by SF3D from a single photo."]
+    if not metric:
+        warnings.append("No real size given: the point cloud is normalized; calibrate it to place it.")
+    processed = ply.with_name(f"{ply.stem}_processed.png")
+    return {
+        "input_used": input_used,
+        "metric": metric,
+        "ply": _rel(ply, item_dir),
+        "glb": _rel(glb, item_dir) if glb.is_file() else None,
+        "segmentation_preview": _rel(processed, item_dir) if processed.is_file() else None,
+        "parts": [Part(name=item.name, object_id=1, ply=_rel(ply, item_dir),
+                       glb=_rel(glb, item_dir) if glb.is_file() else None,
+                       metric=metric, size=tuple((hi - lo).tolist()))],
+        "point_count": len(vertex),
+        "aabb_min": tuple(lo.tolist()),
+        "aabb_max": tuple(hi.tolist()),
+        "warnings": warnings,
+    }
+
+
+def _calibrate_glb(glb: Path, target: Path, object_id: int, size: Vec3, points: int, log: Path) -> None:
+    """convert_mesh_to_pointcloud.py --dimensions-m: real width/height/depth, base on y = 0."""
+    _run_logged([str(SF3D_PYTHON) if SF3D_PYTHON.is_file() else PYTHON, str(CONVERTER), str(glb), str(target),
+                 "--points", str(points), "--object-id", str(object_id),
+                 "--dimensions-m", *(str(v) for v in size)], log, 300)
+
+
+def _layout(item_dir: Path, parts: list[Part], version: int) -> dict[str, Any]:
+    """Combine instance PLYs side by side along x into one PLY (object_ids kept)."""
+    cursor = 0.0
+    clouds = []
+    laid_out = []
+    metric = all(part.metric for part in parts)
+    for part in parts:
+        vertex = _read_ply(item_dir / part.ply)
+        points, normals, rgba, _ = _columns(vertex)
+        lo, hi = points.min(axis=0), points.max(axis=0)
+        offset = np.array([cursor - lo[0], -lo[1], -(lo[2] + hi[2]) / 2])
+        cursor += (hi[0] - lo[0]) + LAYOUT_GAP_M
+        clouds.append((points + offset, normals, rgba, np.full(len(points), part.object_id)))
+        laid_out.append(part.model_copy(update={"offset": tuple(offset.tolist()),
+                                                "size": tuple((hi - lo).tolist())}))
+    # Center the row on x = 0.
+    shift = np.array([-(cursor - LAYOUT_GAP_M) / 2, 0.0, 0.0])
+    laid_out = [p.model_copy(update={"offset": tuple((np.array(p.offset) + shift).tolist())}) for p in laid_out]
+    points = np.concatenate([c[0] for c in clouds]) + shift
+    target = item_dir / f"combined_v{version}.ply"
+    write_binary_ply(target, points, np.concatenate([c[1] for c in clouds]),
+                     np.concatenate([c[2] for c in clouds]), np.concatenate([c[3] for c in clouds]),
+                     "module_b_metric_local" if metric else "module_b_object_local",
+                     "meter" if metric else "normalized")
+    return {
+        "metric": metric,
+        "ply": _rel(target, item_dir),
+        "parts": laid_out,
+        "point_count": len(points),
+        "aabb_min": tuple(points.min(axis=0).tolist()),
+        "aabb_max": tuple(points.max(axis=0).tolist()),
+    }
+
+
+def _run_multi(item: Item, item_dir: Path, out: Path, log: Path) -> dict[str, Any]:
+    p = item.parameters
+    command = [
+        str(SF3D_PYTHON), str(MULTI_ENTRYPOINT), str(item_dir / item.image),
+        "--output-dir", str(out),
+        "--seg-model", str(SEG_MODEL),
+        "--confidence", str(p["confidence"]),
+        "--points", str(p["points"]),
+        "--device", DEVICE,
+    ]
+    if p.get("reuse_class_prototypes"):
+        command.append("--reuse-class-prototypes")
+    _run_logged(command, log, SF3D_TIMEOUT_S, _sf3d_env())
+    manifests = sorted(out.glob("*/scene_manifest.json"))
+    if not manifests:
+        raise RuntimeError("multi-object run finished without a scene_manifest.json")
+    manifest_path = manifests[0]
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+
+    sizes = p.get("sizes") or {}
+    parts = []
+    for obj in manifest["objects"]:
+        glb, ply = Path(obj["glb"]), Path(obj["ply"])
+        size = sizes.get(obj["label"])
+        metric = False
+        if size:
+            metric_ply = item_dir / "metric" / f"{obj['name']}.ply"
+            _calibrate_glb(glb, metric_ply, int(obj["object_id"]), tuple(size), p["points"], log)
+            ply, metric = metric_ply, True
+        parts.append(Part(name=obj["name"], label=obj["label"], object_id=int(obj["object_id"]),
+                          ply=_rel(ply, item_dir), glb=_rel(glb, item_dir), metric=metric,
+                          confidence=obj.get("confidence")))
+    combined = _layout(item_dir, parts, 0)
+    seg = manifest_path.parent / "segmentation_preview.png"
+    warnings = ["Shapes and hidden sides are inferred by SF3D from cut-outs of one photo."]
+    if not combined["metric"]:
+        warnings.append("Some instances have no real size; calibrate them to place the set.")
+    return {
+        **combined,
+        "manifest": _rel(manifest_path, item_dir),
+        "segmentation_preview": _rel(seg, item_dir) if seg.is_file() else None,
+        "warnings": warnings,
     }
 
 
@@ -212,31 +554,20 @@ def _run(item_id: str) -> None:
     item_dir = _item_dir(item_id)
     out = item_dir / "out"
     shutil.rmtree(out, ignore_errors=True)
-    params = item.parameters
-    command = [
-        PYTHON, str(ENTRYPOINT), str(item_dir / item.image),
-        "--type", item.requested_type,
-        "--dimensions-m", *(str(v) for v in item.dimensions_m),
-        "--shelf-count", str(params["shelf_count"]),
-        "--drawer-count", str(params["drawer_count"]),
-        "--door-count", str(params["door_count"]),
-        "--output-dir", str(out),
-    ]
-    log_path = item_dir / "job.log"
+    log = item_dir / "job.log"
+    log.write_text("", encoding="utf-8")
     try:
-        with log_path.open("w", encoding="utf-8") as log:
-            proc = subprocess.run(
-                command, cwd=MODULE_B_DIR, stdout=log, stderr=subprocess.STDOUT,
-                timeout=TIMEOUT_S, check=False,
-            )
-        if proc.returncode != 0:
-            tail = log_path.read_text(encoding="utf-8", errors="replace").strip().splitlines()[-6:]
-            raise RuntimeError("\n".join(tail) or f"exit code {proc.returncode}")
-        _update(item_id, status="succeeded", finished_at=time.time(), **_collect_outputs(item_dir))
-    except subprocess.TimeoutExpired:
-        _update(item_id, status="failed", finished_at=time.time(), error=f"timed out after {TIMEOUT_S:.0f} s")
+        runner = {"parametric": _run_template, "sf3d": _run_sf3d, "multi": _run_multi}[item.method]
+        result = runner(item, item_dir, out, log)
+        result["preview"] = _preview(item_dir, result["ply"], "preview_v0.png", log)
+        _update(item_id, status="succeeded", finished_at=time.time(), **result)
+    except subprocess.TimeoutExpired as exc:
+        _update(item_id, status="failed", finished_at=time.time(), error=f"timed out after {exc.timeout:.0f} s")
     except Exception as exc:  # noqa: BLE001 - reported to the client
         _update(item_id, status="failed", finished_at=time.time(), error=str(exc))
+
+
+_jobs: queue.Queue[str] = queue.Queue()
 
 
 def _worker() -> None:
@@ -260,7 +591,7 @@ def _recover() -> None:
             _jobs.put(item.id)
 
 
-# --- App ----------------------------------------------------------------------
+# --- App ----------------------------------------------------------------------------
 
 
 def require_token(authorization: Annotated[str | None, Header()] = None) -> None:
@@ -282,63 +613,171 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     yield
 
 
-app = FastAPI(
-    title="Module B service", version="0.1.0", lifespan=lifespan, dependencies=[Depends(require_token)]
-)
+app = FastAPI(title="Module B service", version="0.2.0", lifespan=lifespan,
+              dependencies=[Depends(require_token)])
 
 
 @app.get("/health")
 def health() -> dict[str, Any]:
-    return {"ok": True, "queued": _jobs.qsize(), "entrypoint": ENTRYPOINT.is_file()}
+    return {"ok": True, "queued": _jobs.qsize(), "sf3d": sf3d_status(), "multi": multi_status()}
 
 
 @app.get("/templates")
 def templates() -> dict[str, Any]:
-    return {"types": ["auto", *FURNITURE_TYPES]}
+    return {"types": ["auto", *FURNITURE_TYPES], "sf3d": sf3d_status(), "multi": multi_status()}
 
 
-@app.post("/furniture", status_code=202)
-async def create_furniture(
-    image: Annotated[UploadFile, File()],
-    width_m: Annotated[float, Form(gt=0, le=10)],
-    height_m: Annotated[float, Form(gt=0, le=10)],
-    depth_m: Annotated[float, Form(gt=0, le=10)],
-    type: Annotated[str, Form()] = "auto",
-    name: Annotated[str | None, Form(max_length=80)] = None,
-    shelf_count: Annotated[int, Form(ge=0, le=12)] = 4,
-    drawer_count: Annotated[int, Form(ge=0, le=12)] = 3,
-    door_count: Annotated[int, Form(ge=0, le=6)] = 2,
-) -> Item:
-    if type != "auto" and type not in FURNITURE_TYPES:
-        raise HTTPException(422, f"unsupported type: {type}")
+def _size(w: float | None, h: float | None, d: float | None, what: str) -> Vec3 | None:
+    values = (w, h, d)
+    if all(v is None for v in values):
+        return None
+    if any(v is None for v in values):
+        raise HTTPException(422, f"give the full {what} (width, height, depth) or none of it")
+    return values  # type: ignore[return-value]
+
+
+async def _read_image(image: UploadFile) -> tuple[bytes, str]:
     suffix = IMAGE_TYPES.get(image.content_type or "")
     if suffix is None:
         raise HTTPException(415, "image must be PNG, JPEG or WebP")
     data = await image.read(MAX_IMAGE_BYTES + 1)
     if len(data) > MAX_IMAGE_BYTES:
         raise HTTPException(413, "image is larger than 15 MB")
+    return data, suffix
+
+
+M = Annotated[float | None, Form(gt=0, le=10)]
+
+
+@app.post("/furniture", status_code=202)
+async def create_furniture(
+    image: Annotated[UploadFile, File()],
+    method: Annotated[Method, Form()] = "parametric",
+    name: Annotated[str | None, Form(max_length=80)] = None,
+    category: Annotated[Category | None, Form()] = None,
+    width_m: M = None,
+    height_m: M = None,
+    depth_m: M = None,
+    points: Annotated[int | None, Form(ge=1_000, le=500_000)] = None,
+    # parametric
+    type: Annotated[str, Form()] = "auto",
+    shelf_count: Annotated[int, Form(ge=0, le=12)] = 4,
+    drawer_count: Annotated[int, Form(ge=0, le=12)] = 3,
+    door_count: Annotated[int, Form(ge=0, le=6)] = 2,
+    mattress_width_m: M = None,
+    mattress_thickness_m: M = None,
+    mattress_length_m: M = None,
+    drawer_open_m: Annotated[float, Form(ge=0, le=2)] = 0.35,
+    # sf3d
+    texture_resolution: Annotated[int, Form(ge=256, le=4096)] = 1024,
+    foreground_ratio: Annotated[float, Form(gt=0, le=1)] = 0.85,
+    remesh: Annotated[Remesh, Form()] = "none",
+    target_vertex_count: Annotated[int, Form(ge=-1, le=1_000_000)] = -1,
+    prepare_rgba: Annotated[bool, Form()] = False,
+    alpha_floor: Annotated[int, Form(ge=0, le=254)] = 32,
+    margin: Annotated[float, Form(ge=0, le=0.5)] = 0.08,
+    # multi
+    confidence: Annotated[float, Form(gt=0, lt=1)] = 0.15,
+    reuse_class_prototypes: Annotated[bool, Form()] = False,
+    table_width_m: M = None,
+    table_height_m: M = None,
+    table_depth_m: M = None,
+    chair_width_m: M = None,
+    chair_height_m: M = None,
+    chair_depth_m: M = None,
+) -> Item:
+    dimensions = _size(width_m, height_m, depth_m, "size")
+    if method == "parametric":
+        if dimensions is None:
+            raise HTTPException(422, "templates need the real width, height and depth")
+        if type != "auto" and type not in FURNITURE_TYPES:
+            raise HTTPException(422, f"unsupported type: {type}")
+        parameters: dict[str, Any] = {
+            "points": points, "shelf_count": shelf_count, "drawer_count": drawer_count,
+            "door_count": door_count, "drawer_open_m": drawer_open_m,
+            "mattress_dimensions_m": _size(mattress_width_m, mattress_thickness_m, mattress_length_m,
+                                           "mattress size"),
+        }
+    elif method == "sf3d":
+        status = sf3d_status()
+        if not status["available"]:
+            raise HTTPException(503, status["reason"])
+        parameters = {
+            "points": points or 50_000, "texture_resolution": texture_resolution,
+            "foreground_ratio": foreground_ratio, "remesh": remesh,
+            "target_vertex_count": target_vertex_count, "prepare_rgba": prepare_rgba,
+            "alpha_floor": alpha_floor, "margin": margin,
+        }
+    else:
+        status = multi_status()
+        if not status["available"]:
+            raise HTTPException(503, status["reason"])
+        sizes = {"table": _size(table_width_m, table_height_m, table_depth_m, "table size"),
+                 "chair": _size(chair_width_m, chair_height_m, chair_depth_m, "chair size")}
+        parameters = {"points": points or 50_000, "confidence": confidence,
+                      "reuse_class_prototypes": reuse_class_prototypes,
+                      "sizes": {k: v for k, v in sizes.items() if v}}
+    data, suffix = await _read_image(image)
 
     item_id = uuid.uuid4().hex
     item_dir = DATA_DIR / item_id
     item_dir.mkdir(parents=True)
     image_name = f"input{suffix}"
     (item_dir / image_name).write_bytes(data)
-
     stem = Path(image.filename or "").stem.strip()
+    if method == "parametric" and type != "auto":
+        default_name = type.replace("_", " ").title()
+    else:
+        default_name = stem or ("Furniture set" if method == "multi" else "Furniture")
     item = Item(
         id=item_id,
-        name=(name or "").strip() or (type.replace("_", " ").title() if type != "auto" else stem or "Furniture"),
+        name=(name or "").strip() or default_name,
         status="queued",
+        method=method,
+        device=DEVICE if method != "parametric" else None,
+        category=category,
+        metric=method == "parametric" or dimensions is not None,
         created_at=time.time(),
-        requested_type=type,
-        dimensions_m=(width_m, height_m, depth_m),
-        parameters={"shelf_count": shelf_count, "drawer_count": drawer_count, "door_count": door_count},
+        requested_type=type if method == "parametric" else method,
+        dimensions_m=dimensions,
+        parameters=parameters,
         image=image_name,
     )
     with _lock:
         _save(item)
     _jobs.put(item_id)
     return item
+
+
+@app.post("/classify")
+async def classify(
+    image: Annotated[UploadFile, File()],
+    width_m: Annotated[float, Form(gt=0, le=10)],
+    height_m: Annotated[float, Form(gt=0, le=10)],
+    depth_m: Annotated[float, Form(gt=0, le=10)],
+    type: Annotated[str, Form()] = "auto",
+) -> dict[str, Any]:
+    """build_parametric_furniture.py --dry-run: the template it would use, and why."""
+    if type != "auto" and type not in FURNITURE_TYPES:
+        raise HTTPException(422, f"unsupported type: {type}")
+    data, suffix = await _read_image(image)
+    with tempfile.TemporaryDirectory(prefix="module_b_classify_") as temp:
+        path = Path(temp) / f"input{suffix}"
+        path.write_bytes(data)
+        proc = subprocess.run(
+            [PYTHON, str(TEMPLATE_ENTRYPOINT), str(path), "--type", type,
+             "--dimensions-m", str(width_m), str(height_m), str(depth_m),
+             "--output-dir", str(Path(temp) / "out"), "--dry-run"],
+            cwd=MODULE_B_DIR, capture_output=True, text=True, timeout=120, check=False)
+    if proc.returncode != 0:
+        raise HTTPException(422, (proc.stderr or proc.stdout).strip().splitlines()[-1])
+    selected = re.search(r"Selected template: (\w+) \(([^,]+), confidence=([\d.]+)\)", proc.stdout)
+    reason = re.search(r"Reason: (.+)", proc.stdout)
+    if not selected:
+        raise HTTPException(500, "could not read the template choice")
+    return {"selected_type": selected.group(1), "selection_method": selected.group(2),
+            "selection_confidence": float(selected.group(3)),
+            "selection_explanation": reason.group(1).strip() if reason else None}
 
 
 @app.get("/furniture")
@@ -349,6 +788,52 @@ def list_furniture() -> list[Item]:
 @app.get("/furniture/{item_id}")
 def get_furniture(item_id: str) -> Item:
     return _load(item_id)
+
+
+class Calibration(BaseModel):
+    size: Vec3 = Field(description="Real width, height, depth in meters")
+    object_id: int | None = Field(None, description="Instance to calibrate (multi-object items)")
+
+
+@app.post("/furniture/{item_id}/calibrate")
+def calibrate(item_id: str, body: Calibration) -> Item:
+    """Rescale an SF3D result (or one instance of a multi result) to its real size."""
+    if any(not 0 < v <= 10 for v in body.size):
+        raise HTTPException(422, "size values must be in (0, 10] meters")
+    item = _load(item_id)
+    if item.status != "succeeded" or item.method == "parametric":
+        raise HTTPException(409, "only finished SF3D or multi-object items can be calibrated")
+    item_dir = _item_dir(item_id)
+    log = item_dir / "job.log"
+    version = item.version + 1
+    points = int(item.parameters.get("points") or 50_000)
+    if item.method == "sf3d":
+        part = item.parts[0]
+        if not part.glb:
+            raise HTTPException(409, "this item has no GLB mesh to calibrate")
+        target = item_dir / f"calibrated_v{version}.ply"
+        _calibrate_glb(item_dir / part.glb, target, part.object_id, body.size, points, log)
+        summary = _ply_summary(target)
+        rel = _rel(target, item_dir)
+        changes: dict[str, Any] = {
+            "metric": True, "ply": rel, "dimensions_m": body.size,
+            "parts": [part.model_copy(update={"ply": rel, "metric": True,
+                                              "size": tuple(np.subtract(summary["aabb_max"], summary["aabb_min"]).tolist())})],
+            "point_count": len(_read_ply(target)), **summary,
+        }
+    else:
+        parts = list(item.parts)
+        index = next((i for i, p in enumerate(parts) if p.object_id == body.object_id), None)
+        if index is None:
+            raise HTTPException(422, "object_id must name one of the item's instances")
+        part = parts[index]
+        target = item_dir / "metric" / f"{part.name}_v{version}.ply"
+        _calibrate_glb(item_dir / str(part.glb), target, part.object_id, body.size, points, log)
+        parts[index] = part.model_copy(update={"ply": _rel(target, item_dir), "metric": True})
+        changes = _layout(item_dir, parts, version)
+    changes["warnings"] = [w for w in item.warnings if "normalized" not in w and "no real size" not in w]
+    changes["preview"] = _preview(item_dir, changes["ply"], f"preview_v{version}.png", log) or item.preview
+    return _update(item_id, version=version, **changes)
 
 
 @app.get("/furniture/{item_id}/files/{path:path}")
@@ -368,3 +853,100 @@ def delete_furniture(item_id: str) -> None:
         raise HTTPException(409, "item is being generated")
     with _lock:
         shutil.rmtree(_item_dir(item_id), ignore_errors=True)
+
+
+# --- Export: merge furniture into a Module A room -------------------------------------
+
+
+class ExportObject(BaseModel):
+    source: Literal["generated", "bundled"]
+    item: str
+    """Generated item id, or the folder name under MODULE_B_OBJECT_DIR."""
+    object_id: int | None = None
+    """Only the points with this object_id (one part); all points when omitted."""
+    matrix: list[float] = Field(min_length=16, max_length=16)
+    """Row-major 4x4 from the PLY's coordinates to the room's."""
+    label: str | None = Field(None, max_length=80)
+
+
+class ExportRequest(BaseModel):
+    scene: str = Field(pattern=r"^[A-Za-z0-9_-]{1,80}$")
+    """Room id: MODULE_B_SCENE_DIR/<scene>/<scene>.ply."""
+    objects: list[ExportObject] = Field(min_length=1, max_length=200)
+    voxel_size: float = Field(0.0, ge=0, le=0.5)
+
+
+def _export_source(obj: ExportObject) -> Path:
+    if obj.source == "generated":
+        item = _load(obj.item)
+        if item.status != "succeeded" or not item.ply:
+            raise HTTPException(409, f"item {obj.item} has no point cloud")
+        return _item_dir(obj.item) / item.ply
+    if not SAFE_ID.match(obj.item):
+        raise HTTPException(422, f"invalid object folder: {obj.item}")
+    path = OBJECT_DIR / obj.item / "pointcloud.ply"
+    if not path.is_file():
+        raise HTTPException(404, f"bundled object not found: {obj.item}")
+    return path
+
+
+@app.post("/exports")
+def create_export(body: ExportRequest) -> dict[str, Any]:
+    """Transform each object by its 4x4 matrix, then merge_with_module_a.py with the room."""
+    room = SCENE_DIR / body.scene / f"{body.scene}.ply"
+    if not room.is_file():
+        raise HTTPException(404, f"room not found: {body.scene}")
+    export_id = uuid.uuid4().hex
+    export_dir = DATA_DIR / "exports" / export_id
+    objects_dir = export_dir / "objects"
+    log = export_dir / "export.log"
+    objects_dir.mkdir(parents=True)
+    log.write_text("", encoding="utf-8")
+    written, manifest_objects = [], []
+    for index, obj in enumerate(body.objects, start=1):
+        points, normals, rgba, ids = _columns(_read_ply(_export_source(obj)))
+        if obj.object_id is not None:
+            keep = ids == obj.object_id
+            if not keep.any():
+                raise HTTPException(422, f"{obj.item} has no points with object_id {obj.object_id}")
+            points, normals, rgba = points[keep], normals[keep], rgba[keep]
+        matrix = np.asarray(obj.matrix, dtype=np.float64).reshape(4, 4)
+        points = points @ matrix[:3, :3].T + matrix[:3, 3]
+        normal_matrix = np.linalg.inv(matrix[:3, :3]).T
+        normals = normals @ normal_matrix.T
+        normals /= np.maximum(np.linalg.norm(normals, axis=1, keepdims=True), 1e-12)
+        name = re.sub(r"[^A-Za-z0-9_-]+", "_", obj.label or obj.item).strip("_")[:40] or "object"
+        path = objects_dir / f"{index:03d}_{name}.ply"
+        # Module B rule: furniture object_ids start at 1 and are unique in a scene.
+        write_binary_ply(path, points, normals, rgba, index, "module_a_room", "meter")
+        written.append(path)
+        manifest_objects.append({"name": f"{index:03d}_{name}", "label": obj.label, "object_id": index,
+                                 "source": obj.source, "source_item": obj.item,
+                                 "source_object_id": obj.object_id, "transform": matrix.tolist(),
+                                 "ply": _rel(path, export_dir)})
+    scene_ply = export_dir / f"{body.scene}_with_furniture.ply"
+    try:
+        _run_logged([PYTHON, str(MERGE), "--room", str(room), "--objects", *map(str, written),
+                     "--output", str(scene_ply), "--voxel-size", str(body.voxel_size),
+                     "--frame", "module_a_room", "--units", "meter"], log, 600)
+    except RuntimeError as exc:
+        raise HTTPException(500, f"merge_with_module_a.py failed: {exc}") from exc
+    manifest = {"format_version": 2, "coordinate_frame": "module_a_room", "units": "meter",
+                "room": body.scene, "room_object_id": 0, "independently_movable": True,
+                "complete_scene_ply": _rel(scene_ply, export_dir), "objects": manifest_objects}
+    (export_dir / "scene_manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
+                                                   encoding="utf-8")
+    return {"id": export_id, "ply": _rel(scene_ply, export_dir), "manifest": "scene_manifest.json",
+            "point_count": len(_read_ply(scene_ply)), "objects": len(written)}
+
+
+@app.get("/exports/{export_id}/files/{path:path}")
+def get_export_file(export_id: str, path: str) -> FileResponse:
+    if not HEX32.match(export_id):
+        raise HTTPException(404, "export not found")
+    root = (DATA_DIR / "exports" / export_id).resolve()
+    target = (root / path).resolve()
+    if not target.is_relative_to(root) or not target.is_file():
+        raise HTTPException(404, "file not found")
+    media = "application/octet-stream" if target.suffix == ".ply" else None
+    return FileResponse(target, media_type=media, filename=target.name if target.suffix == ".ply" else None)
