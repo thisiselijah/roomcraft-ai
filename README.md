@@ -26,6 +26,6 @@ scripts/dev.sh --device mps         # Module B 的 SF3D 用哪個 torch 裝置�
 腳本啟動前會檢查依賴，缺什麼會直接告訴你怎麼裝：
 
 - `llama`：`llama-server`（`brew install llama.cpp`）與 `module_c/models/minicpm5-gguf/MiniCPM5-2B-Q8_0.gguf`
-- `module-c`：`module_c/.venv`（見 `module_c/README.md`）與 `fastapi`、`uvicorn`
+- `module-c`：`module_c/.venv`（`bash module_c/setup/setup_mac.sh`；Linux + CUDA 用 `setup_linux.sh`）
 - `module-b`：`uv`；SF3D 與多物件（選用）另需 `module_b/setup/setup_sf3d_mac.sh`（macOS）或 `module_b/setup/setup_sf3d.sh`（Linux + CUDA）
 - `web`：`web-ui/node_modules`（`cd web-ui && npm install`）

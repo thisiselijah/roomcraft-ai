@@ -66,9 +66,9 @@ if wants llama; then
 fi
 if wants module-c; then
   [[ -x "$ROOT/module_c/.venv/bin/python" ]] ||
-    fail "module_c/.venv missing; see module_c/README.md (用 llama.cpp 跑語意與擺放模型)"
+    fail "module_c/.venv missing: bash module_c/setup/setup_mac.sh (macOS) or setup_linux.sh (Linux)"
   "$ROOT/module_c/.venv/bin/python" -c 'import fastapi, uvicorn' 2>/dev/null ||
-    fail "module_c/.venv lacks fastapi/uvicorn: uv pip install --python module_c/.venv/bin/python fastapi uvicorn"
+    fail "module_c/.venv lacks the service packages: uv pip install --python module_c/.venv/bin/python -r module_c/service/requirements.txt"
   need_port "$MODULE_C_PORT" module-c MODULE_C_PORT
 fi
 if wants module-b; then
@@ -147,7 +147,7 @@ wait_healthy() {
 
 bold "Starting:$WANT"
 if wants llama; then
-  start llama "$ROOT/module_c" env MODEL="$LLAMA_MODEL" PORT="$LLAMA_PORT" bash scripts/start_llama_server.sh
+  start llama "$ROOT/module_c" env MODEL="$LLAMA_MODEL" PORT="$LLAMA_PORT" bash setup/start_llama_server.sh
   wait_healthy llama "http://127.0.0.1:$LLAMA_PORT/health"
 fi
 if wants module-c; then
