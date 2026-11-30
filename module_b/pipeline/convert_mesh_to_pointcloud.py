@@ -19,7 +19,7 @@ try:
 except ImportError as exc:  # pragma: no cover - gives a useful CLI error
     raise SystemExit(
         "Missing dependency 'trimesh'. Run: "
-        "python -m pip install -r module_b_pointcloud/requirements.txt"
+        "python -m pip install -r module_b/pipeline/requirements.txt"
     ) from exc
 
 

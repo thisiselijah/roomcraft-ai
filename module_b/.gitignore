@@ -1,0 +1,8 @@
+# Local runtimes and downloads (see HANDOFF.md)
+.venv-sf3d/
+.venv-hf-auth/
+third_party/
+output/
+__pycache__/
+.pytest_cache/
+models/

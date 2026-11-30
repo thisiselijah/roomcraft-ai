@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-project_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+project_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"  # module_b/
 sf3d_dir="$project_dir/third_party/stable-fast-3d"
 venv_dir="$project_dir/.venv-sf3d"
 
@@ -50,7 +50,7 @@ else
   echo "WARNING: texture_baker CUDA rebuild is configured for CUDA 13.2; detected: $torch_cuda"
 fi
 popd >/dev/null
-"$venv_dir/bin/python" -m pip install -r "$project_dir/requirements.txt"
+"$venv_dir/bin/python" -m pip install -r "$project_dir/pipeline/requirements.txt"
 
 echo
 echo "Stable Fast 3D environment is ready."

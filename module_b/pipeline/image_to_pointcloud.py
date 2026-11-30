@@ -15,8 +15,9 @@ from PIL import Image, UnidentifiedImageError
 
 
 PROJECT_DIR = Path(__file__).resolve().parent
-DEFAULT_SF3D_DIR = PROJECT_DIR / "third_party" / "stable-fast-3d"
-DEFAULT_SF3D_PYTHON = PROJECT_DIR / ".venv-sf3d" / "bin" / "python"
+MODULE_DIR = PROJECT_DIR.parent  # module_b/: third_party/, .venv-sf3d/, output/
+DEFAULT_SF3D_DIR = MODULE_DIR / "third_party" / "stable-fast-3d"
+DEFAULT_SF3D_PYTHON = MODULE_DIR / ".venv-sf3d" / "bin" / "python"
 CONVERTER = PROJECT_DIR / "convert_mesh_to_pointcloud.py"
 SUPPORTED_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp"}
 
@@ -29,7 +30,7 @@ def parse_args() -> argparse.Namespace:
         "image", type=Path, help="Furniture image (.png/.jpg/.jpeg/.webp)"
     )
     parser.add_argument(
-        "--output-dir", type=Path, default=PROJECT_DIR / "output",
+        "--output-dir", type=Path, default=MODULE_DIR / "output",
         help="Persistent result directory",
     )
     parser.add_argument("--points", type=int, default=50_000)
@@ -89,7 +90,7 @@ def resolve_runtime(args: argparse.Namespace) -> tuple[Path, Path]:
     if not runner.is_file():
         raise ValueError(
             f"Stable Fast 3D runner not found: {runner}\n"
-            f"Run: bash {PROJECT_DIR / 'setup_sf3d.sh'}"
+            f"Run: bash {MODULE_DIR / 'setup' / 'setup_sf3d.sh'} (Linux) or setup_sf3d_mac.sh (macOS)"
         )
     if args.sf3d_python:
         python = args.sf3d_python

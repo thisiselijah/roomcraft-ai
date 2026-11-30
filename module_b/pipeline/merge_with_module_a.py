@@ -14,7 +14,7 @@ try:
 except ImportError as exc:  # pragma: no cover
     raise SystemExit(
         "Missing dependency 'plyfile'. Run: "
-        "python -m pip install -r module_b_pointcloud/requirements.txt"
+        "python -m pip install -r module_b/pipeline/requirements.txt"
     ) from exc
 
 from convert_mesh_to_pointcloud import write_binary_ply

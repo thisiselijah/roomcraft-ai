@@ -17,6 +17,7 @@ from ultralytics import YOLO
 
 
 PROJECT_DIR = Path(__file__).resolve().parent
+MODULE_DIR = PROJECT_DIR.parent  # module_b/: models/, output/
 SINGLE_OBJECT_PIPELINE = PROJECT_DIR / "image_to_pointcloud.py"
 MESH_CONVERTER = PROJECT_DIR / "convert_mesh_to_pointcloud.py"
 SUPPORTED_LABELS = {"chair": "chair", "dining table": "table"}
@@ -40,10 +41,10 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("image", type=Path)
     parser.add_argument(
-        "--output-dir", type=Path, default=PROJECT_DIR / "output",
+        "--output-dir", type=Path, default=MODULE_DIR / "output",
         help="Parent output directory",
     )
-    parser.add_argument("--seg-model", default="yolo11s-seg.pt")
+    parser.add_argument("--seg-model", default=str(MODULE_DIR / "models" / "yolo11s-seg.pt"))
     parser.add_argument("--confidence", type=float, default=0.15)
     parser.add_argument("--points", type=int, default=50_000)
     parser.add_argument("--device", default="cuda")

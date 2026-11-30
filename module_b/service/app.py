@@ -49,7 +49,7 @@ from pydantic import BaseModel
 
 SERVICE_DIR = Path(__file__).resolve().parent
 MODULE_B_DIR = SERVICE_DIR.parent
-ENTRYPOINT = MODULE_B_DIR / "build_parametric_furniture.py"
+ENTRYPOINT = MODULE_B_DIR / "pipeline" / "build_parametric_furniture.py"
 
 DATA_DIR = Path(os.environ.get("MODULE_B_DATA_DIR", SERVICE_DIR / "data")).resolve()
 PYTHON = os.environ.get("MODULE_B_PYTHON", sys.executable)
