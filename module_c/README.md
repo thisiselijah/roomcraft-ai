@@ -45,42 +45,53 @@ MODULE_C_LLM=transformers ../.venv/bin/python -m uvicorn app:app --port 8110  # 
 兩個後端用相同的聊天模板、關閉思考、greedy、最多 110 個 token；選項題在 llama.cpp 以 grammar 限制。
 `pipeline/tools/check_llamacpp_parity.py` 會把錄下的 BF16 呼叫重送 llama.cpp 比對（提示 8/8 相同、輸出 6/8 相同、候選選擇一致）。
 
-## Docker + Tailscale（GPU 伺服器）
+## 部署到遠端機器（Docker + Tailscale）
 
-`deploy/` 把服務包成映像檔，與 Tailscale sidecar 一起啟動；服務只聽 sidecar 的 loopback，
-由 `tailscale serve` 提供 `https://<TS_HOSTNAME>.<tailnet>.ts.net`，主機與網際網路都沒有開放埠。
+服務與 Tailscale sidecar 一起跑在容器裡，只能從 tailnet 以 `https://module-c.<tailnet>.ts.net` 存取，主機與網際網路都沒有開放埠。
 
-前置：Linux x86_64、NVIDIA 驅動與 [nvidia-container-toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/)、Docker Compose；
-Tailscale 管理後台開啟 MagicDNS 與 HTTPS 憑證，並建立一把 auth key。
+### 1. 遠端機器前置
+- Linux x86_64 + NVIDIA 驅動
+- Docker、Docker Compose、[nvidia-container-toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/)
+- 確認容器看得到 GPU：`docker run --rm --gpus all nvidia/cuda:12.8.0-base-ubuntu22.04 nvidia-smi`
 
+### 2. Tailscale 管理後台（一次）
+- 開啟 MagicDNS 與 HTTPS 憑證
+- 建立一把 auth key
+
+### 3. 在遠端機器
 ```bash
-cd module_c/deploy
-cp .env.example .env            # 填 TS_AUTHKEY、MODULE_C_TOKEN（openssl rand -hex 32）
-docker compose up -d --build    # 第一次會下載模型到 models volume（MiniCPM5 約 5 GB、SpatialLM）
-docker compose logs -f module-c
+git clone https://github.com/thisiselijah/roomcraft-ai.git
+cd roomcraft-ai/module_c/deploy
+cp .env.example .env
+# 編輯 .env：TS_AUTHKEY、MODULE_C_TOKEN（openssl rand -hex 32）
+docker compose up -d --build
+docker compose logs -f module-c     # 第一次會下載模型（MiniCPM5 約 5 GB），等它跑完
 ```
 
-| 設定（`deploy/.env`） | 說明 |
-|---|---|
-| `TS_AUTHKEY`、`TS_HOSTNAME` | 加入 tailnet 的金鑰與機器名稱 |
-| `MODULE_C_TOKEN` | API 共用密鑰；web-ui 端設相同值 |
-| `MODULE_C_LLM` | `transformers`（預設，CUDA BF16）或 `llamacpp`（另加 `--profile llamacpp`，由 llama.cpp CUDA 容器提供） |
-| `WITH_TRANSFORMERS`／`WITH_SPATIALLM`／`WITH_BLENDER` | 映像檔內容；不需要的設 `0` 可縮小映像檔 |
-| `EXAMPLES_POINTS`／`EXAMPLES_MESHES` | 範例點雲（demo 房間與狗、鯊魚、單椅）；沒有也能啟動 |
-| `SCENE_DIR` | `POST /rooms` 可用 id 指定的房間資料夾 |
-
-資料保存在 volume：`models`（模型權重）、`data`（房間、自訂資產、工作輸出）、`tailscale-state`。
-
-web-ui 端（機器也要加入同一個 tailnet），在 `web-ui/.env.local`：
-
+要 demo 房間的話，把範例點雲從本機複製過去（點雲不在 git），再 `docker compose up -d`：
 ```bash
-MODULE_C_URL=https://module-c.<tailnet>.ts.net
-MODULE_C_TOKEN=<與 deploy/.env 相同>
+rsync -av module_c/examples/room/points module_c/examples/room/meshes <遠端>:roomcraft-ai/module_c/examples/room/
 ```
 
-再用 `scripts/dev.sh web module-b`（不啟動本機的 Module C）。沒有 GPU 時想先試映像檔：
-`MODULE_C_TOKEN=dev docker compose -f compose.yaml -f compose.local.yaml --profile llamacpp up --build`
-（CPU llama.cpp、不含 Tailscale，服務在 `http://127.0.0.1:8111`）。
+### 4. 確認
+從任一台在 tailnet 上的機器：
+```bash
+curl -H "Authorization: Bearer <MODULE_C_TOKEN>" https://module-c.<你的tailnet>.ts.net/health
+```
+
+### 5. web-ui 連過去
+跑 web-ui 的機器也加入 tailnet，在 `web-ui/.env.local`：
+```bash
+MODULE_C_URL=https://module-c.<你的tailnet>.ts.net
+MODULE_C_TOKEN=<與遠端 .env 相同>
+```
+然後 `scripts/dev.sh web module-b`（不在本機啟動 Module C）。
+
+**更新**：遠端 `git pull && docker compose up -d --build`；模型與資料在 volume 裡會保留。
+
+`deploy/.env` 的其他設定：`MODULE_C_LLM`（`transformers` 預設，或 `llamacpp` 並加 `--profile llamacpp`）、
+`WITH_TRANSFORMERS`／`WITH_SPATIALLM`／`WITH_BLENDER`（不需要的設 `0` 縮小映像檔）、`SCENE_DIR`（`POST /rooms` 可用 id 指定的房間）。
+沒有 GPU 想先試：`MODULE_C_TOKEN=dev docker compose -f compose.yaml -f compose.local.yaml --profile llamacpp up --build`（服務在 `http://127.0.0.1:8111`）。
 
 ## API（:8110，web-ui 經 `/api/module-c/*` 轉發）
 
