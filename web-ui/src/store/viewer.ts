@@ -47,6 +47,15 @@ type ViewerState = {
   setPointScale: (scale: number) => void;
   background: BackgroundMode;
   setBackground: (mode: BackgroundMode) => void;
+  /**
+   * Translation from scan coordinates (Z-up) to the world: world =
+   * (x, z, -y) + sceneOffset. Null until the scan has loaded.
+   */
+  sceneOffset: Vec3 | null;
+  setSceneOffset: (offset: Vec3 | null) => void;
+  /** Ask the camera to look at a world point (handled by FlyControls). */
+  focusRequest: { target: Vec3; nonce: number } | null;
+  focusOn: (target: Vec3) => void;
   /** Starting view computed from the loaded scan; null until it has loaded. */
   homeView: CameraView | null;
   setHomeView: (view: CameraView | null) => void;
@@ -66,6 +75,10 @@ export const useViewerStore = create<ViewerState>()((set) => ({
   setPointScale: (pointScale) => set({ pointScale }),
   background: "dark",
   setBackground: (background) => set({ background }),
+  focusRequest: null,
+  focusOn: (target) => set((s) => ({ focusRequest: { target, nonce: (s.focusRequest?.nonce ?? 0) + 1 } })),
+  sceneOffset: null,
+  setSceneOffset: (sceneOffset) => set({ sceneOffset }),
   homeView: null,
   setHomeView: (homeView) => set({ homeView }),
 }));

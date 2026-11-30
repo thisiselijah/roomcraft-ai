@@ -87,3 +87,30 @@ export function attributeToFloat32(attr: BufferAttribute): Float32Array {
   for (let i = 0; i < a.length; i++) out[i] = a[i] * scale;
   return out;
 }
+
+/**
+ * Copy of `geometry` with positions mapped by a row-major 4×4 matrix into a
+ * Z-up frame, then turned Y-up: (x, y, z) -> (x, z, -y). Other attributes are
+ * shared.
+ */
+export function toYUpWithMatrix(geometry: BufferGeometry, m: number[]): BufferGeometry {
+  const src = geometry.getAttribute("position") as BufferAttribute;
+  const p = src.array;
+  const out = new Float32Array(src.count * 3);
+  for (let i = 0; i < src.count; i++) {
+    const x = p[i * 3], y = p[i * 3 + 1], z = p[i * 3 + 2];
+    const cx = m[0] * x + m[1] * y + m[2] * z + m[3];
+    const cy = m[4] * x + m[5] * y + m[6] * z + m[7];
+    const cz = m[8] * x + m[9] * y + m[10] * z + m[11];
+    out[i * 3] = cx;
+    out[i * 3 + 1] = cz;
+    out[i * 3 + 2] = -cy;
+  }
+  const result = new BufferGeometry();
+  for (const [name, attr] of Object.entries(geometry.attributes)) {
+    if (name !== "position") result.setAttribute(name, attr);
+  }
+  result.setAttribute("position", new BufferAttribute(out, 3));
+  result.computeBoundingSphere();
+  return result;
+}

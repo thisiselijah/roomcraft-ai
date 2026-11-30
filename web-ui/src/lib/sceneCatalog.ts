@@ -19,9 +19,21 @@ export type SceneInfo = {
   hasInferred: boolean;
   /** Folder URL of quality.json / scale.json, if the scan has them. */
   reportDir: string | null;
+  /**
+   * Module C room id when the service has a SpatialLM cache for this exact
+   * PLY, so chat instructions can place objects in it.
+   */
+  placementRoom: string | null;
 };
 
-function scene(id: string, points: number, sizeMB: number, hasInferred: boolean, hasReport: boolean): SceneInfo {
+function scene(
+  id: string,
+  points: number,
+  sizeMB: number,
+  hasInferred: boolean,
+  hasReport: boolean,
+  placementRoom: string | null = null,
+): SceneInfo {
   return {
     id,
     name: `${id}.ply`,
@@ -30,12 +42,17 @@ function scene(id: string, points: number, sizeMB: number, hasInferred: boolean,
     sizeMB,
     hasInferred,
     reportDir: hasReport ? `/scene/${id}` : null,
+    placementRoom,
   };
 }
 
 export const SCENES: SceneInfo[] = [
   scene("room_filled", 158_955, 2.4, true, true),
   scene("room_fused", 1_724_393, 26.3, false, false),
+  // Module C's bundled room (scene/module_c_demo -> module_c/examples/room/points/room_filled.ply).
+  // Another reconstruction of the room_filled bedroom; its SpatialLM layout
+  // ships with Module C, so AI placement works here without a GPU.
+  scene("module_c_demo", 171_471, 2.6, true, false, "demo"),
 ];
 
 export const DEFAULT_SCENE_ID = SCENES[0].id;

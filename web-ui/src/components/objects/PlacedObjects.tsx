@@ -4,9 +4,10 @@ import { Suspense, useEffect, useMemo } from "react";
 import { useLoader, useThree, type ThreeEvent } from "@react-three/fiber";
 import { BoxGeometry, EdgesGeometry, Plane, Raycaster, Vector2, Vector3, type BufferGeometry } from "three";
 import { PLYLoader } from "three/addons/loaders/PLYLoader.js";
-import { makeDisplayGeometry } from "@/lib/displayGeometry";
+import { makeDisplayGeometry, toYUpWithMatrix } from "@/lib/displayGeometry";
 import { usePointAnalysis } from "@/lib/usePointAnalysis";
 import { useCatalogItem, type CatalogItem } from "@/lib/objectCatalog";
+import { focusObject } from "@/lib/focusObject";
 import {
   endObjectDrag,
   getObjectDrag,
@@ -74,7 +75,12 @@ function PlacedObjectPoints({ object, item }: { object: PlacedObject; item: Cata
   const loaded = useLoader(PLYLoader, item.url, (loader) =>
     loader.setCustomPropertyNameMapping({ srgb: ["red", "green", "blue"] }),
   );
-  const geometry = useMemo(() => makeDisplayGeometry(loaded), [loaded]);
+  const geometry = useMemo(() => {
+    const display = makeDisplayGeometry(loaded);
+    if (!item.sourceToCanonical) return display;
+    // Module C-calibrated asset: to meters, upright, then Z-up -> Y-up.
+    return toYUpWithMatrix(display, item.sourceToCanonical);
+  }, [loaded, item.sourceToCanonical]);
   useEffect(() => () => geometry.dispose(), [geometry]);
   const frame = useMemo(() => objectFrame(geometry), [geometry]);
   const analysis = usePointAnalysis(geometry);
@@ -212,7 +218,7 @@ function DragController() {
   return null;
 }
 
-/** R rotates the selection 90°, Delete/Backspace removes it, Esc deselects. */
+/** R rotates the selection 90°, Delete/Backspace removes it, Esc deselects, F focuses it. */
 function Hotkeys() {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -227,6 +233,8 @@ function Hotkeys() {
         remove(obj.id);
       } else if (e.code === "Escape") {
         select(null);
+      } else if (e.code === "KeyF") {
+        focusObject(obj.id);
       }
     };
     window.addEventListener("keydown", onKeyDown);

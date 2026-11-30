@@ -67,7 +67,7 @@ export default function Scene() {
           <br />
           左鍵拖曳 轉動視角 · 右鍵拖曳 平移 · 滾輪 前進 / 後退
           <br />
-          點選家具 選取 · 拖曳家具 移動 · R / Shift+R 旋轉 90° · Delete 刪除 · Esc 取消選取
+          點選家具 選取 · 拖曳家具 移動 · R / Shift+R 旋轉 90° · F 看向選取 · Delete 刪除 · Esc 取消選取
         </div>
       </div>
     </KeyboardControls>

@@ -44,6 +44,9 @@ type Props = {
 
 const UP = new Vector3(0, 1, 0);
 const MAX_PITCH = Math.PI / 2 - 0.01;
+/** Where focusOn() puts the camera: meters back from and above the target. */
+const FOCUS_DISTANCE = 1.8;
+const FOCUS_HEIGHT = 1.1;
 
 /** Whether a text field has focus (keyboard shortcuts should be ignored). */
 export function isEditableFocused() {
@@ -100,6 +103,27 @@ export default function FlyControls({
     angles.current = { yaw: e.y, pitch: e.x };
     camera.rotation.order = "YXZ";
   }, [getState, homeView, tx, ty, tz]);
+
+  // Focus requests: step back from the target toward the room center (the
+  // scan is centered at x = z = 0) and look down at it, so the camera stays
+  // inside the room. Near the center, step back along the current heading.
+  const focusRequest = useViewerStore((s) => s.focusRequest);
+  useEffect(() => {
+    if (!focusRequest) return;
+    const { camera } = getState();
+    const target = new Vector3(...focusRequest.target);
+    const back = new Vector3(-target.x, 0, -target.z);
+    if (back.length() < 0.5) {
+      camera.getWorldDirection(back);
+      back.set(-back.x, 0, -back.z);
+    }
+    if (back.lengthSq() < 1e-6) back.set(0, 0, 1);
+    back.normalize().multiplyScalar(FOCUS_DISTANCE);
+    camera.position.copy(target).add(back).add(new Vector3(0, FOCUS_HEIGHT, 0));
+    camera.lookAt(target);
+    const e = new Euler().setFromQuaternion(camera.quaternion, "YXZ");
+    angles.current = { yaw: e.y, pitch: e.x };
+  }, [focusRequest, getState]);
 
   // Mouse: left = look, right = pan, wheel = forward/back.
   useEffect(() => {

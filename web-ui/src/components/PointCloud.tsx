@@ -69,6 +69,13 @@ export default function PointCloud({ url, pointSize, eyeHeight = 1.6, showInferr
     [room],
   );
 
+  // Publish the scan -> world offset (used to place AI results in the room).
+  const setSceneOffset = useViewerStore((s) => s.setSceneOffset);
+  useEffect(() => {
+    setSceneOffset(offset);
+    return () => setSceneOffset(null);
+  }, [offset, setSceneOffset]);
+
   // Publish the starting view in world coordinates for the camera controls.
   const setHomeView = useViewerStore((s) => s.setHomeView);
   useEffect(() => {
