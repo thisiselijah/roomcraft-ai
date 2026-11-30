@@ -61,6 +61,10 @@ def validate_parse(text, assets, categories):
 
 def interpret(llm, instruction, assets, categories, logs, out):
     names = read(Path(__file__).with_name('asset_names.json'))
+    # Custom asset folders may carry their own asset_names.json (Chinese aliases).
+    for folder in {Path(path).parent for path in assets.values()} if isinstance(assets, dict) else ():
+        if (folder / 'asset_names.json').is_file():
+            names.update(read(folder / 'asset_names.json'))
     aliases = {a: names.get(a, [a, a + '.ply']) for a in assets}
     mentioned = {key for key, labels in aliases.items() if any(
         re.search(r'(?<![\w.-])' + re.escape(label) + r'(?![\w.-])', instruction, flags=re.I | re.ASCII)
