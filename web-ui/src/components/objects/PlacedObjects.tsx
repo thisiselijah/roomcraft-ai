@@ -6,7 +6,7 @@ import { BoxGeometry, EdgesGeometry, Plane, Raycaster, Vector2, Vector3, type Bu
 import { PLYLoader } from "three/addons/loaders/PLYLoader.js";
 import { makeDisplayGeometry } from "@/lib/displayGeometry";
 import { usePointAnalysis } from "@/lib/usePointAnalysis";
-import { getCatalogItem } from "@/lib/objectCatalog";
+import { useCatalogItem, type CatalogItem } from "@/lib/objectCatalog";
 import {
   endObjectDrag,
   getObjectDrag,
@@ -65,7 +65,12 @@ function objectFrame(geometry: BufferGeometry): { offset: Vec3; size: Vec3 } {
 }
 
 function PlacedObjectView({ object }: { object: PlacedObject }) {
-  const item = getCatalogItem(object.catalogId)!;
+  // A generated item can disappear (deleted, or the service is offline).
+  const item = useCatalogItem(object.catalogId);
+  return item ? <PlacedObjectPoints object={object} item={item} /> : null;
+}
+
+function PlacedObjectPoints({ object, item }: { object: PlacedObject; item: CatalogItem }) {
   const loaded = useLoader(PLYLoader, item.url, (loader) =>
     loader.setCustomPropertyNameMapping({ srgb: ["red", "green", "blue"] }),
   );

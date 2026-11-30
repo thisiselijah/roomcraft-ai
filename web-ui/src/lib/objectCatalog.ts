@@ -1,5 +1,8 @@
+import { getGeneratedCatalogItem, useGeneratedFurniture } from "@/store/generatedFurniture";
+
 /**
- * Furniture point clouds in /object (served at /objects via a symlink).
+ * Furniture point clouds in /object (served at /objects via a symlink), plus
+ * items generated from photos by the Module B service (store/generatedFurniture).
  *
  * All files are Y-up. Two kinds of local frames exist (see the PLY header
  * comments):
@@ -59,6 +62,13 @@ export const OBJECT_CATALOG: CatalogItem[] = [
 
 const BY_ID = new Map(OBJECT_CATALOG.map((it) => [it.id, it]));
 
+/** A bundled or generated catalog item (non-reactive). */
 export function getCatalogItem(id: string): CatalogItem | undefined {
-  return BY_ID.get(id);
+  return BY_ID.get(id) ?? getGeneratedCatalogItem(id);
+}
+
+/** Like getCatalogItem, but re-renders when generated items change. */
+export function useCatalogItem(id: string): CatalogItem | undefined {
+  useGeneratedFurniture((s) => s.items);
+  return getCatalogItem(id);
 }

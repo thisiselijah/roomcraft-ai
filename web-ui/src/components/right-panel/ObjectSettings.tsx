@@ -5,6 +5,7 @@ import { Eye, EyeOff, Lock, Trash2, Unlock } from "lucide-react";
 import { NumberField, Section, Select, Slider, Toggle, Vec3Field, type Vec3 } from "@/components/ui/controls";
 import { CATEGORY_ICONS } from "@/components/objects/categoryIcons";
 import { getCatalogItem } from "@/lib/objectCatalog";
+import { useGeneratedFurniture } from "@/store/generatedFurniture";
 import { useObjectStore, wrapDegrees, type PlacedObject } from "@/store/objects";
 
 // Objects list, visibility/lock/delete and transform are live; Appearance and
@@ -50,6 +51,8 @@ export default function ObjectSettings() {
   const select = useObjectStore((s) => s.select);
   const update = useObjectStore((s) => s.update);
   const remove = useObjectStore((s) => s.remove);
+  // Names of generated items come from the Module B list.
+  useGeneratedFurniture((s) => s.items);
 
   const [material, setMaterial] = useState<(typeof MATERIALS)[number]>("Fabric");
   const [color, setColor] = useState(SWATCHES[0]);
