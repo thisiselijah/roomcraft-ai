@@ -113,7 +113,7 @@ function explain(result: PlacementResult): string {
   const ref = action?.reference ?? "that reference";
   switch (result.status) {
     case "unsupported_or_invalid_instruction":
-      return "I couldn't map that to an asset, a reference and a relation. Try e.g. 「把鯊魚擺到床上」. Assets: dog, shark, single chair; relations: next to, on, under.";
+      return "I didn't understand that. Try e.g. 「把鯊魚擺到床上」 (next to, on or under).";
     case "reference_not_found":
       return `I couldn't find a ${ref} in this room's layout.`;
     case "reference_id_not_found":
@@ -125,7 +125,7 @@ function explain(result: PlacementResult): string {
     case "reference_interior_geometry_required":
       return "Placing inside containers isn't supported yet: the scan doesn't show their interior.";
     case "no_verified_pose":
-      return `I couldn't find a spot ${RELATION_TEXT[action?.relation ?? ""] ?? "near"} the ${ref} that passes the collision, clearance and support checks. The object may be too big for that spot (e.g. the single chair is taller than the space under the desk), or other furniture is in the way.`;
+      return `There's no free spot ${RELATION_TEXT[action?.relation ?? ""] ?? "near"} the ${ref}: the object may be too big, or other furniture is in the way.`;
     default:
       return `Placement ended with status "${result.status}".`;
   }
@@ -135,9 +135,7 @@ export const usePlacementChat = create<State>()((set, get) => ({
   messages: [
     msg({
       role: "assistant",
-      text:
-        "Tell me where to put things, in Chinese or English, e.g. 「把鯊魚擺到床上」 or 「把狗放到床旁邊」.\n" +
-        "I can place the dog, shark and single chair next to, on or under furniture that Module C recognized in the room, and I check every pose against the scan before placing it.",
+      text: "Tell me where to put something, e.g. 「把鯊魚擺到床上」.",
     }),
   ],
   busy: false,
@@ -171,7 +169,7 @@ export const usePlacementChat = create<State>()((set, get) => ({
     if (!scene.placementRoom) {
       finish({
         status: "error",
-        text: `AI placement needs a room that Module C has analyzed. Switch to ${getScene("module_c_demo").name} under Scene → Scans. (${scene.name} would need SpatialLM, which runs on a CUDA GPU.)`,
+        text: `This room hasn't been analyzed for AI placement yet. Switch to ${getScene("module_c_demo").name} under Scene → Scans.`,
       });
       return;
     }
@@ -228,16 +226,14 @@ export const usePlacementChat = create<State>()((set, get) => ({
       const secs = result.wall_seconds ? ` in ${result.wall_seconds.toFixed(1)} s` : "";
       finish({
         status: "success",
-        text: placed.length
-          ? `Done${secs}. The pose passed the collision, clearance and support checks against the scan.`
-          : "Module C placed an asset this viewer doesn't know.",
+        text: placed.length ? `Placed${secs}.` : "Module C placed an asset this viewer doesn't know.",
         placed,
       });
     } catch (e) {
       const detail = e instanceof Error ? e.message : String(e);
       finish({
         status: "error",
-        text: `Module C couldn't run this: ${detail}\nIs the service running? cd module_c/service && ../.venv/bin/python -m uvicorn app:app --port 8110 (and llama-server for the model).`,
+        text: `Module C couldn't run this: ${detail}`,
       });
       void get().checkService();
     }

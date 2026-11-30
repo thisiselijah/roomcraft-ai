@@ -67,6 +67,35 @@ function Labeled({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
+/** A labeled number input; an empty field means the default. */
+function Num({
+  label,
+  value,
+  onChange,
+  step = 1,
+  placeholder,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  step?: number;
+  placeholder?: string;
+}) {
+  return (
+    <Labeled label={label}>
+      <input
+        type="number"
+        inputMode="decimal"
+        step={step}
+        value={value}
+        placeholder={placeholder}
+        onChange={(e) => onChange(e.target.value)}
+        className={`${fieldClass} font-mono [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none`}
+      />
+    </Labeled>
+  );
+}
+
 function Advanced({ children }: { children: ReactNode }) {
   return (
     <details className="text-xs text-zinc-400">
@@ -103,7 +132,7 @@ export default function GenerateForm({ onClose, onQueued }: { onClose: () => voi
   const [texture, setTexture] = useState("1024");
   const [foreground, setForeground] = useState("0.85");
   const [remesh, setRemesh] = useState<(typeof REMESH)[number]>("none");
-  const [targetVertices, setTargetVertices] = useState("-1");
+  const [targetVertices, setTargetVertices] = useState("");
   const [prepareRgba, setPrepareRgba] = useState(false);
   // Multi
   const [tableSize, setTableSize] = useState<Size>(EMPTY);
@@ -170,7 +199,7 @@ export default function GenerateForm({ onClose, onQueued }: { onClose: () => voi
                 textureResolution: Number(texture),
                 foregroundRatio: Number(foreground),
                 remesh,
-                targetVertexCount: Number(targetVertices),
+                targetVertexCount: targetVertices.trim() === "" ? -1 : Number(targetVertices),
                 prepareRgba,
               }
             : {
@@ -206,14 +235,6 @@ export default function GenerateForm({ onClose, onQueued }: { onClose: () => voi
     }
   };
 
-  const description = {
-    Template: "Box-based templates for 12 furniture types; parts get their own object_id (CPU, about 1 s).",
-    SF3D: `Stable Fast 3D from one photo, for curved or soft items${sf3d ? ` · device: ${sf3d.device}` : ""}.`,
-    Multi: `YOLO11 finds each chair and dining table, then SF3D rebuilds every one as its own part${
-      multi ? ` · device: ${multi.device}` : ""
-    }.`,
-  }[method];
-
   return (
     <form onSubmit={onSubmit} className="space-y-3 border-b border-zinc-800 bg-zinc-900/40 px-4 py-4">
       <div className="flex items-center justify-between">
@@ -231,7 +252,6 @@ export default function GenerateForm({ onClose, onQueued }: { onClose: () => voi
 
       <div className="space-y-1.5">
         <Segmented label="Method" value={method} options={METHODS} onChange={setMethod} />
-        <p className="text-[11px] leading-4 text-zinc-500">{description}</p>
         {method !== "Template" && !route && service === "online" && (
           <p className="rounded-md border border-amber-500/30 bg-amber-500/10 px-2.5 py-2 text-[11px] leading-4 text-amber-200">
             This Module B service doesn&apos;t support {method} yet; restart it (scripts/dev.sh).
@@ -256,7 +276,7 @@ export default function GenerateForm({ onClose, onQueued }: { onClose: () => voi
         </span>
         <span className="min-w-0 text-xs text-zinc-400">
           <span className="block truncate text-zinc-200">{file ? file.name : "Choose a photo"}</span>
-          PNG, JPEG or WebP, up to 15 MB. A transparent PNG&apos;s alpha is used as the mask.
+          PNG, JPEG or WebP
         </span>
         <input
           type="file"
@@ -311,7 +331,8 @@ export default function GenerateForm({ onClose, onQueued }: { onClose: () => voi
             setSize(s);
             setClassification(null);
           }}
-          hint={method === "SF3D" ? "optional; without it, calibrate later to place it" : type === "bed" ? "D = length" : undefined}
+          hint={method === "SF3D" ? "optional" : undefined}
+          names={method === "Template" && type === "bed" ? ["W", "H", "L"] : undefined}
         />
       )}
 
@@ -324,13 +345,12 @@ export default function GenerateForm({ onClose, onQueued }: { onClose: () => voi
             className="flex items-center gap-1.5 text-xs text-indigo-300 hover:text-indigo-200 disabled:text-zinc-600"
           >
             {classifying ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : <Wand2 className="size-3.5" aria-hidden />}
-            Preview the automatic choice
+            Check automatic type
           </button>
           {classification && (
-            <p className="text-[11px] leading-4 text-zinc-400">
-              <span className="text-zinc-200">{classification.selected_type.replace(/_/g, " ")}</span> (
-              {classification.selection_method}, confidence {classification.selection_confidence.toFixed(2)}):{" "}
-              {classification.selection_explanation}
+            <p className="text-[11px] text-zinc-400" title={classification.selection_explanation ?? undefined}>
+              → <span className="text-zinc-200">{classification.selected_type.replace(/_/g, " ")}</span> ·{" "}
+              {classification.selection_confidence.toFixed(2)}
             </p>
           )}
         </div>
@@ -340,30 +360,22 @@ export default function GenerateForm({ onClose, onQueued }: { onClose: () => voi
         <>
           <SizeFields label="Table size (cm)" value={tableSize} onChange={setTableSize} hint="optional" />
           <SizeFields label="Chair size (cm)" value={chairSize} onChange={setChairSize} hint="optional" />
-          <p className="text-[11px] leading-4 text-zinc-500">
-            Instances without a size stay normalized; calibrate them afterwards to place the set.
-          </p>
         </>
       )}
 
       <Advanced>
-        <NumberField label="Pts" value={points} step={1000} onChange={setPoints} />
-        <p className="text-[11px] leading-4 text-zinc-500">
-          Point count (empty = {method === "Template" ? "the template's default" : "50,000"}).
-        </p>
+        <Num label="Points" value={points} step={1000} onChange={setPoints} placeholder={method === "Template" ? "default" : "50000"} />
         {method === "Template" && (
           <>
             <div className="grid grid-cols-3 gap-1.5">
-              <NumberField label="S" value={counts.shelves} step={1} onChange={(shelves) => setCounts((c) => ({ ...c, shelves }))} />
-              <NumberField label="Dr" value={counts.drawers} step={1} onChange={(drawers) => setCounts((c) => ({ ...c, drawers }))} />
-              <NumberField label="Do" value={counts.doors} step={1} onChange={(doors) => setCounts((c) => ({ ...c, doors }))} />
+              <Num label="Shelves" value={counts.shelves} onChange={(shelves) => setCounts((c) => ({ ...c, shelves }))} />
+              <Num label="Drawers" value={counts.drawers} onChange={(drawers) => setCounts((c) => ({ ...c, drawers }))} />
+              <Num label="Doors" value={counts.doors} onChange={(doors) => setCounts((c) => ({ ...c, doors }))} />
             </div>
-            <p className="text-[11px] leading-4 text-zinc-500">Shelves, drawers, doors; used by templates that have them.</p>
             {type === "bed" && (
               <>
-                <SizeFields label="Mattress (cm)" value={mattress} onChange={setMattress} hint="optional, inferred when empty" names={["W", "T", "L"]} />
-                <NumberField label="Open" value={drawerOpen} unit="cm" step={5} onChange={setDrawerOpen} />
-                <p className="text-[11px] leading-4 text-zinc-500">How far the open drawer state is pulled out.</p>
+                <SizeFields label="Mattress (cm)" value={mattress} onChange={setMattress} hint="optional" names={["W", "T", "L"]} />
+                <Num label="Drawer pulled out (cm)" value={drawerOpen} step={5} onChange={setDrawerOpen} />
               </>
             )}
           </>
@@ -386,26 +398,22 @@ export default function GenerateForm({ onClose, onQueued }: { onClose: () => voi
                 </select>
               </Labeled>
             </div>
-            <div className="grid grid-cols-2 gap-1.5">
-              <NumberField label="Fg" value={foreground} step={0.05} onChange={setForeground} />
-              <NumberField label="Vtx" value={targetVertices} step={1000} onChange={setTargetVertices} />
+            <div className="grid grid-cols-2 gap-2">
+              <Num label="Foreground ratio" value={foreground} step={0.05} onChange={setForeground} />
+              <Num label="Remesh vertices" value={targetVertices} step={1000} onChange={setTargetVertices} placeholder="auto" />
             </div>
-            <p className="text-[11px] leading-4 text-zinc-500">
-              Fg: share of the frame the cut-out object fills (0.85). Vtx: remesh target vertex count (-1 = auto).
-            </p>
-            <label className="flex items-start gap-2 text-[11px] leading-4 text-zinc-400">
-              <input type="checkbox" checked={prepareRgba} onChange={(e) => setPrepareRgba(e.target.checked)} className="mt-0.5" />
-              Clean a transparent PNG first (prepare_rgba_input.py: drop faint alpha, crop, center on a square).
+            <label className="flex items-center gap-2 text-xs text-zinc-400">
+              <input type="checkbox" checked={prepareRgba} onChange={(e) => setPrepareRgba(e.target.checked)} />
+              Clean up transparent PNG
             </label>
           </>
         )}
         {method === "Multi" && (
           <>
-            <NumberField label="Conf" value={confidence} step={0.05} onChange={setConfidence} />
-            <p className="text-[11px] leading-4 text-zinc-500">Minimum YOLO11 detection confidence (0.15).</p>
-            <label className="flex items-start gap-2 text-[11px] leading-4 text-zinc-400">
-              <input type="checkbox" checked={reuse} onChange={(e) => setReuse(e.target.checked)} className="mt-0.5" />
-              Rebuild the clearest instance of each class once and copy it to the others (faster, consistent chairs).
+            <Num label="Min. detection confidence" value={confidence} step={0.05} onChange={setConfidence} />
+            <label className="flex items-center gap-2 text-xs text-zinc-400">
+              <input type="checkbox" checked={reuse} onChange={(e) => setReuse(e.target.checked)} />
+              Reuse one model per class
             </label>
           </>
         )}

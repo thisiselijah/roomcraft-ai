@@ -29,10 +29,6 @@ export default function ExportSection() {
 
   return (
     <Section title="Export">
-      <p className="text-xs leading-5 text-zinc-500">
-        Merges the room scan with the {count} visible object{count === 1 ? "" : "s"}, each part aligned to the room by
-        its 4×4 matrix. The room keeps object_id 0.
-      </p>
       <button
         type="button"
         onClick={run}
@@ -40,7 +36,7 @@ export default function ExportSection() {
         className="flex w-full items-center justify-center gap-2 rounded-md bg-zinc-800 px-3 py-2 text-sm text-zinc-200 transition-colors hover:bg-zinc-700 disabled:cursor-not-allowed disabled:text-zinc-500"
       >
         {busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <PackageOpen className="size-4" aria-hidden />}
-        Export room + furniture
+        Export room + {count} object{count === 1 ? "" : "s"}
       </button>
       {error && <p className="text-xs text-rose-400">{error}</p>}
       {result && (
@@ -51,7 +47,7 @@ export default function ExportSection() {
           <div className="flex flex-wrap gap-1.5">
             {[
               { label: "Merged PLY", path: result.ply },
-              { label: "Transforms (scene_manifest.json)", path: result.manifest },
+              { label: "Transforms", path: result.manifest },
             ].map((f) => (
               <a
                 key={f.path}

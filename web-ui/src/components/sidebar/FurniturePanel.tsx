@@ -178,15 +178,6 @@ export default function FurniturePanel() {
       </div>
 
       <div className="sticky bottom-0 border-t border-zinc-800 bg-zinc-950 px-4 py-3">
-        <p className="mb-2 truncate text-xs text-zinc-500">
-          {selected ? (
-            <>
-              Selected: <span className="text-zinc-200">{selected.name}</span>
-            </>
-          ) : (
-            "Select an item to place"
-          )}
-        </p>
         {deleteError && <p className="mb-2 text-xs text-rose-400">{deleteError}</p>}
         <div className="flex gap-2">
           <button

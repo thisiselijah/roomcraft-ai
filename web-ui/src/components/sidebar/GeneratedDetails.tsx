@@ -86,14 +86,6 @@ export default function GeneratedDetails({ item }: { item: GeneratedItem }) {
 
       {item.method === "sf3d" && !item.metric && <Calibrate item={item} />}
 
-      {item.warnings.length > 0 && (
-        <ul className="list-disc space-y-0.5 pl-4 text-[11px] leading-4 text-amber-300/80">
-          {item.warnings.map((w) => (
-            <li key={w}>{w}</li>
-          ))}
-        </ul>
-      )}
-
       <div className="flex flex-wrap gap-1.5">
         {[
           item.ply && { label: "PLY", path: item.ply },
@@ -171,7 +163,7 @@ function Calibrate({ item, objectId, onDone }: { item: GeneratedItem; objectId?:
 
   return (
     <div className="mt-1.5 space-y-1.5 rounded-md border border-amber-500/30 bg-amber-500/5 p-2">
-      <p className="text-[11px] leading-4 text-amber-200">Real size (cm) to scale the normalized result before placing it:</p>
+      <p className="text-[11px] text-amber-200">Real size (cm)</p>
       <div className="grid grid-cols-3 gap-1.5">
         <NumberField label="W" value={size.w} unit="cm" step={1} onChange={(w) => setSize((s) => ({ ...s, w }))} />
         <NumberField label="H" value={size.h} unit="cm" step={1} onChange={(h) => setSize((s) => ({ ...s, h }))} />

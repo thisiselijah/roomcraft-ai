@@ -17,7 +17,6 @@ export default function ChatPanel() {
   const messages = usePlacementChat((s) => s.messages);
   const busy = usePlacementChat((s) => s.busy);
   const service = usePlacementChat((s) => s.service);
-  const model = usePlacementChat((s) => s.model);
   const send = usePlacementChat((s) => s.send);
   const checkService = usePlacementChat((s) => s.checkService);
   const scene = getScene(useViewerStore((s) => s.sceneId));
@@ -57,11 +56,12 @@ export default function ChatPanel() {
     }
   };
 
+  // Only worth a line when something is wrong.
   const status = !scene.placementRoom
     ? `AI placement works in ${getScene("module_c_demo").name}`
     : service === "offline"
       ? "Module C service offline"
-      : (model ?? "Module C");
+      : null;
 
   return (
     <div className="flex h-full flex-col">
@@ -127,9 +127,11 @@ export default function ChatPanel() {
             </button>
           </div>
         </form>
-        <p className="mt-1.5 truncate text-center text-[11px] text-zinc-600" title={status}>
-          {status}
-        </p>
+        {status && (
+          <p className="mt-1.5 truncate text-center text-[11px] text-amber-400/80" title={status}>
+            {status}
+          </p>
+        )}
       </div>
     </div>
   );

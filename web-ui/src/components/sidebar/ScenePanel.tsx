@@ -104,18 +104,10 @@ export default function ScenePanel() {
           </div>
         </div>
         {pointShape === "disc" && analysis.status === "running" && (
-          <p className="text-xs text-zinc-500">Analyzing points… (squares until ready)</p>
+          <p className="text-xs text-zinc-500">Analyzing points…</p>
         )}
         {pointShape === "disc" && analysis.status === "error" && (
           <p className="text-xs text-zinc-500">Analysis failed; showing squares.</p>
-        )}
-        {pointShape === "disc" && analysis.status === "ready" && (
-          <p className="font-mono text-[11px] leading-4 text-zinc-500">
-            auto: disc R = {(analysis.medianRadius * 1000).toFixed(1)} mm ({analysis.radiusOverSpacing.toFixed(2)} d,
-            Voronoi)
-            <br />
-            analysis {(analysis.ms / 1000).toFixed(1)} s
-          </p>
         )}
         <Toggle label="Show grid" checked={showGrid} onChange={setShowGrid} />
         {scene.hasInferred && (
@@ -212,7 +204,6 @@ function SceneReport({ scene }: { scene: SceneInfo }) {
           {extent.x.toFixed(2)} × {extent.y.toFixed(2)} × {extent.z.toFixed(2)} m
         </p>
       )}
-      {scale?.note && <p className="leading-4 text-zinc-500">Scale: {scale.note}</p>}
       {quality?.hints && quality.hints.length > 0 && (
         <details className="text-zinc-500">
           <summary className="cursor-pointer text-zinc-400 hover:text-zinc-200">
