@@ -1,4 +1,14 @@
 import os
+import sys
+
+if sys.platform == "darwin":
+    # torch and open3d each bundle their own libomp; two OpenMP runtimes in one
+    # process abort or deadlock once both run parallel regions. One thread each
+    # avoids it (forced: a caller's setting, e.g. Module C's 3, isn't safe here);
+    # the heavy work runs on the GPU (MPS) anyway.
+    os.environ["OMP_NUM_THREADS"] = "1"
+    # Ops MPS lacks run on the CPU instead of failing.
+    os.environ.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")
 import glob
 import argparse
 
@@ -64,7 +74,9 @@ def generate_layout(
     max_new_tokens=4096,
     detect_type="all",
     categories=[],
+    llm=None,
 ):
+    """`llm`: a llamacpp.backend.LlamaCppLM to generate with llama.cpp instead of transformers."""
     if seed >= 0:
         set_seed(seed)
 
@@ -91,6 +103,21 @@ def generate_layout(
     input_ids = tokenizer.apply_chat_template(
         conversation, add_generation_prompt=True, return_tensors="pt"
     )
+    if llm is not None:
+        from llamacpp.backend import generate_layout as generate_with_llamacpp
+
+        print("Generating layout (llama.cpp)...\n")
+        layout_str = generate_with_llamacpp(
+            llm, model, point_cloud, tokenizer, input_ids[0].tolist(),
+            next(model.point_proj.parameters()).device,
+            top_k=top_k, top_p=top_p, temperature=temperature, seed=seed, max_new_tokens=max_new_tokens,
+        )
+        print(layout_str)
+        print("\nDone!")
+        layout = Layout(layout_str)
+        layout.undiscretize_and_unnormalize(num_bins=model.config.point_config["num_bins"])
+        return layout
+
     input_ids = input_ids.to(model.device)
 
     streamer = TextIteratorStreamer(
@@ -261,6 +288,24 @@ if __name__ == "__main__":
         help="The torch dtype to use for inference, bfloat16 or float32",
     )
     parser.add_argument(
+        "--device",
+        type=str,
+        default="cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu",
+        help="cuda, mps (Apple GPU) or cpu; without CUDA the point encoder uses spatiallm/model/sparse_compat.py",
+    )
+    parser.add_argument(
+        "--llm_backend",
+        choices=["transformers", "llamacpp"],
+        default="transformers",
+        help="Generate with transformers, or with llama.cpp (the point encoder stays in PyTorch)",
+    )
+    parser.add_argument(
+        "--gguf",
+        type=str,
+        default=None,
+        help="GGUF of the language model for --llm_backend llamacpp (llamacpp/export_gguf.py)",
+    )
+    parser.add_argument(
         "--no_cleanup",
         default=False,
         action="store_true",
@@ -276,12 +321,20 @@ if __name__ == "__main__":
 
     # load the model
     tokenizer = AutoTokenizer.from_pretrained(args.model_path)
-    model = AutoModelForCausalLM.from_pretrained(
-        args.model_path, torch_dtype=getattr(torch, args.inference_dtype)
-    )
-    model.to("cuda")
-    model.set_point_backbone_dtype(torch.float32)
-    model.eval()
+    llm = None
+    if args.llm_backend == "llamacpp":
+        from llamacpp.backend import DEFAULT_GGUF, LlamaCppLM, PointEncoder
+
+        llm = LlamaCppLM(args.gguf or DEFAULT_GGUF)
+        # Only the encoder and projector run in PyTorch; the LM is llama.cpp's.
+        model = PointEncoder(args.model_path, args.device)
+    else:
+        model = AutoModelForCausalLM.from_pretrained(
+            args.model_path, torch_dtype=getattr(torch, args.inference_dtype)
+        )
+        model.to(args.device)
+        model.set_point_backbone_dtype(torch.float32)
+        model.eval()
 
     # number of bins used for discretization
     num_bins = model.config.point_config["num_bins"]
@@ -319,6 +372,7 @@ if __name__ == "__main__":
             seed=args.seed,
             detect_type=args.detect_type,
             categories=args.category,
+            llm=llm,
         )
         layout.translate(min_extent)
         pred_language_string = layout.to_language_string()

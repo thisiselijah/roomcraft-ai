@@ -27,6 +27,12 @@ def scan(cloud, output, python, checkpoint, seed, log=None):
     output.parent.mkdir(parents=True, exist_ok=True)
     cmd = [python, SPATIALLM / 'inference.py', '--point_cloud', cloud, '--output', output,
            '--model_path', checkpoint, '--seed', str(seed)]
+    # Its language model on llama.cpp when the GGUF is there (about twice as fast);
+    # MODULE_C_SPATIAL_LLM=transformers keeps it in PyTorch.
+    gguf = ROOT / 'models/spatiallm-gguf/SpatialLM1.1-Qwen-0.5B-Q8_0.gguf'
+    backend = os.environ.get('MODULE_C_SPATIAL_LLM') or ('llamacpp' if gguf.is_file() else 'transformers')
+    if backend == 'llamacpp':
+        cmd += ['--llm_backend', 'llamacpp', '--gguf', gguf]
     env = os.environ.copy()
     env.pop('PYTHONPATH', None)
     execute(cmd, log, cwd=SPATIALLM, env=env)

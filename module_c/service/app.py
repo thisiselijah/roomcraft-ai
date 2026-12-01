@@ -16,7 +16,7 @@ Wraps Module C's live pipeline (module_c/pipeline/Integrate) for the web UI:
 
 Rooms: a room cache is Module C's `live --room [--layout]` cache. With a
 layout (SpatialLM's layout.txt) it is built on the CPU by the converter;
-without one, SpatialLM recognizes the room (needs its CUDA environment).
+without one, SpatialLM recognizes the room (NVIDIA CUDA, or Apple Silicon via MPS).
 
 Placements: each request builds a fresh Scene from the room cache, adds the
 caller's already-placed objects (`existing`, oriented boxes in scan
@@ -48,6 +48,7 @@ from __future__ import annotations
 
 import json
 import os
+import platform
 import queue
 import re
 import shutil
@@ -122,8 +123,9 @@ def spatiallm_status() -> dict[str, Any]:
         reason = f"SpatialLM environment missing ({SPATIAL_PYTHON}); run module_c/setup/setup_linux.sh --spatiallm"
     elif not (SPATIAL_MODEL / "config.json").is_file():
         reason = f"SpatialLM weights missing ({SPATIAL_MODEL}); run module_c/setup/setup_linux.sh --spatiallm"
-    elif not shutil.which("nvidia-smi"):
-        reason = "SpatialLM needs an NVIDIA GPU (nvidia-smi not found)"
+    elif not shutil.which("nvidia-smi") and not (sys.platform == "darwin" and platform.machine() == "arm64"):
+        # Apple Silicon runs it on MPS (spatiallm/model/sparse_compat.py stands in for spconv).
+        reason = "SpatialLM needs an NVIDIA GPU or an Apple Silicon Mac"
     return {"available": reason is None, "reason": reason}
 
 
@@ -525,7 +527,7 @@ async def create_room(
 ) -> RoomRecord:
     """A room from a PLY (meters, Z up) given as `scene` (an id under MODULE_C_SCENE_DIR) or
     an uploaded `cloud`. With `layout` (SpatialLM layout.txt) it is built on the CPU; without
-    it SpatialLM recognizes the room (CUDA)."""
+    it SpatialLM recognizes the room (CUDA, or MPS on Apple Silicon)."""
     if (scene is None) == (cloud is None):
         raise HTTPException(422, "give either scene or cloud")
     room_id = room_id or (scene if scene and ROOM_ID.match(scene) else uuid.uuid4().hex[:12])

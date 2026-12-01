@@ -33,6 +33,21 @@ module_c/
 | Linux x86_64 + NVIDIA（BF16） | `bash module_c/setup/setup_linux.sh --live --spatiallm` | 全部：SpatialLM 辨識新房間、transformers MiniCPM5、Blender 渲染 |
 | Linux 只要擺放 | `bash module_c/setup/setup_linux.sh --llamacpp --skip-blender` | 用 layout 建房間、llama.cpp 擺放 |
 | macOS | `bash module_c/setup/setup_mac.sh` | 用 layout 建房間、llama.cpp 擺放；Blender 選用 |
+| macOS Apple Silicon 加 SpatialLM | `bash module_c/setup/setup_mac.sh --spatiallm` | 再加上 SpatialLM 在 Apple GPU 辨識新房間，demo 房間約 12 秒（語言模型走 llama.cpp） |
+
+SpatialLM 在沒有 CUDA 的機器上：點雲編碼器（Sonata）的 spconv 稀疏卷積與 torch_scatter 改用純 PyTorch 實作
+（`pipeline/SpatialLM/spatiallm/model/sparse_compat.py`：先算好 27 個鄰居索引再 gather＋矩陣乘法、`scatter_reduce`），
+flash attention 改用 PyTorch 的 SDPA（分批計算）；權重不變，有 CUDA 套件時行為與原本相同。
+與 CUDA 產生的 demo layout 比對：同一輪取樣（seed 0）得到相同的 6 面牆（L 形，端點差 5–7.5 cm）、2 扇門、1 扇窗；
+不同 seed 之間的差異（4 或 6 面牆、有無門窗）來自 SpatialLM 本身的取樣。
+macOS 上 torch 與 open3d 各帶一份 OpenMP，`inference.py` 因此固定 `OMP_NUM_THREADS=1`（同時跑多執行緒會死結）。
+
+SpatialLM 的語言模型（Qwen2.5-0.5B）可改由 llama.cpp 生成（`pipeline/SpatialLM/llamacpp/`）：
+`export_gguf.py` 把它單獨轉成 Q8_0 GGUF（`models/spatiallm-gguf/`，需要同版本的 llama.cpp 原始碼），
+點雲編碼器與投影層仍在 PyTorch（只載入這兩部分），算出的向量取代 `<|point_pad|>` 接進提示，
+由 `spatiallm_llama.c`（連結 libllama 的小程式，另一個程序，避開 ggml 與 open3d 的 OpenMP 衝突，首次使用時自動編譯）生成。
+demo 房間 25 秒 → 約 12 秒；與 CUDA layout 比對，牆端點差 2.5–7.5 cm（SpatialLM 座標的 1–3 格）、門窗差 0–7.5 cm。
+GGUF 存在時 `run.py scan`（與 `POST /rooms`）自動使用；`MODULE_C_SPATIAL_LLM=transformers` 改回 PyTorch 生成。
 
 啟動（從 repo 根目錄用 `scripts/dev.sh` 會一起啟動 llama-server 與服務）：
 
@@ -99,7 +114,7 @@ MODULE_C_TOKEN=<與遠端 .env 相同>
 |---|---|---|
 | `GET` | `/health` | 語言模型、SpatialLM、Blender 是否可用 |
 | `GET` | `/rooms`、`/rooms/{id}` | 房間狀態、點雲指紋、辨識到的物件（`demo` 為包內房間） |
-| `POST` | `/rooms` | multipart：`scene`（`MODULE_C_SCENE_DIR/<id>/<id>.ply`）或上傳 `cloud`（公尺、Z 朝上），可選 `layout`（SpatialLM layout.txt）、`room_id`、`name`。有 layout 在 CPU 轉換；沒有則跑 SpatialLM（CUDA） → `202` |
+| `POST` | `/rooms` | multipart：`scene`（`MODULE_C_SCENE_DIR/<id>/<id>.ply`）或上傳 `cloud`（公尺、Z 朝上），可選 `layout`（SpatialLM layout.txt）、`room_id`、`name`。有 layout 在 CPU 轉換；沒有則跑 SpatialLM（CUDA，或 Apple Silicon 的 MPS） → `202` |
 | `DELETE` | `/rooms/{id}` | 刪除自建房間 |
 | `GET` | `/assets` | 內建（狗、鯊魚、單椅）與自訂資產：尺寸、底部中心、中文別名 |
 | `POST` | `/assets` | multipart：`name`、`file`（RGB PLY，公尺）、`up_axis`（`z` 或 `y`，Module B 輸出用 `y`）、`aliases`（逗號分隔的中文別名） |
@@ -132,7 +147,7 @@ MODULE_C_TOKEN=<與遠端 .env 相同>
 cd module_c
 .venv/bin/python pipeline/run.py live --llm llamacpp --point-cloud-only --instruction '把鯊魚擺到床上' --output outputs/demo
 .venv/bin/python pipeline/run.py live --room room.ply --layout layout.txt --cache outputs/my_cache --instruction '…' --output outputs/my_room
-.venv/bin/python pipeline/run.py scan --cloud room.ply --layout outputs/layout.txt        # SpatialLM（CUDA）
+.venv/bin/python pipeline/run.py scan --cloud room.ply --layout outputs/layout.txt        # SpatialLM（CUDA 或 Apple Silicon）
 .venv/bin/python pipeline/run.py live --assets my_assets/ --instruction '把my_chair.ply放到書桌旁邊' --output …
 ```
 
@@ -142,7 +157,7 @@ cd module_c
 
 ```bash
 cd module_c/service && ../.venv/bin/python -m pytest -q         # CPU 測試；llama-server 有開時含擺放測試
-MODULE_C_TEST_GPU=1 ../.venv/bin/python -m pytest -q            # CUDA 機器：SpatialLM 辨識與 Blender 渲染
+MODULE_C_TEST_GPU=1 ../.venv/bin/python -m pytest -q            # 有 SpatialLM（CUDA 或 Apple Silicon）與 Blender：辨識與渲染
 ```
 
 ## 限制

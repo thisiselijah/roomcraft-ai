@@ -105,6 +105,8 @@ def test_room_from_layout_builds_on_cpu(client):
 
 @pytest.mark.skipif(GPU, reason="SpatialLM is available here")
 def test_room_without_layout_needs_spatiallm(client):
+    if client.get("/health").json()["spatiallm"]["available"]:
+        pytest.skip("SpatialLM is installed (CUDA or Apple Silicon)")
     r = client.post("/rooms", data={"scene": "test_room", "room_id": "needs_scan"})
     assert r.status_code == 503 and "SpatialLM" in r.json()["detail"]
 

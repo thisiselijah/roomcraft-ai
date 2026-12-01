@@ -26,9 +26,15 @@ from huggingface_hub import PyTorchModelHubMixin
 from addict import Dict
 import torch
 import torch.nn as nn
-import spconv.pytorch as spconv
-import torch_scatter
 from timm.layers import DropPath
+
+try:
+    import spconv.pytorch as spconv
+    import torch_scatter
+except ImportError:  # no CUDA build: pure-PyTorch stand-ins (CPU / Apple MPS)
+    from . import sparse_compat as spconv
+
+    torch_scatter = spconv
 
 try:
     import flash_attn
@@ -443,7 +449,27 @@ class SerializedAttention(PointModule):
         # padding and reshape feat and batch for serialized point patch
         qkv = self.qkv(point.feat)[order]
 
-        if not self.enable_flash:
+        if not self.enable_flash and not self.enable_rpe and not self.training:
+            # Same attention as below via PyTorch's SDPA, a few patches at a
+            # time: (patches, H, K, K) scores for a whole room don't fit in memory.
+            q, k, v = (
+                qkv.reshape(-1, K, 3, H, C // H).permute(2, 0, 3, 1, 4).unbind(dim=0)
+            )
+            dtype = torch.float32 if self.upcast_attention or self.upcast_softmax else q.dtype
+            chunk = max(1, (1 << 26) // (H * K * K))
+            feat = torch.cat(
+                [
+                    nn.functional.scaled_dot_product_attention(
+                        q[i : i + chunk].to(dtype),
+                        k[i : i + chunk].to(dtype),
+                        v[i : i + chunk].to(dtype),
+                        scale=self.scale,
+                    ).to(qkv.dtype)
+                    for i in range(0, q.shape[0], chunk)
+                ]
+            )
+            feat = feat.transpose(1, 2).reshape(-1, C)
+        elif not self.enable_flash:
             # encode and reshape qkv: (N', K, 3, H, C') => (3, N', H, K, C')
             q, k, v = (
                 qkv.reshape(-1, K, 3, H, C // H).permute(2, 0, 3, 1, 4).unbind(dim=0)
@@ -823,7 +849,8 @@ class Sonata(PointModule, PyTorchModelHubMixin):
         pre_norm=True,
         shuffle_orders=True,
         enable_rpe=False,
-        enable_flash=True,
+        # Flash attention needs CUDA; without it the plain attention path is used.
+        enable_flash=flash_attn is not None,
         upcast_attention=False,
         upcast_softmax=False,
         mask_token=False,
