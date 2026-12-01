@@ -16,3 +16,6 @@ wheels/
 
 # Local service logs (scripts/dev.sh)
 .logs/
+
+# Display meshes (scripts/build_meshes.py, Module B), rebuilt from the point clouds
+*.glb

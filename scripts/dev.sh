@@ -81,6 +81,10 @@ fi
 if wants web; then
   [[ -d "$ROOT/web-ui/node_modules" ]] || fail "web-ui/node_modules missing: (cd web-ui && npm install)"
   need_port "$WEB_PORT" web WEB_PORT
+  # Display meshes are optional (the viewer falls back to points) but not in git.
+  if ! compgen -G "$ROOT/scene/*/*.mesh.glb" >/dev/null; then
+    printf '\033[33mnote:\033[0m no display meshes yet; build them with: module_c/.venv/bin/python scripts/build_meshes.py --all\n' >&2
+  fi
 fi
 
 # --- Process management ------------------------------------------------------------
