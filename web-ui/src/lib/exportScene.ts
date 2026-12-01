@@ -13,6 +13,8 @@ import { useViewerStore } from "@/store/viewer";
  */
 export async function exportScene(): Promise<ExportResult> {
   const { sceneId, sceneOffset } = useViewerStore.getState();
+  const scene = getScene(sceneId);
+  if (!scene) throw new Error("Choose a scan first.");
   if (!sceneOffset) throw new Error("The room is still loading.");
   const infos = usePartsInfo.getState().byCatalogId;
   const objects = [];
@@ -37,7 +39,7 @@ export async function exportScene(): Promise<ExportResult> {
   const res = await fetch("/api/module-b/exports", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ scene: getScene(sceneId).id, objects }),
+    body: JSON.stringify({ scene: scene.id, objects }),
   });
   if (!res.ok) throw new Error(await errorText(res));
   return (await res.json()) as ExportResult;

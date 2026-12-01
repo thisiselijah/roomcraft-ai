@@ -1,7 +1,7 @@
 import { BufferAttribute, BufferGeometry, Uint16BufferAttribute, type TypedArray } from "three";
 
 /** sRGB byte → linear, 16-bit normalized. */
-const SRGB8_TO_LINEAR16 = Uint16Array.from({ length: 256 }, (_, v) => {
+export const SRGB8_TO_LINEAR16 = Uint16Array.from({ length: 256 }, (_, v) => {
   const c = v / 255;
   const lin = c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
   return Math.round(lin * 65535);

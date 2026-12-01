@@ -18,6 +18,7 @@ export type GeneratedPart = {
   object_id: number;
   ply: string;
   glb: string | null;
+  mesh: string | null;
   metric: boolean;
   size: V3 | null;
   offset: V3;
@@ -51,6 +52,8 @@ export type GeneratedItem = {
   input_used: string | null;
   ply: string | null;
   glb: string | null;
+  /** Display GLB in the PLY's frame, one node "object_<id>" per part. */
+  mesh: string | null;
   manifest: string | null;
   preview: string | null;
   segmentation_preview: string | null;
@@ -288,6 +291,7 @@ export function toCatalogItem(it: GeneratedItem): CatalogItem | null {
     name: it.name,
     category: generatedCategory(it),
     url: fileUrl(it, it.ply),
+    meshUrl: it.mesh ? fileUrl(it, it.mesh) : undefined,
     thumbnail: fileUrl(it, it.image),
     metric: true,
     dims: [Math.round(w * 100), Math.round(d * 100), Math.round(h * 100)],

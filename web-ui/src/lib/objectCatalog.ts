@@ -27,6 +27,11 @@ export type CatalogItem = {
   name: string;
   category: ObjectCategory;
   url: string;
+  /**
+   * Display GLB in the PLY's frame, one node "object_<id>" per part: built by
+   * scripts/build_meshes.py (bundled, may be missing) or by Module B.
+   */
+  meshUrl?: string;
   /** The photo the point cloud was generated from. */
   thumbnail: string;
   /** Whether the PLY is in meters (placeable). */
@@ -58,6 +63,7 @@ function item(
     name,
     category,
     url: `/objects/${dir}/pointcloud.ply`,
+    meshUrl: `/objects/${dir}/mesh.glb`,
     thumbnail: `/objects/${dir}/${thumbnail}`,
     metric: dims !== null,
     dims,

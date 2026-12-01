@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useEffect } from "react";
 import { Canvas } from "@react-three/fiber";
 import { Grid, Loader, KeyboardControls } from "@react-three/drei";
 import { CircleHelp } from "lucide-react";
@@ -10,6 +10,16 @@ import PlacedObjects from "./objects/PlacedObjects";
 import { BACKGROUND_THEMES, useViewerStore } from "@/store/viewer";
 import { useObjectStore } from "@/store/objects";
 import { getScene } from "@/lib/sceneCatalog";
+import { setBakedLighting } from "@/lib/displayMesh";
+
+/**
+ * Mesh lighting, as a fraction of the vertex color (three.js divides diffuse
+ * light by π, hence the factor below). The points show their colors as is, so
+ * ambient + key × the average lit cosine keeps meshes about as bright overall,
+ * with some shading from the key.
+ */
+const MESH_AMBIENT = 0.85;
+const MESH_KEY = 0.55;
 
 export default function Scene() {
   const mode = useViewerStore((s) => s.background);
@@ -17,17 +27,29 @@ export default function Scene() {
   const select = useObjectStore((s) => s.select);
   const scene = getScene(useViewerStore((s) => s.sceneId));
   const showInferred = useViewerStore((s) => s.showInferred);
+  const bakedLighting = useViewerStore((s) => s.bakedLighting);
+  useEffect(() => setBakedLighting(bakedLighting), [bakedLighting]);
 
   return (
     <KeyboardControls map={moveKeyMap}>
       <Canvas
         camera={{ position: [10, 10, 12], fov: 50, near: 0.05, far: 200 }}
+        // The room's cutaway clips the scan only (per-material clipping planes).
+        onCreated={({ gl }) => {
+          gl.localClippingEnabled = true;
+        }}
         // A left click on empty space (not a drag) clears the selection.
         onPointerMissed={(e) => e.button === 0 && select(null)}
       >
         <color attach="background" args={[theme.background]} />
+        {/* Lights only affect meshes; points are unlit. Scanned colors already
+            hold the room's lighting, so mostly ambient with a soft key from above. */}
+        <ambientLight intensity={MESH_AMBIENT * Math.PI} />
+        <directionalLight position={[2, 6, 3]} intensity={MESH_KEY * Math.PI} />
         <Suspense fallback={null}>
-          <PointCloud key={scene.id} url={scene.url} showInferred={showInferred} />
+          {scene && (
+            <PointCloud key={scene.id} url={scene.url} meshUrl={scene.meshUrl} showInferred={showInferred} />
+          )}
         </Suspense>
         <PlacedObjects />
         <Grid

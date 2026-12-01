@@ -23,7 +23,7 @@
  *      α·(1 − F(s)) = β·F(s)  ->  F(s*) = τ = α / (α + β)
  *    So s* is the τ-quantile of {d_i}: one sort, no iterative fitting.
  *    Defaults α = 3.4, β = 0.8 give τ ≈ 0.81 (about 81% of the surface
- *    renders hole-free), s* ≈ 18 mm on room_fused.ply.
+ *    renders hole-free), s* ≈ 18 mm on a 1.7M-point fused scan.
  *
  * 4. To three.js units: size = s* / tan(fov / 2)  (worldSizeToMaterialSize).
  *

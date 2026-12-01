@@ -1,32 +1,45 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Box, RotateCcw, Upload } from "lucide-react";
+import { Box, Eye, RotateCcw } from "lucide-react";
 import { Section, Segmented, Slider, Toggle } from "@/components/ui/controls";
-import { useViewerStore, type BackgroundMode, type PointShape } from "@/store/viewer";
+import { useViewerStore, type BackgroundMode, type RenderMode } from "@/store/viewer";
+import { useMeshAvailable } from "@/lib/displayMesh";
 import { useObjectStore } from "@/store/objects";
 import ExportSection from "./ExportSection";
+import UploadScan from "./UploadScan";
 import { getScene, SCENES, type SceneInfo, type SceneQuality, type SceneScale } from "@/lib/sceneCatalog";
 
 // Scan choice and display settings drive the 3D view via the viewer store;
 // grid, move speed, reset view and upload are UI only.
 
 const BACKGROUND_OPTIONS = ["Dark", "Light"] as const;
-const SHAPE_OPTIONS = ["Square", "Disc"] as const;
+const RENDER_OPTIONS = ["Mesh", "Disc", "Square"] as const;
 
 export default function ScenePanel() {
   const sceneId = useViewerStore((s) => s.sceneId);
+  const revealedScenes = useViewerStore((s) => s.revealedScenes);
   const setSceneId = useViewerStore((s) => s.setSceneId);
   const clearObjects = useObjectStore((s) => s.clear);
   const objectCount = useObjectStore((s) => s.objects.length);
   const scene = getScene(sceneId);
-  const pointShape = useViewerStore((s) => s.pointShape);
-  const setPointShape = useViewerStore((s) => s.setPointShape);
+  const renderMode = useViewerStore((s) => s.renderMode);
+  const setRenderMode = useViewerStore((s) => s.setRenderMode);
+  const meshAvailable = useMeshAvailable(renderMode === "mesh" ? scene?.meshUrl : null);
+  // What the room is actually drawn as (mesh mode falls back to discs).
+  const drawn = renderMode === "mesh" ? (scene && meshAvailable === false ? "disc" : "mesh") : renderMode;
   const analysis = useViewerStore((s) => s.analysis);
   const pointScale = useViewerStore((s) => s.pointScale);
   const setPointScale = useViewerStore((s) => s.setPointScale);
   const [showGrid, setShowGrid] = useState(true);
   const showInferred = useViewerStore((s) => s.showInferred);
+  const bakedLighting = useViewerStore((s) => s.bakedLighting);
+  const setBakedLighting = useViewerStore((s) => s.setBakedLighting);
+  const cutaway = useViewerStore((s) => s.cutaway);
+  const setCutaway = useViewerStore((s) => s.setCutaway);
+  const homeView = useViewerStore((s) => s.homeView);
+  const overviewView = useViewerStore((s) => s.overviewView);
+  const requestView = useViewerStore((s) => s.requestView);
   const setShowInferred = useViewerStore((s) => s.setShowInferred);
   const background = useViewerStore((s) => s.background);
   const setBackground = useViewerStore((s) => s.setBackground);
@@ -36,7 +49,7 @@ export default function ScenePanel() {
     <div>
       <Section title="Scans">
         <ul className="space-y-1.5">
-          {SCENES.map((s) => {
+          {SCENES.filter((s) => !s.fromUpload || revealedScenes.includes(s.id)).map((s) => {
             const active = s.id === sceneId;
             return (
               <li key={s.id}>
@@ -70,48 +83,55 @@ export default function ScenePanel() {
         {objectCount > 0 && (
           <p className="text-xs text-zinc-500">Switching scans removes the furniture placed in this one.</p>
         )}
-        <SceneReport scene={scene} />
-        <button
-          type="button"
-          className="flex w-full items-center justify-center gap-2 rounded-md border border-dashed border-zinc-700 px-3 py-2 text-sm text-zinc-400 transition-colors hover:border-zinc-500 hover:text-zinc-200"
-        >
-          <Upload className="size-4" aria-hidden />
-          Upload scan
-        </button>
+        {scene && <SceneReport scene={scene} />}
+        <UploadScan />
       </Section>
 
       <ExportSection />
 
       <Section title="Display">
-        <Slider
-          label="Point size"
-          value={pointScale}
-          min={0.5}
-          max={2}
-          step={0.1}
-          unit="×"
-          onChange={setPointScale}
-        />
         <div className="flex items-center justify-between gap-3 text-sm text-zinc-300">
-          Point shape
-          <div className="w-36">
+          Render
+          <div className="w-48">
             <Segmented
-              label="Point shape"
-              value={pointShape === "disc" ? "Disc" : "Square"}
-              options={SHAPE_OPTIONS}
-              onChange={(v) => setPointShape(v.toLowerCase() as PointShape)}
+              label="Render"
+              value={RENDER_OPTIONS.find((o) => o.toLowerCase() === renderMode)!}
+              options={RENDER_OPTIONS}
+              onChange={(v) => setRenderMode(v.toLowerCase() as RenderMode)}
             />
           </div>
         </div>
-        {pointShape === "disc" && analysis.status === "running" && (
+        {scene && renderMode === "mesh" && meshAvailable === false && (
+          <p className="text-xs text-zinc-500">No mesh for this scan yet; showing points.</p>
+        )}
+        {drawn !== "mesh" && (
+          <Slider
+            label="Point size"
+            value={pointScale}
+            min={0.5}
+            max={2}
+            step={0.1}
+            unit="×"
+            onChange={setPointScale}
+          />
+        )}
+        {drawn === "disc" && analysis.status === "running" && (
           <p className="text-xs text-zinc-500">Analyzing points…</p>
         )}
-        {pointShape === "disc" && analysis.status === "error" && (
+        {drawn === "disc" && analysis.status === "error" && (
           <p className="text-xs text-zinc-500">Analysis failed; showing squares.</p>
         )}
+        {drawn === "mesh" && (
+          <Toggle label="Baked lighting" checked={bakedLighting} onChange={setBakedLighting} />
+        )}
+        <Toggle label="Hide ceiling" checked={cutaway} onChange={setCutaway} />
         <Toggle label="Show grid" checked={showGrid} onChange={setShowGrid} />
-        {scene.hasInferred && (
-          <Toggle label="Show inferred points" checked={showInferred} onChange={setShowInferred} />
+        {scene?.hasInferred && (
+          <Toggle
+            label={drawn === "mesh" ? "Show inferred surfaces" : "Show inferred points"}
+            checked={showInferred}
+            onChange={setShowInferred}
+          />
         )}
         <div className="flex items-center justify-between gap-3 text-sm text-zinc-300">
           Background
@@ -136,13 +156,34 @@ export default function ScenePanel() {
           unit=" m/s"
           onChange={setMoveSpeed}
         />
-        <button
-          type="button"
-          className="flex w-full items-center justify-center gap-2 rounded-md bg-zinc-800 px-3 py-2 text-sm text-zinc-200 transition-colors hover:bg-zinc-700"
-        >
-          <RotateCcw className="size-4" aria-hidden />
-          Reset view
-        </button>
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            disabled={!overviewView}
+            onClick={() => {
+              if (!overviewView) return;
+              setCutaway(true);
+              requestView(overviewView);
+            }}
+            className="flex items-center justify-center gap-2 rounded-md bg-zinc-800 px-3 py-2 text-sm text-zinc-200 transition-colors hover:bg-zinc-700 disabled:opacity-50"
+          >
+            <Eye className="size-4" aria-hidden />
+            Overview
+          </button>
+          <button
+            type="button"
+            disabled={!homeView}
+            onClick={() => {
+              if (!homeView) return;
+              setCutaway(false);
+              requestView(homeView);
+            }}
+            className="flex items-center justify-center gap-2 rounded-md bg-zinc-800 px-3 py-2 text-sm text-zinc-200 transition-colors hover:bg-zinc-700 disabled:opacity-50"
+          >
+            <RotateCcw className="size-4" aria-hidden />
+            Reset view
+          </button>
+        </div>
       </Section>
     </div>
   );

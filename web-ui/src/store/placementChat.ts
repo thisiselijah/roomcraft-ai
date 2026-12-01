@@ -1,9 +1,8 @@
 import { create } from "zustand";
 import { catalogItemForAsset, getCatalogItem } from "@/lib/objectCatalog";
-import { getScene } from "@/lib/sceneCatalog";
+import { getScene, PLACEMENT_SCENE_ID } from "@/lib/sceneCatalog";
 import { useObjectStore, wrapDegrees, type Vec3 } from "@/store/objects";
 import { useViewerStore } from "@/store/viewer";
-import { focusObject } from "@/lib/focusObject";
 
 /**
  * Chat that turns Chinese placement instructions into objects in the room via
@@ -166,10 +165,12 @@ export const usePlacementChat = create<State>()((set, get) => ({
 
     const { sceneId, sceneOffset } = useViewerStore.getState();
     const scene = getScene(sceneId);
-    if (!scene.placementRoom) {
+    if (!scene?.placementRoom) {
       finish({
         status: "error",
-        text: `This room hasn't been analyzed for AI placement yet. Switch to ${getScene("module_c_demo").name} under Scene → Scans.`,
+        text: scene
+          ? `This room hasn't been analyzed for AI placement yet. Switch to ${getScene(PLACEMENT_SCENE_ID)?.name} under Scene → Scans.`
+          : "Choose a scan first (Scene → Scans).",
       });
       return;
     }
@@ -218,11 +219,8 @@ export const usePlacementChat = create<State>()((set, get) => ({
           detail: `${RELATION_TEXT[a.relation] ?? a.relation} ${a.reference} #${a.target_id} · yaw ${Math.round(a.pose.rotation[2])}°`,
         });
       }
-      if (placed.length) {
-        const last = placed[placed.length - 1].objectId;
-        select(last);
-        focusObject(last);
-      }
+      // Select it but leave the camera where it is; the chat card (or F) focuses it.
+      if (placed.length) select(placed[placed.length - 1].objectId);
       const secs = result.wall_seconds ? ` in ${result.wall_seconds.toFixed(1)} s` : "";
       finish({
         status: "success",

@@ -2,8 +2,19 @@
 
 import { Suspense, useEffect, useMemo } from "react";
 import { useLoader, useThree, type ThreeEvent } from "@react-three/fiber";
-import { BoxGeometry, EdgesGeometry, Plane, Raycaster, Vector2, Vector3, type BufferGeometry } from "three";
+import {
+  BoxGeometry,
+  CanvasTexture,
+  EdgesGeometry,
+  Plane,
+  Raycaster,
+  Vector2,
+  Vector3,
+  type BufferGeometry,
+  type Matrix4,
+} from "three";
 import { PLYLoader } from "three/addons/loaders/PLYLoader.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { makeDisplayGeometry, toYUpWithMatrix } from "@/lib/displayGeometry";
 import { usePointAnalysis } from "@/lib/usePointAnalysis";
 import { useCatalogItem, type CatalogItem } from "@/lib/objectCatalog";
@@ -15,7 +26,9 @@ import {
   startObjectDrag,
 } from "@/lib/objectInteraction";
 import { useObjectStore, wrapDegrees, type PartTransform, type PlacedObject, type Vec3 } from "@/store/objects";
-import { analyzeParts, partMatrix, usePartsInfo } from "@/lib/objectParts";
+import { analyzeParts, partMatrix, sourceMatrix, usePartsInfo } from "@/lib/objectParts";
+import { prepareDisplayScene, useMeshAvailable } from "@/lib/displayMesh";
+import { useViewerStore } from "@/store/viewer";
 import { isEditableFocused } from "@/components/FlyControls";
 import PointSplats from "@/components/PointSplats";
 
@@ -74,6 +87,15 @@ function PlacedObjectPoints({ object, item }: { object: PlacedObject; item: Cata
     },
     [display, geometries],
   );
+  // Mesh mode draws the item's display GLB per part, under the same matrices
+  // as the points (whose bounds still define the frame, parts and picking).
+  const renderMode = useViewerStore((s) => s.renderMode);
+  const meshAvailable = useMeshAvailable(renderMode === "mesh" ? item.meshUrl : null);
+  const meshUrl = renderMode === "mesh" && meshAvailable ? item.meshUrl : undefined;
+  const analyze = !(renderMode === "mesh" && meshAvailable !== false);
+  const toCanonical = item.sourceToCanonical;
+  const source = useMemo(() => sourceMatrix({ sourceToCanonical: toCanonical }), [toCanonical]);
+
   const setInfo = usePartsInfo((s) => s.set);
   useEffect(() => setInfo(item.id, info), [item.id, info, setInfo]);
 
@@ -105,13 +127,18 @@ function PlacedObjectPoints({ object, item }: { object: PlacedObject; item: Cata
       scale={object.scale}
       visible={object.visible}
     >
+      {object.visible && <GroundShadow width={w} depth={d} />}
       <group position={info.frameOffset}>
         {info.parts.map((p) => (
-          <PartPoints
+          <PartView
             key={p.objectId}
             geometry={geometries.get(p.objectId)!}
+            objectId={p.objectId}
             center={p.center}
             transform={object.parts[p.objectId]}
+            meshUrl={meshUrl}
+            source={source}
+            analyze={analyze}
           />
         ))}
         {part && (
@@ -142,22 +169,101 @@ function PlacedObjectPoints({ object, item }: { object: PlacedObject; item: Cata
   );
 }
 
-function PartPoints({
+/** One part under its edit transform: its mesh node, or its points. */
+function PartView({
   geometry,
+  objectId,
   center,
   transform,
+  meshUrl,
+  source,
+  analyze,
 }: {
   geometry: BufferGeometry;
+  objectId: number;
   center: Vec3;
   transform: PartTransform | undefined;
+  meshUrl: string | undefined;
+  source: Matrix4;
+  analyze: boolean;
 }) {
-  const analysis = usePointAnalysis(geometry);
   const matrix = useMemo(() => partMatrix(center, transform), [center, transform]);
   if (transform && !transform.visible) return null;
+  const points = <PartPoints geometry={geometry} analyze={analyze} />;
   return (
     <group matrix={matrix} matrixAutoUpdate={false}>
-      <PointSplats geometry={geometry} analysis={analysis} />
+      {meshUrl ? (
+        <Suspense fallback={points}>
+          <PartMesh url={meshUrl} objectId={objectId} source={source} />
+        </Suspense>
+      ) : (
+        points
+      )}
     </group>
+  );
+}
+
+function PartPoints({ geometry, analyze }: { geometry: BufferGeometry; analyze: boolean }) {
+  const analysis = usePointAnalysis(geometry, analyze);
+  return <PointSplats geometry={geometry} analysis={analysis} />;
+}
+
+/** The part's "object_<id>" node of the display GLB, in PLY coordinates (hence `source`). */
+function PartMesh({ url, objectId, source }: { url: string; objectId: number; source: Matrix4 }) {
+  const gltf = useLoader(GLTFLoader, url);
+  // A clone per placement: the loaded scene is cached and shared.
+  const node = useMemo(
+    () => prepareDisplayScene(gltf.scene).getObjectByName(`object_${objectId}`)?.clone(true) ?? null,
+    [gltf, objectId],
+  );
+  if (!node) return null;
+  return (
+    <group matrix={source} matrixAutoUpdate={false}>
+      <primitive object={node} />
+    </group>
+  );
+}
+
+/** Soft elliptical shadow texture (alpha falls off from the center), created on first use. */
+let shadowTexture: CanvasTexture | null = null;
+function getShadowTexture(): CanvasTexture {
+  if (!shadowTexture) {
+    const size = 128;
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = size;
+    const ctx = canvas.getContext("2d")!;
+    const gradient = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+    gradient.addColorStop(0, "rgba(0,0,0,0.6)");
+    gradient.addColorStop(0.6, "rgba(0,0,0,0.4)");
+    gradient.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, size, size);
+    shadowTexture = new CanvasTexture(canvas);
+  }
+  return shadowTexture;
+}
+
+/**
+ * Contact shadow on whatever the object stands on (its base plane), a little
+ * larger than its footprint: grounds furniture in the room, which baked
+ * lighting can't do since objects move.
+ */
+function GroundShadow({ width, depth }: { width: number; depth: number }) {
+  const texture = useMemo(() => getShadowTexture(), []);
+  return (
+    // 2.5 cm up and depth-offset: scanned floors are bumpy (±2–3 cm) and would bury it.
+    <mesh position={[0, 0.025, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[width * 1.35, depth * 1.35, 1]} renderOrder={1}>
+      <planeGeometry />
+      <meshBasicMaterial
+        map={texture}
+        transparent
+        depthWrite={false}
+        polygonOffset
+        polygonOffsetFactor={-4}
+        polygonOffsetUnits={-4}
+        toneMapped={false}
+      />
+    </mesh>
   );
 }
 

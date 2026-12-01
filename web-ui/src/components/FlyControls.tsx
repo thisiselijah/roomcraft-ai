@@ -104,6 +104,17 @@ export default function FlyControls({
     camera.rotation.order = "YXZ";
   }, [getState, homeView, tx, ty, tz]);
 
+  // View requests (overview, reset): jump there and re-seed yaw/pitch.
+  const viewRequest = useViewerStore((s) => s.viewRequest);
+  useEffect(() => {
+    if (!viewRequest) return;
+    const { camera } = getState();
+    camera.position.set(...viewRequest.view.position);
+    camera.lookAt(...viewRequest.view.target);
+    const e = new Euler().setFromQuaternion(camera.quaternion, "YXZ");
+    angles.current = { yaw: e.y, pitch: e.x };
+  }, [viewRequest, getState]);
+
   // Focus requests: step back from the target toward the room center (the
   // scan is centered at x = z = 0) and look down at it, so the camera stays
   // inside the room. Near the center, step back along the current heading.

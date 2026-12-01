@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { AlertTriangle, ArrowUp, Check, Copy, Loader2, Sofa, Sparkles } from "lucide-react";
-import { getScene } from "@/lib/sceneCatalog";
+import { getScene, PLACEMENT_SCENE_ID } from "@/lib/sceneCatalog";
 import { usePlacementChat, type ChatMessage } from "@/store/placementChat";
 import { useObjectStore } from "@/store/objects";
 import { useViewerStore } from "@/store/viewer";
@@ -57,8 +57,10 @@ export default function ChatPanel() {
   };
 
   // Only worth a line when something is wrong.
-  const status = !scene.placementRoom
-    ? `AI placement works in ${getScene("module_c_demo").name}`
+  const status = !scene
+    ? "Choose a scan to place furniture in"
+    : !scene.placementRoom
+    ? `AI placement works in ${getScene(PLACEMENT_SCENE_ID)?.name}`
     : service === "offline"
       ? "Module C service offline"
       : null;

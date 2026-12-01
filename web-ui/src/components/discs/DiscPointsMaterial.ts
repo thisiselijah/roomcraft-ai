@@ -4,6 +4,7 @@ import {
   Camera,
   PerspectiveCamera,
   ShaderMaterial,
+  type Plane,
   Vector2,
   type WebGLRenderer,
 } from "three";
@@ -21,6 +22,7 @@ import {
  */
 
 const vertexShader = /* glsl */ `
+  #include <clipping_planes_pars_vertex>
   attribute float radius;       // coverage radius (m)
 
   uniform float uSizeScale;
@@ -36,6 +38,8 @@ const vertexShader = /* glsl */ `
   void main() {
     vec4 mv = modelViewMatrix * vec4(position, 1.0);
     gl_Position = projectionMatrix * mv;
+    vec4 mvPosition = mv;
+    #include <clipping_planes_vertex>
     // 3% margin so rounding at Voronoi vertices can't open pinholes.
     vRadius = radius * uSizeScale * 1.03;
     vCenter = mv.xyz;
@@ -47,6 +51,7 @@ const vertexShader = /* glsl */ `
 `;
 
 const fragmentShader = /* glsl */ `
+  #include <clipping_planes_pars_fragment>
   uniform vec2 uResolution;
   uniform vec2 uProjXY;    // P[0][0], P[1][1]
   uniform vec2 uDepthAB;   // P[2][2], P[3][2]
@@ -59,6 +64,7 @@ const fragmentShader = /* glsl */ `
   varying vec3 vColor;
 
   void main() {
+    #include <clipping_planes_fragment>
     vec2 ndc = gl_FragCoord.xy / uResolution * 2.0 - 1.0;
     vec3 dir = vec3(ndc.x / uProjXY.x, ndc.y / uProjXY.y, -1.0);
     float denom = dot(dir, vNormal);
@@ -102,6 +108,7 @@ export class DiscPointsMaterial {
       vertexShader,
       fragmentShader,
       vertexColors: true,
+      clipping: true,
       toneMapped: false, // scanned colors are already final; skip ACES
       uniforms: {
         uSizeScale: { value: 1 },
@@ -117,6 +124,11 @@ export class DiscPointsMaterial {
 
   setSizeScale(scale: number) {
     this.material.uniforms.uSizeScale.value = scale;
+  }
+
+  /** World-space clipping planes; a disc is kept or cut whole, by its center. */
+  setClippingPlanes(planes: Plane[] | null) {
+    this.material.clippingPlanes = planes;
   }
 
   /** Per-frame: viewport and projection-dependent uniforms. */

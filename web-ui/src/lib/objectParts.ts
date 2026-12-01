@@ -143,7 +143,7 @@ export function objectMatrix(o: PlacedObject): Matrix4 {
 }
 
 /** PLY coordinates -> the object's Y-up display frame (Module C-calibrated items). */
-export function sourceMatrix(item: CatalogItem): Matrix4 {
+export function sourceMatrix(item: Pick<CatalogItem, "sourceToCanonical">): Matrix4 {
   if (!item.sourceToCanonical) return new Matrix4();
   const toCanonical = new Matrix4().fromArray(item.sourceToCanonical).transpose(); // row-major in
   const zUpToYUp = new Matrix4().set(1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1);
