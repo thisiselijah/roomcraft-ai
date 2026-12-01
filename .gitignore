@@ -19,3 +19,8 @@ wheels/
 
 # Display meshes (scripts/build_meshes.py, Module B), rebuilt from the point clouds
 *.glb
+
+# Demo video: footage, edit pieces and renders stay local; only the scripts that make them are kept
+video/**
+!video/edit/
+!video/edit/make_*.py
