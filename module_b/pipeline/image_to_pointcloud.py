@@ -132,6 +132,7 @@ def main() -> None:
     result_dir.mkdir(parents=True, exist_ok=True)
     output_glb = result_dir / f"{name}.glb"
     output_ply = result_dir / f"{name}.ply"
+    display_glb = result_dir / f"{name}_display.glb"
     processed_png = result_dir / f"{name}_processed.png"
     print(f"Input: {args.image} ({width}x{height}, {image_format})")
 
@@ -159,6 +160,7 @@ def main() -> None:
         convert_command = [
             str(sf3d_python), str(CONVERTER), str(output_glb), str(output_ply),
             "--points", str(args.points), "--object-id", str(args.object_id),
+            "--mesh-out", str(display_glb),
         ]
         if args.transform:
             convert_command.extend(["--transform", str(args.transform.resolve())])
@@ -173,6 +175,7 @@ def main() -> None:
     print("Done")
     print(f"GLB: {output_glb}")
     print(f"PLY: {output_ply}")
+    print(f"Display GLB: {display_glb}")
     print(f"Metadata: {output_ply.with_suffix('.ply.json')}")
 
 

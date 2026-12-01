@@ -79,7 +79,7 @@ REPO_DIR = MODULE_B_DIR.parent
 PIPELINE_DIR = MODULE_B_DIR / "pipeline"
 sys.path.insert(0, str(PIPELINE_DIR))
 
-from convert_mesh_to_pointcloud import write_binary_ply  # noqa: E402  (Module B's PLY writer)
+from convert_mesh_to_pointcloud import merge_display_glbs, write_binary_ply  # noqa: E402  (Module B's writers)
 
 TEMPLATE_ENTRYPOINT = PIPELINE_DIR / "build_parametric_furniture.py"
 SF3D_ENTRYPOINT = PIPELINE_DIR / "image_to_pointcloud.py"
@@ -183,6 +183,8 @@ class Part(BaseModel):
     ply: str
     """This part alone, under /furniture/{id}/files/."""
     glb: str | None = None
+    mesh: str | None = None
+    """Display GLB of this part, in the same frame as `ply` (node "object_<object_id>")."""
     metric: bool = True
     size: Vec3 | None = None
     """Bounding-box extents (x, y, z) of the part's point cloud."""
@@ -221,6 +223,8 @@ class Item(BaseModel):
     ply: str | None = None
     """All parts in one PLY (object_id per part)."""
     glb: str | None = None
+    mesh: str | None = None
+    """Display GLB in the combined PLY's frame, one node "object_<id>" per part (web-ui draws it)."""
     manifest: str | None = None
     preview: str | None = None
     segmentation_preview: str | None = None
@@ -361,6 +365,11 @@ def _collect_template(item_dir: Path, out: Path) -> dict[str, Any]:
     if assumptions.get("dimension_status"):
         warnings.append(str(assumptions["dimension_status"]))
     complete_glb = complete[0].with_suffix(".glb")
+    # Template parts are built in the item's frame: their meshes combine as they are.
+    display = _merge_meshes(item_dir, out / "display.glb", [
+        (Path(obj["glb"]), int(obj["object_id"]), np.asarray(obj.get("transform", np.eye(4)), dtype=float))
+        for obj in manifest.get("objects", []) if obj.get("glb")
+    ])
     vertex = _read_ply(complete[0])
     lo, hi = _bounds(vertex)
     return {
@@ -370,6 +379,7 @@ def _collect_template(item_dir: Path, out: Path) -> dict[str, Any]:
         "selection_explanation": dispatch.get("selection_explanation"),
         "ply": _rel(complete[0], item_dir),
         "glb": _rel(complete_glb, item_dir) if complete_glb.is_file() else None,
+        "mesh": display,
         "manifest": _rel(manifest_path, item_dir),
         "parts": parts,
         "point_count": len(vertex),
@@ -443,6 +453,7 @@ def _run_sf3d(item: Item, item_dir: Path, out: Path, log: Path) -> dict[str, Any
     vertex = _read_ply(ply)
     lo, hi = _bounds(vertex)
     glb = ply.with_suffix(".glb")
+    display = _existing(_display_path(glb), item_dir)
     warnings = ["Shape and hidden sides are inferred by SF3D from a single photo."]
     if not metric:
         warnings.append("No real size given: the point cloud is normalized; calibrate it to place it.")
@@ -452,9 +463,10 @@ def _run_sf3d(item: Item, item_dir: Path, out: Path, log: Path) -> dict[str, Any
         "metric": metric,
         "ply": _rel(ply, item_dir),
         "glb": _rel(glb, item_dir) if glb.is_file() else None,
+        "mesh": display,
         "segmentation_preview": _rel(processed, item_dir) if processed.is_file() else None,
         "parts": [Part(name=item.name, object_id=1, ply=_rel(ply, item_dir),
-                       glb=_rel(glb, item_dir) if glb.is_file() else None,
+                       glb=_rel(glb, item_dir) if glb.is_file() else None, mesh=display,
                        metric=metric, size=tuple((hi - lo).tolist()))],
         "point_count": len(vertex),
         "aabb_min": tuple(lo.tolist()),
@@ -463,11 +475,41 @@ def _run_sf3d(item: Item, item_dir: Path, out: Path, log: Path) -> dict[str, Any
     }
 
 
+def _display_path(path: Path) -> Path:
+    """Where a PLY's (or source GLB's) display mesh goes: <stem>_display.glb next to it."""
+    return path.with_name(f"{path.stem}_display.glb")
+
+
+def _existing(path: Path, item_dir: Path) -> str | None:
+    return _rel(path, item_dir) if path.is_file() else None
+
+
+def _merge_meshes(item_dir: Path, target: Path, sources: list[tuple[Path, int, np.ndarray]]) -> str | None:
+    """One display GLB from parts' meshes; a failure only leaves the item without one."""
+    if not sources or not all(path.is_file() for path, _, _ in sources):
+        return None
+    try:
+        merge_display_glbs(sources, target)
+    except Exception:  # noqa: BLE001
+        return None
+    return _existing(target, item_dir)
+
+
 def _calibrate_glb(glb: Path, target: Path, object_id: int, size: Vec3, points: int, log: Path) -> None:
-    """convert_mesh_to_pointcloud.py --dimensions-m: real width/height/depth, base on y = 0."""
+    """convert_mesh_to_pointcloud.py --dimensions-m: real width/height/depth, base on y = 0.
+
+    Also writes the calibrated display mesh (`_display_path(target)`).
+    """
     _run_logged([str(SF3D_PYTHON) if SF3D_PYTHON.is_file() else PYTHON, str(CONVERTER), str(glb), str(target),
                  "--points", str(points), "--object-id", str(object_id),
-                 "--dimensions-m", *(str(v) for v in size)], log, 300)
+                 "--dimensions-m", *(str(v) for v in size),
+                 "--mesh-out", str(_display_path(target))], log, 300)
+
+
+def _translation(offset: Vec3) -> np.ndarray:
+    matrix = np.eye(4)
+    matrix[:3, 3] = offset
+    return matrix
 
 
 def _layout(item_dir: Path, parts: list[Part], version: int) -> dict[str, Any]:
@@ -490,6 +532,9 @@ def _layout(item_dir: Path, parts: list[Part], version: int) -> dict[str, Any]:
     laid_out = [p.model_copy(update={"offset": tuple((np.array(p.offset) + shift).tolist())}) for p in laid_out]
     points = np.concatenate([c[0] for c in clouds]) + shift
     target = item_dir / f"combined_v{version}.ply"
+    display = _merge_meshes(item_dir, target.with_suffix(".glb"), [
+        (item_dir / part.mesh, part.object_id, _translation(part.offset)) for part in laid_out if part.mesh
+    ] if all(part.mesh for part in laid_out) else [])
     write_binary_ply(target, points, np.concatenate([c[1] for c in clouds]),
                      np.concatenate([c[2] for c in clouds]), np.concatenate([c[3] for c in clouds]),
                      "module_b_metric_local" if metric else "module_b_object_local",
@@ -497,6 +542,7 @@ def _layout(item_dir: Path, parts: list[Part], version: int) -> dict[str, Any]:
     return {
         "metric": metric,
         "ply": _rel(target, item_dir),
+        "mesh": display,
         "parts": laid_out,
         "point_count": len(points),
         "aabb_min": tuple(points.min(axis=0).tolist()),
@@ -527,15 +573,16 @@ def _run_multi(item: Item, item_dir: Path, out: Path, log: Path) -> dict[str, An
     parts = []
     for obj in manifest["objects"]:
         glb, ply = Path(obj["glb"]), Path(obj["ply"])
+        display = _display_path(glb)
         size = sizes.get(obj["label"])
         metric = False
         if size:
             metric_ply = item_dir / "metric" / f"{obj['name']}.ply"
             _calibrate_glb(glb, metric_ply, int(obj["object_id"]), tuple(size), p["points"], log)
-            ply, metric = metric_ply, True
+            ply, metric, display = metric_ply, True, _display_path(metric_ply)
         parts.append(Part(name=obj["name"], label=obj["label"], object_id=int(obj["object_id"]),
-                          ply=_rel(ply, item_dir), glb=_rel(glb, item_dir), metric=metric,
-                          confidence=obj.get("confidence")))
+                          ply=_rel(ply, item_dir), glb=_rel(glb, item_dir), mesh=_existing(display, item_dir),
+                          metric=metric, confidence=obj.get("confidence")))
     combined = _layout(item_dir, parts, 0)
     seg = manifest_path.parent / "segmentation_preview.png"
     warnings = ["Shapes and hidden sides are inferred by SF3D from cut-outs of one photo."]
@@ -815,9 +862,10 @@ def calibrate(item_id: str, body: Calibration) -> Item:
         _calibrate_glb(item_dir / part.glb, target, part.object_id, body.size, points, log)
         summary = _ply_summary(target)
         rel = _rel(target, item_dir)
+        display = _existing(_display_path(target), item_dir)
         changes: dict[str, Any] = {
-            "metric": True, "ply": rel, "dimensions_m": body.size,
-            "parts": [part.model_copy(update={"ply": rel, "metric": True,
+            "metric": True, "ply": rel, "dimensions_m": body.size, "mesh": display,
+            "parts": [part.model_copy(update={"ply": rel, "metric": True, "mesh": display,
                                               "size": tuple(np.subtract(summary["aabb_max"], summary["aabb_min"]).tolist())})],
             "point_count": len(_read_ply(target)), **summary,
         }
@@ -829,7 +877,8 @@ def calibrate(item_id: str, body: Calibration) -> Item:
         part = parts[index]
         target = item_dir / "metric" / f"{part.name}_v{version}.ply"
         _calibrate_glb(item_dir / str(part.glb), target, part.object_id, body.size, points, log)
-        parts[index] = part.model_copy(update={"ply": _rel(target, item_dir), "metric": True})
+        parts[index] = part.model_copy(update={"ply": _rel(target, item_dir), "metric": True,
+                                               "mesh": _existing(_display_path(target), item_dir)})
         changes = _layout(item_dir, parts, version)
     changes["warnings"] = [w for w in item.warnings if "normalized" not in w and "no real size" not in w]
     changes["preview"] = _preview(item_dir, changes["ply"], f"preview_v{version}.png", log) or item.preview

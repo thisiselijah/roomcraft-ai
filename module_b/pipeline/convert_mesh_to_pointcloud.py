@@ -3,6 +3,10 @@
 
 The mesh is sampled by triangle area instead of exporting only mesh vertices.  An
 optional 4x4 transform places the object in Module A's room coordinate frame.
+
+With --mesh-out, the same transform is applied to the mesh itself and written as a
+display GLB in the PLY's frame: one node "object_<object_id>" (textures kept), which
+the web-ui draws instead of the points.
 """
 
 from __future__ import annotations
@@ -48,6 +52,10 @@ def parse_args() -> argparse.Namespace:
         ),
     )
     parser.add_argument("--seed", type=int, default=0, help="Sampling seed")
+    parser.add_argument(
+        "--mesh-out", type=Path,
+        help="Also write the transformed mesh as a display GLB (same frame as the PLY)",
+    )
     parser.add_argument(
         "--object-id", type=int, default=1, help="Per-point semantic/instance id in the PLY"
     )
@@ -297,6 +305,35 @@ def write_binary_ply(
         data.tofile(handle)
 
 
+def display_scene(groups: dict[int, list[trimesh.Trimesh]]) -> trimesh.Scene:
+    """A display GLB scene: one node "object_<id>" per object_id, its meshes as children."""
+    scene = trimesh.Scene()
+    for object_id, meshes in groups.items():
+        node = f"object_{int(object_id)}"
+        scene.graph.update(frame_from=scene.graph.base_frame, frame_to=node)
+        for index, mesh in enumerate(meshes):
+            name = f"{node}_{index}"
+            scene.add_geometry(mesh, node_name=name, geom_name=name, parent_node_name=node)
+    return scene
+
+
+def write_display_glb(groups: dict[int, list[trimesh.Trimesh]], path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(display_scene(groups).export(file_type="glb", include_normals=True))
+
+
+def transformed(meshes: list[trimesh.Trimesh], matrix: np.ndarray) -> list[trimesh.Trimesh]:
+    return [mesh.copy().apply_transform(matrix) for mesh in meshes]
+
+
+def merge_display_glbs(sources: list[tuple[Path, int, np.ndarray]], target: Path) -> None:
+    """Combine display GLBs (path, object_id, 4x4 placement) into one, object_ids kept."""
+    write_display_glb(
+        {object_id: transformed(scene_meshes(path), matrix) for path, object_id, matrix in sources},
+        target,
+    )
+
+
 def write_metadata(
     output: Path,
     source: Path,
@@ -351,10 +388,14 @@ def main() -> None:
         write_metadata(
             args.output, args.input, points, matrix, args, dimension_details
         )
+        if args.mesh_out:
+            write_display_glb({args.object_id: transformed(meshes, matrix)}, args.mesh_out)
     except (OSError, ValueError) as exc:
         raise SystemExit(f"conversion failed: {exc}") from exc
     print(f"Wrote {len(points):,} points to {args.output}")
     print(f"Metadata: {args.output.with_suffix(args.output.suffix + '.json')}")
+    if args.mesh_out:
+        print(f"Display mesh: {args.mesh_out}")
 
 
 if __name__ == "__main__":

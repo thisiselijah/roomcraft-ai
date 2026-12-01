@@ -102,6 +102,20 @@ def vertices(content):
     return PlyData.read(io.BytesIO(content))["vertex"].data
 
 
+def assert_display_mesh(client, item):
+    """The display GLB: one object_<id> node per part, in the PLY's frame (bounds within 1 cm)."""
+    import io
+    import trimesh
+    assert item["mesh"], "item has no display mesh"
+    r = client.get(f"/furniture/{item['id']}/files/{item['mesh']}")
+    assert r.status_code == 200
+    scene = trimesh.load(io.BytesIO(r.content), file_type="glb", force="scene")
+    nodes = set(scene.graph.nodes)
+    assert {f"object_{p['object_id']}" for p in item["parts"]} <= nodes
+    assert scene.bounds[0] == pytest.approx(item["aabb_min"], abs=0.01)
+    assert scene.bounds[1] == pytest.approx(item["aabb_max"], abs=0.01)
+
+
 # --- Templates ------------------------------------------------------------------------
 
 
@@ -119,6 +133,7 @@ def test_five_drawer_cabinet(client):
     assert {"x", "y", "z", "nx", "ny", "nz", "red", "green", "blue", "alpha", "object_id"} <= set(v.dtype.names)
     size = np.subtract(item["aabb_max"], item["aabb_min"])
     assert size[1] == pytest.approx(0.70, abs=1e-3)  # height, Y-up
+    assert_display_mesh(client, item)
     assert item["preview"] and client.get(f"/furniture/{item['id']}/files/{item['preview']}").status_code == 200
 
 
@@ -129,6 +144,7 @@ def test_bed_parts_and_template_options(client):
     item = wait(client, r.json()["id"])
     assert item["status"] == "succeeded", item["error"]
     assert [p["name"] for p in item["parts"]] == ["bed_frame", "mattress", "drawer_closed", "drawer_open"]
+    assert_display_mesh(client, item)
     log = (Path(os.environ["MODULE_B_DATA_DIR"]) / item["id"] / "job.log").read_text()
     assert "--mattress-dimensions-m 1.6 0.2 2.0" in log and "--drawer-open-m 0.5" in log
 
@@ -186,12 +202,15 @@ def test_sf3d_calibrate_after_the_fact(client):
     item = wait(client, post(client, method="sf3d", width_m=None, height_m=None, depth_m=None).json()["id"])
     assert item["status"] == "succeeded", item["error"]
     assert item["metric"] is False and item["dimensions_m"] is None
+    assert_display_mesh(client, item)
     r = client.post(f"/furniture/{item['id']}/calibrate", json={"size": [0.9, 0.5, 0.4]})
     assert r.status_code == 200, r.text
     calibrated = r.json()
     assert calibrated["metric"] is True and calibrated["version"] == 1 and calibrated["ply"] != item["ply"]
     assert np.subtract(calibrated["aabb_max"], calibrated["aabb_min"]) == pytest.approx([0.9, 0.5, 0.4], abs=1e-3)
     assert b"module_b_metric_local" in ply_of(client, calibrated)[:300]
+    assert calibrated["mesh"] != item["mesh"]
+    assert_display_mesh(client, calibrated)
 
 
 # --- Export (merge_with_module_a.py) ---------------------------------------------------------
@@ -255,4 +274,5 @@ def test_multi_object_real(client):
     assert table["size"] == pytest.approx([1.40, 0.74, 0.78], rel=0.01)
     print("multi parts:", [(p["name"], p["object_id"], round(p["confidence"], 2)) for p in item["parts"]])
     assert item["segmentation_preview"]
+    assert_display_mesh(client, item)
     json.dumps(item)

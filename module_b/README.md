@@ -11,6 +11,10 @@
 三條路線輸出相同格式的 binary PLY：`x y z`、`nx ny nz`、RGBA、`object_id`（每個零件或每件家具一個）。
 物件自身座標為 Y 朝上；有實際尺寸時單位是公尺（`module_b_metric_local`）。
 
+另外輸出顯示用的 GLB（項目的 `mesh` 欄位）：與 PLY 相同座標，每個 object_id 一個節點 `object_<id>`，
+web-ui 在 Mesh 模式畫它而不是點。模板是原始的零件幾何，SF3D 保留貼圖
+（`convert_mesh_to_pointcloud.py --mesh-out` 套用與取樣點相同的矩陣，校正後也會重新輸出）。
+
 ## 目錄
 
 ```
@@ -52,7 +56,7 @@ bash module_b/setup/setup_sf3d_mac.sh        # macOS（需 brew install libomp�
 |---|---|---|
 | `POST` | `/furniture` | multipart：`image`、`method`、`name`、`points` 與各路線參數（下表）→ `202` 與工作 |
 | `POST` | `/classify` | `build_parametric_furniture.py --dry-run`：`auto` 會選的模板、信心值與原因 |
-| `GET` | `/furniture`、`/furniture/{id}` | 項目狀態、零件（object_id、尺寸、GLB）、PLY、GLB、預覽圖、分割預覽 |
+| `GET` | `/furniture`、`/furniture/{id}` | 項目狀態、零件（object_id、尺寸、GLB）、PLY、GLB、顯示用 `mesh`、預覽圖、分割預覽 |
 | `POST` | `/furniture/{id}/calibrate` | `{size: [w,h,d], object_id?}`：把正規化的 SF3D 結果（或多物件中的一件）校正成實際尺寸 |
 | `GET` | `/furniture/{id}/files/{path}` | 輸出檔 |
 | `DELETE` | `/furniture/{id}` | 刪除項目 |

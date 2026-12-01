@@ -225,6 +225,7 @@ def instantiate_prototype(
             str(target_ply),
             "--points", str(args.points),
             "--object-id", str(object_id),
+            "--mesh-out", str(target_dir / f"{name}_display.glb"),
         ],
         check=True,
     )

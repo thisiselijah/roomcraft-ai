@@ -172,8 +172,14 @@ class PointCloudPipelineTest(unittest.TestCase):
                 "--transform", str(transform_path),
                 "--object-id", "3",
                 "--seed", "42",
+                "--mesh-out", str(work / "chair_display.glb"),
             )
             self.assertIn("Wrote 4,000 points", converted.stdout)
+
+            # The display mesh gets the same transform, under one object_<id> node.
+            display = trimesh.load(work / "chair_display.glb", force="scene")
+            self.assertIn("object_3", display.graph.nodes)
+            np.testing.assert_allclose(display.bounds, [[0, 0, 0], [2, 4, 6]], atol=1e-5)
 
             vertices = PlyData.read(object_ply)["vertex"].data
             self.assertEqual(len(vertices), 4000)
