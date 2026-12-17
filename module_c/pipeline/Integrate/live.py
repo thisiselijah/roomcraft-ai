@@ -12,6 +12,7 @@ from Integrate.placement import Placement, Scene, plan, position, vertices
 from Integrate.portable import CASE, ROOT
 from Integrate.prepare import build_demo_assets, convert, prepare_demo_room
 from Integrate.run_placement import load_llm, parse
+from Integrate.targets import first_free
 
 
 DEMO_ROOM = CASE / 'points/room_filled.ply'
@@ -61,7 +62,9 @@ def get_cache(args, scan):
 
 
 def process(llm, instruction, out, scene, catalog, objects, meta, categories, cache, room_hash, builtins, render,
-            export_outputs=True):
+            export_outputs=True, verbose=True, prepared=None):
+    """`prepared` is (action, reference boxes) when the caller already knows what goes where: the
+    instruction isn't interpreted, and the first reference with a free spot is used."""
     started = time.perf_counter()
     out.mkdir()
     log = []
@@ -75,13 +78,22 @@ def process(llm, instruction, out, scene, catalog, objects, meta, categories, ca
                       instruction_wall_seconds=time.perf_counter() - started,
                       total_inference_seconds=sum(r['inference_seconds'] for r in log))
         save(out / 'summary.json', report)
-        print(status, instruction, out, flush=True)
+        if verbose:
+            print(status, instruction, out, flush=True)
         return status
 
-    actions = interpret(llm, instruction, catalog, categories, log, out)
-    if not actions:
+    ready = None
+    if prepared:
+        action, refs = prepared
+        ready = first_free(scene, refs, action['relation'], catalog[action['asset']])
+        target = ready[0] if ready else refs[0]
+        report['actions'].append({**action, 'grounding_status': 'resolved', 'target': target, 'candidates': refs})
+        if not ready:
+            return finish('no_verified_pose')
+    actions = [] if prepared else interpret(llm, instruction, catalog, categories, log, out)
+    if not actions and not prepared:
         return finish('unsupported_or_invalid_instruction')
-    items = []
+    items = [({**action, 'reference': ready[0]['category']}, ready[0])] if prepared else []
     for action in actions:
         status, ref, options = resolve(action, objects, meta)
         info = {**action, 'grounding_status': status, 'target': ref, 'candidates': options}
@@ -97,9 +109,10 @@ def process(llm, instruction, out, scene, catalog, objects, meta, categories, ca
     completed = False
     try:
         for action, target in items:
-            print(f"Resolved {action['asset']} {action['relation']} {target['category']} #{target['id']}", flush=True)
-            placement = Placement(scene, target, action['relation'], catalog[action['asset']])
-            selected = plan(llm, parse, instruction, action, placement, log, out)
+            if verbose:
+                print(f"Resolved {action['asset']} {action['relation']} {target['category']} #{target['id']}", flush=True)
+            placement = ready[1] if ready else Placement(scene, target, action['relation'], catalog[action['asset']])
+            selected = plan(llm, parse, instruction, action, placement, log, out, free=not prepared)
             if not selected:
                 return finish('no_verified_pose')
             placed = position(placement.asset, selected['pose'])

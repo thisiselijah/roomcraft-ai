@@ -1,0 +1,11 @@
+﻿condition,usable,doable,collision,bad_support,placed
+all,47,54,1,1,49
+no_walls,46,54,2,1,49
+no_boxes,47,54,1,1,49
+no_points,36,54,13,0,49
+no_support,40,54,0,8,48
+only_walls,11,54,42,6,59
+only_boxes,13,54,42,5,60
+only_points,12,54,41,7,60
+only_support,36,54,22,0,58
+none,8,54,47,5,60

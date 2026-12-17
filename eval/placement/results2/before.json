@@ -1,0 +1,3154 @@
+[
+ [
+  {
+   "text": "把單椅放在書櫃旁邊",
+   "model": false,
+   "seconds": 0.530215912,
+   "action": {
+    "asset": "single_chair",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 6
+     }
+    ]
+   },
+   "target": 6,
+   "answer": {
+    "asset": "single_chair",
+    "pose": [
+     -1.9043979744525457,
+     3.1666620352907477,
+     -0.014707534513332954,
+     90
+    ]
+   }
+  },
+  {
+   "text": "把狗放在椅子旁邊",
+   "model": false,
+   "seconds": 0.6224572059999999,
+   "action": {
+    "asset": "dog",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 4
+     }
+    ]
+   },
+   "target": 4,
+   "answer": {
+    "asset": "dog",
+    "pose": [
+     -1.5393459503362479,
+     3.8704614192860283,
+     -0.01716856652937726,
+     0
+    ]
+   }
+  },
+  {
+   "text": "把辦公椅放在椅子旁邊",
+   "model": false,
+   "seconds": 0.46845874000000004,
+   "action": {
+    "asset": "office_chair",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 4
+     }
+    ]
+   },
+   "target": 4,
+   "answer": {
+    "asset": "office_chair",
+    "pose": [
+     -0.6560084128135912,
+     2.288798956808686,
+     -0.022272445596754564,
+     270
+    ]
+   }
+  },
+  {
+   "text": "把鯊魚放在床旁邊",
+   "model": false,
+   "seconds": 0.672780957,
+   "action": {
+    "asset": "shark",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 2
+     }
+    ]
+   },
+   "target": 2,
+   "answer": {
+    "asset": "shark",
+    "pose": [
+     -1.385699085056065,
+     2.166610350747877,
+     -0.017415307041880518,
+     90
+    ]
+   }
+  },
+  {
+   "text": "把鯊魚放在窗戶旁邊",
+   "model": false,
+   "seconds": 0.518225258,
+   "action": {
+    "asset": "shark",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "window",
+      "id": 0
+     }
+    ]
+   },
+   "target": "window:0",
+   "answer": {
+    "asset": "shark",
+    "pose": [
+     -2.232882223129273,
+     4.174112675189972,
+     -0.026552748385771596,
+     90
+    ]
+   }
+  },
+  {
+   "text": "把狗放在書桌上面",
+   "model": false,
+   "seconds": 0.31317186300000005,
+   "action": {
+    "asset": "dog",
+    "relation": "on",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 5
+     }
+    ]
+   },
+   "target": 5,
+   "answer": {
+    "asset": "dog",
+    "pose": [
+     -0.021009748455567467,
+     2.276611469924185,
+     0.8695884760788468,
+     180
+    ]
+   }
+  },
+  {
+   "text": "把狗放在床頭櫃上面",
+   "model": false,
+   "seconds": 0.05346260299999994,
+   "action": {
+    "asset": "dog",
+    "relation": "on",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 0
+     }
+    ]
+   },
+   "answer": null,
+   "why": "no_verified_pose"
+  },
+  {
+   "text": "把鯊魚放到書桌底下",
+   "model": false,
+   "seconds": 0.5177705770000002,
+   "action": {
+    "asset": "shark",
+    "relation": "under",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 5
+     }
+    ]
+   },
+   "target": 5,
+   "answer": {
+    "asset": "shark",
+    "pose": [
+     -0.10600974845556749,
+     2.7866114699241846,
+     -0.0009085196745970137,
+     0
+    ]
+   }
+  },
+  {
+   "text": "把鯊魚放在椅子上",
+   "model": false,
+   "seconds": 0.31140830300000016,
+   "action": {
+    "asset": "shark",
+    "relation": "on",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 4
+     }
+    ]
+   },
+   "target": 4,
+   "answer": {
+    "asset": "shark",
+    "pose": [
+     -1.0160083997005689,
+     2.948798969921708,
+     0.480487852240403,
+     90
+    ]
+   }
+  },
+  {
+   "text": "把狗放在牆邊",
+   "model": false,
+   "seconds": 0.41483243099999983,
+   "action": {
+    "asset": "dog",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "wall",
+      "id": 0
+     },
+     {
+      "kind": "wall",
+      "id": 1
+     },
+     {
+      "kind": "wall",
+      "id": 2
+     },
+     {
+      "kind": "wall",
+      "id": 3
+     },
+     {
+      "kind": "wall",
+      "id": 4
+     },
+     {
+      "kind": "wall",
+      "id": 5
+     }
+    ]
+   },
+   "target": "wall:0",
+   "answer": {
+    "asset": "dog",
+    "pose": [
+     -0.10621977376495284,
+     -0.009224875445707603,
+     0.033274446087219856,
+     270
+    ]
+   }
+  },
+  {
+   "text": "把鯊魚靠牆放",
+   "model": false,
+   "seconds": 0.5688833340000001,
+   "action": {
+    "asset": "shark",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "wall",
+      "id": 0
+     },
+     {
+      "kind": "wall",
+      "id": 1
+     },
+     {
+      "kind": "wall",
+      "id": 2
+     },
+     {
+      "kind": "wall",
+      "id": 3
+     },
+     {
+      "kind": "wall",
+      "id": 4
+     },
+     {
+      "kind": "wall",
+      "id": 5
+     }
+    ]
+   },
+   "target": "wall:0",
+   "answer": {
+    "asset": "shark",
+    "pose": [
+     -0.5028822231292738,
+     0.019112675189971284,
+     -0.007121441071431284,
+     90
+    ]
+   }
+  },
+  {
+   "text": "把木衣櫃放在椅子旁邊",
+   "model": false,
+   "seconds": 0.8293559619999996,
+   "action": {
+    "asset": "wood_wardrobe",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 4
+     }
+    ]
+   },
+   "target": 4,
+   "answer": {
+    "asset": "wood_wardrobe",
+    "pose": [
+     -1.8360084092373121,
+     2.9787989603849643,
+     0.0058323504775763535,
+     90
+    ]
+   }
+  },
+  {
+   "text": "把白色衣櫃放在窗戶旁邊",
+   "model": false,
+   "seconds": 0.15766470500000013,
+   "action": {
+    "asset": "white_wardrobe",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "window",
+      "id": 0
+     }
+    ]
+   },
+   "answer": null,
+   "why": "no_verified_pose"
+  },
+  {
+   "text": "把白色衣櫃放在書桌旁邊",
+   "model": false,
+   "seconds": 0.575232782,
+   "action": {
+    "asset": "white_wardrobe",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 5
+     }
+    ]
+   },
+   "target": 5,
+   "answer": {
+    "asset": "white_wardrobe",
+    "pose": [
+     -0.6010097222295241,
+     0.8466114961502287,
+     0.01987335145473479,
+     90
+    ]
+   }
+  },
+  {
+   "text": "把木衣櫃放在床頭櫃旁邊",
+   "model": false,
+   "seconds": 0.6217674749999996,
+   "action": {
+    "asset": "wood_wardrobe",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 0
+     }
+    ]
+   },
+   "target": 0,
+   "answer": {
+    "asset": "wood_wardrobe",
+    "pose": [
+     -1.0553839544724757,
+     0.6547353699063629,
+     -0.0020793271251022816,
+     90
+    ]
+   }
+  },
+  {
+   "text": "把白色衣櫃放在床頭櫃旁邊",
+   "model": false,
+   "seconds": 0.7730219459999998,
+   "action": {
+    "asset": "white_wardrobe",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 0
+     }
+    ]
+   },
+   "target": 0,
+   "answer": {
+    "asset": "white_wardrobe",
+    "pose": [
+     -0.39038391870968914,
+     0.3847354056691499,
+     0.015427442863583551,
+     270
+    ]
+   }
+  },
+  {
+   "text": "把辦公椅放在床旁邊",
+   "model": false,
+   "seconds": 0.4670029949999998,
+   "action": {
+    "asset": "office_chair",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 2
+     }
+    ]
+   },
+   "target": 2,
+   "answer": {
+    "asset": "office_chair",
+    "pose": [
+     -1.210699098169087,
+     0.8966103376348555,
+     -0.019961175945354626,
+     270
+    ]
+   }
+  },
+  {
+   "text": "把單椅放在椅子旁邊",
+   "model": false,
+   "seconds": 0.46745984899999893,
+   "action": {
+    "asset": "single_chair",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 4
+     }
+    ]
+   },
+   "target": 4,
+   "answer": {
+    "asset": "single_chair",
+    "pose": [
+     -0.8412705065175503,
+     2.2735368631047272,
+     -0.020052619148950845,
+     90
+    ]
+   }
+  },
+  {
+   "text": "把木衣櫃放在書櫃旁邊",
+   "model": false,
+   "seconds": 0.414333204999999,
+   "action": {
+    "asset": "wood_wardrobe",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 6
+     }
+    ]
+   },
+   "answer": null,
+   "why": "no_verified_pose"
+  },
+  {
+   "text": "把狗放在書桌旁邊",
+   "model": false,
+   "seconds": 0.4650118490000004,
+   "action": {
+    "asset": "dog",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 5
+     }
+    ]
+   },
+   "target": 5,
+   "answer": {
+    "asset": "dog",
+    "pose": [
+     -0.7993472990912465,
+     2.4332739192885056,
+     -0.03882764611925826,
+     90
+    ]
+   }
+  },
+  {
+   "text": "我想在床邊放張椅子，單椅就好",
+   "model": false,
+   "seconds": 0.000609309999999823,
+   "answer": null,
+   "why": "單椅和辦公椅，你想要哪一個？"
+  },
+  {
+   "text": "狗狗想看窗外，放窗邊吧",
+   "model": true,
+   "seconds": 1.6719438959999988,
+   "action": {
+    "asset": "dog",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 8
+     }
+    ]
+   },
+   "target": 8,
+   "answer": {
+    "asset": "dog",
+    "pose": [
+     -0.8452827328841783,
+     3.9332665728753486,
+     -0.016416661444323966,
+     0
+    ]
+   }
+  },
+  {
+   "text": "鯊魚陪我睡，放床上",
+   "model": false,
+   "seconds": 0.6204401500000004,
+   "action": {
+    "asset": "shark",
+    "relation": "on",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 2
+     }
+    ]
+   },
+   "target": 2,
+   "answer": {
+    "asset": "shark",
+    "pose": [
+     -2.3356990850560644,
+     0.5366103507478786,
+     0.9288588663388627,
+     180
+    ]
+   }
+  },
+  {
+   "text": "書桌前面少一張辦公椅，幫我補上",
+   "model": true,
+   "seconds": 1.2272491570000001,
+   "action": {
+    "asset": "office_chair",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 5
+     }
+    ]
+   },
+   "target": 5,
+   "answer": {
+    "asset": "office_chair",
+    "pose": [
+     -0.8510097615685894,
+     2.2116114568111627,
+     -0.02342846836894752,
+     0
+    ]
+   }
+  },
+  {
+   "text": "衣櫃我要白色的，擺窗戶附近",
+   "model": false,
+   "seconds": 0.0003195580000010523,
+   "answer": null,
+   "why": "有白色衣櫃和木衣櫃，要放哪一個？"
+  },
+  {
+   "text": "木衣櫃找個牆面靠著",
+   "model": true,
+   "seconds": 1.5604116479999994,
+   "action": {
+    "asset": "wood_wardrobe",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "wall",
+      "id": 0
+     },
+     {
+      "kind": "wall",
+      "id": 1
+     },
+     {
+      "kind": "wall",
+      "id": 2
+     },
+     {
+      "kind": "wall",
+      "id": 3
+     },
+     {
+      "kind": "wall",
+      "id": 4
+     },
+     {
+      "kind": "wall",
+      "id": 5
+     }
+    ]
+   },
+   "target": "wall:0",
+   "answer": {
+    "asset": "wood_wardrobe",
+    "pose": [
+     -0.4028822326660171,
+     0.2891126656532279,
+     0.007145496681332686,
+     90
+    ]
+   }
+  },
+  {
+   "text": "小狗放書桌上會不會很可愛，放放看",
+   "model": true,
+   "seconds": 1.2554310700000006,
+   "action": {
+    "asset": "dog",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 5
+     }
+    ]
+   },
+   "target": 5,
+   "answer": {
+    "asset": "dog",
+    "pose": [
+     -0.7993472990912465,
+     2.4332739192885056,
+     -0.03882764611925826,
+     90
+    ]
+   }
+  },
+  {
+   "text": "書櫃隔壁擺一隻鯊魚",
+   "model": true,
+   "seconds": 1.521368321,
+   "action": {
+    "asset": "shark",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 6
+     }
+    ]
+   },
+   "target": 6,
+   "answer": {
+    "asset": "shark",
+    "pose": [
+     -1.9791358676355646,
+     3.261924142107729,
+     -0.0157202302221415,
+     0
+    ]
+   }
+  },
+  {
+   "text": "床頭櫃那裡放隻小狗",
+   "model": false,
+   "seconds": 0.4150034880000021,
+   "action": {
+    "asset": "dog",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 0
+     }
+    ]
+   },
+   "target": 0,
+   "answer": {
+    "asset": "dog",
+    "pose": [
+     -0.9287214955714114,
+     0.4413978288074274,
+     -0.015461382546433144,
+     270
+    ]
+   }
+  },
+  {
+   "text": "給我一張電腦椅，放書櫃附近",
+   "model": false,
+   "seconds": 0.465470315999999,
+   "action": {
+    "asset": "office_chair",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 6
+     }
+    ]
+   },
+   "target": 6,
+   "answer": {
+    "asset": "office_chair",
+    "pose": [
+     -1.8891358807485865,
+     2.8419241289947075,
+     -0.009019741192460073,
+     270
+    ]
+   }
+  },
+  {
+   "text": "鯊魚藏到桌子底下",
+   "model": true,
+   "seconds": 1.3295012159999968,
+   "action": {
+    "asset": "shark",
+    "relation": "under",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 5
+     }
+    ]
+   },
+   "target": 5,
+   "answer": {
+    "asset": "shark",
+    "pose": [
+     -0.10600974845556749,
+     2.7866114699241846,
+     -0.0009085196745970137,
+     0
+    ]
+   }
+  },
+  {
+   "text": "想在窗戶那邊坐著，來張單椅",
+   "model": true,
+   "seconds": 1.1750758930000011,
+   "action": {
+    "asset": "single_chair",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "window",
+      "id": 0
+     }
+    ]
+   },
+   "answer": null,
+   "why": "no_verified_pose"
+  },
+  {
+   "text": "床的旁邊要有一個木頭衣櫃",
+   "model": false,
+   "seconds": 0.8310482530000008,
+   "action": {
+    "asset": "wood_wardrobe",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 2
+     }
+    ]
+   },
+   "target": 2,
+   "answer": {
+    "asset": "wood_wardrobe",
+    "pose": [
+     -1.0306990945928085,
+     0.8216103412111342,
+     -0.002883010879158987,
+     270
+    ]
+   }
+  },
+  {
+   "text": "靠牆擺一張辦公椅",
+   "model": false,
+   "seconds": 0.4657360630000003,
+   "action": {
+    "asset": "office_chair",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "wall",
+      "id": 0
+     },
+     {
+      "kind": "wall",
+      "id": 1
+     },
+     {
+      "kind": "wall",
+      "id": 2
+     },
+     {
+      "kind": "wall",
+      "id": 3
+     },
+     {
+      "kind": "wall",
+      "id": 4
+     },
+     {
+      "kind": "wall",
+      "id": 5
+     }
+    ]
+   },
+   "target": "wall:0",
+   "answer": {
+    "asset": "office_chair",
+    "pose": [
+     -0.5828822362422956,
+     0.10911266207694936,
+     -0.004248287864029421,
+     270
+    ]
+   }
+  },
+  {
+   "text": "原本的椅子上面放一隻狗",
+   "model": true,
+   "seconds": 0.7426673120000014,
+   "action": {
+    "asset": "dog",
+    "relation": "on",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 4
+     }
+    ]
+   },
+   "answer": null,
+   "why": "no_verified_pose"
+  },
+  {
+   "text": "牆邊給我一個白色衣櫃",
+   "model": false,
+   "seconds": 0.7215970610000004,
+   "action": {
+    "asset": "white_wardrobe",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "wall",
+      "id": 0
+     },
+     {
+      "kind": "wall",
+      "id": 1
+     },
+     {
+      "kind": "wall",
+      "id": 2
+     },
+     {
+      "kind": "wall",
+      "id": 3
+     },
+     {
+      "kind": "wall",
+      "id": 4
+     },
+     {
+      "kind": "wall",
+      "id": 5
+     }
+    ]
+   },
+   "target": "wall:0",
+   "answer": {
+    "asset": "white_wardrobe",
+    "pose": [
+     -0.5028821969032302,
+     0.27411270141601474,
+     0.01987335145473479,
+     270
+    ]
+   }
+  },
+  {
+   "text": "把木床放在書桌旁邊",
+   "model": false,
+   "seconds": 0.1897331099999974,
+   "action": {
+    "asset": "wood_bed",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 5
+     }
+    ]
+   },
+   "answer": null,
+   "why": "no_verified_pose"
+  },
+  {
+   "text": "把白色床放在牆邊",
+   "model": false,
+   "seconds": 0.7488827289999972,
+   "action": {
+    "asset": "white_bed",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "wall",
+      "id": 0
+     },
+     {
+      "kind": "wall",
+      "id": 1
+     },
+     {
+      "kind": "wall",
+      "id": 2
+     },
+     {
+      "kind": "wall",
+      "id": 3
+     },
+     {
+      "kind": "wall",
+      "id": 4
+     },
+     {
+      "kind": "wall",
+      "id": 5
+     }
+    ]
+   },
+   "answer": null,
+   "why": "no_verified_pose"
+  },
+  {
+   "text": "把一桌四椅放在窗戶旁邊",
+   "model": false,
+   "seconds": 0.1142350320000005,
+   "action": {
+    "asset": "table_set",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "window",
+      "id": 0
+     }
+    ]
+   },
+   "answer": null,
+   "why": "no_verified_pose"
+  },
+  {
+   "text": "把木床放在床旁邊",
+   "model": false,
+   "seconds": 0.18872331099999792,
+   "action": {
+    "asset": "wood_bed",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 2
+     }
+    ]
+   },
+   "answer": null,
+   "why": "no_verified_pose"
+  },
+  {
+   "text": "把白色衣櫃放到椅子上面",
+   "model": false,
+   "seconds": 0.05330557899999985,
+   "action": {
+    "asset": "white_wardrobe",
+    "relation": "on",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 4
+     }
+    ]
+   },
+   "answer": null,
+   "why": "no_verified_pose"
+  },
+  {
+   "text": "把單椅放到床底下",
+   "model": false,
+   "seconds": 0.15660241600000155,
+   "action": {
+    "asset": "single_chair",
+    "relation": "under",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 2
+     }
+    ]
+   },
+   "answer": null,
+   "why": "no_verified_pose"
+  }
+ ],
+ [
+  {
+   "text": "把單椅放在書櫃旁邊",
+   "model": false,
+   "seconds": 0.41569294699999954,
+   "action": {
+    "asset": "single_chair",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 6
+     }
+    ]
+   },
+   "target": 6,
+   "answer": {
+    "asset": "single_chair",
+    "pose": [
+     -1.9043979744525457,
+     3.4216620352907476,
+     -0.01838729163044933,
+     90
+    ]
+   }
+  },
+  {
+   "text": "把狗放在椅子旁邊",
+   "model": false,
+   "seconds": 0.5183406090000026,
+   "action": {
+    "asset": "dog",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 4
+     }
+    ]
+   },
+   "target": 4,
+   "answer": {
+    "asset": "dog",
+    "pose": [
+     -1.5393459503362479,
+     3.8704614192860283,
+     -0.01716856652937726,
+     0
+    ]
+   }
+  },
+  {
+   "text": "把辦公椅放在椅子旁邊",
+   "model": false,
+   "seconds": 0.4660814180000016,
+   "action": {
+    "asset": "office_chair",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 4
+     }
+    ]
+   },
+   "target": 4,
+   "answer": {
+    "asset": "office_chair",
+    "pose": [
+     -0.6560084128135912,
+     2.288798956808686,
+     -0.022272445596754564,
+     270
+    ]
+   }
+  },
+  {
+   "text": "把鯊魚放在床旁邊",
+   "model": false,
+   "seconds": 0.6754104200000002,
+   "action": {
+    "asset": "shark",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 2
+     }
+    ]
+   },
+   "target": 2,
+   "answer": {
+    "asset": "shark",
+    "pose": [
+     -1.385699085056065,
+     2.166610350747877,
+     -0.017415307041880518,
+     90
+    ]
+   }
+  },
+  {
+   "text": "把鯊魚放在窗戶旁邊",
+   "model": false,
+   "seconds": 0.5189037219999991,
+   "action": {
+    "asset": "shark",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "window",
+      "id": 0
+     }
+    ]
+   },
+   "target": "window:0",
+   "answer": {
+    "asset": "shark",
+    "pose": [
+     -2.232882223129273,
+     4.174112675189972,
+     -0.026552748385771596,
+     90
+    ]
+   }
+  },
+  {
+   "text": "把狗放在書桌上面",
+   "model": false,
+   "seconds": 0.31130848400000105,
+   "action": {
+    "asset": "dog",
+    "relation": "on",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 5
+     }
+    ]
+   },
+   "target": 5,
+   "answer": {
+    "asset": "dog",
+    "pose": [
+     -0.021009748455567467,
+     2.276611469924185,
+     0.8695884760788468,
+     180
+    ]
+   }
+  },
+  {
+   "text": "把狗放在床頭櫃上面",
+   "model": false,
+   "seconds": 0.05307015900000261,
+   "action": {
+    "asset": "dog",
+    "relation": "on",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 0
+     }
+    ]
+   },
+   "answer": null,
+   "why": "no_verified_pose"
+  },
+  {
+   "text": "把鯊魚放到書桌底下",
+   "model": false,
+   "seconds": 0.5174915499999988,
+   "action": {
+    "asset": "shark",
+    "relation": "under",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 5
+     }
+    ]
+   },
+   "target": 5,
+   "answer": {
+    "asset": "shark",
+    "pose": [
+     -0.10600974845556749,
+     2.7866114699241846,
+     -0.0009085196745970137,
+     0
+    ]
+   }
+  },
+  {
+   "text": "把鯊魚放在椅子上",
+   "model": false,
+   "seconds": 0.30972774599999686,
+   "action": {
+    "asset": "shark",
+    "relation": "on",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 4
+     }
+    ]
+   },
+   "target": 4,
+   "answer": {
+    "asset": "shark",
+    "pose": [
+     -1.0160083997005689,
+     2.948798969921708,
+     0.480487852240403,
+     90
+    ]
+   }
+  },
+  {
+   "text": "把狗放在牆邊",
+   "model": false,
+   "seconds": 0.41686329599999955,
+   "action": {
+    "asset": "dog",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "wall",
+      "id": 0
+     },
+     {
+      "kind": "wall",
+      "id": 1
+     },
+     {
+      "kind": "wall",
+      "id": 2
+     },
+     {
+      "kind": "wall",
+      "id": 3
+     },
+     {
+      "kind": "wall",
+      "id": 4
+     },
+     {
+      "kind": "wall",
+      "id": 5
+     }
+    ]
+   },
+   "target": "wall:0",
+   "answer": {
+    "asset": "dog",
+    "pose": [
+     -0.10621977376495284,
+     -0.009224875445707603,
+     0.033274446087219856,
+     270
+    ]
+   }
+  },
+  {
+   "text": "把鯊魚靠牆放",
+   "model": false,
+   "seconds": 0.5675254879999994,
+   "action": {
+    "asset": "shark",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "wall",
+      "id": 0
+     },
+     {
+      "kind": "wall",
+      "id": 1
+     },
+     {
+      "kind": "wall",
+      "id": 2
+     },
+     {
+      "kind": "wall",
+      "id": 3
+     },
+     {
+      "kind": "wall",
+      "id": 4
+     },
+     {
+      "kind": "wall",
+      "id": 5
+     }
+    ]
+   },
+   "target": "wall:0",
+   "answer": {
+    "asset": "shark",
+    "pose": [
+     -0.5028822231292738,
+     0.019112675189971284,
+     -0.007121441071431284,
+     90
+    ]
+   }
+  },
+  {
+   "text": "把木衣櫃放在椅子旁邊",
+   "model": false,
+   "seconds": 0.8267118779999982,
+   "action": {
+    "asset": "wood_wardrobe",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 4
+     }
+    ]
+   },
+   "target": 4,
+   "answer": {
+    "asset": "wood_wardrobe",
+    "pose": [
+     -1.8360084092373121,
+     2.9787989603849643,
+     0.0058323504775763535,
+     90
+    ]
+   }
+  },
+  {
+   "text": "把白色衣櫃放在窗戶旁邊",
+   "model": false,
+   "seconds": 0.15578700099999696,
+   "action": {
+    "asset": "white_wardrobe",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "window",
+      "id": 0
+     }
+    ]
+   },
+   "answer": null,
+   "why": "no_verified_pose"
+  },
+  {
+   "text": "把白色衣櫃放在書桌旁邊",
+   "model": false,
+   "seconds": 0.5761746590000002,
+   "action": {
+    "asset": "white_wardrobe",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 5
+     }
+    ]
+   },
+   "target": 5,
+   "answer": {
+    "asset": "white_wardrobe",
+    "pose": [
+     -0.6010097222295241,
+     0.8466114961502287,
+     0.01987335145473479,
+     90
+    ]
+   }
+  },
+  {
+   "text": "把木衣櫃放在床頭櫃旁邊",
+   "model": false,
+   "seconds": 0.6199314140000024,
+   "action": {
+    "asset": "wood_wardrobe",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 0
+     }
+    ]
+   },
+   "target": 0,
+   "answer": {
+    "asset": "wood_wardrobe",
+    "pose": [
+     -1.0553839544724757,
+     0.6547353699063629,
+     -0.0020793271251022816,
+     90
+    ]
+   }
+  },
+  {
+   "text": "把白色衣櫃放在床頭櫃旁邊",
+   "model": false,
+   "seconds": 0.774578680999999,
+   "action": {
+    "asset": "white_wardrobe",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 0
+     }
+    ]
+   },
+   "target": 0,
+   "answer": {
+    "asset": "white_wardrobe",
+    "pose": [
+     -0.39038391870968914,
+     0.3847354056691499,
+     0.015427442863583551,
+     270
+    ]
+   }
+  },
+  {
+   "text": "把辦公椅放在床旁邊",
+   "model": false,
+   "seconds": 0.4669454530000003,
+   "action": {
+    "asset": "office_chair",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 2
+     }
+    ]
+   },
+   "target": 2,
+   "answer": {
+    "asset": "office_chair",
+    "pose": [
+     -1.210699098169087,
+     0.8966103376348555,
+     -0.019961175945354626,
+     270
+    ]
+   }
+  },
+  {
+   "text": "把單椅放在椅子旁邊",
+   "model": false,
+   "seconds": 0.46745360300000177,
+   "action": {
+    "asset": "single_chair",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 4
+     }
+    ]
+   },
+   "target": 4,
+   "answer": {
+    "asset": "single_chair",
+    "pose": [
+     -0.8412705065175503,
+     2.2735368631047272,
+     -0.020052619148950845,
+     90
+    ]
+   }
+  },
+  {
+   "text": "把木衣櫃放在書櫃旁邊",
+   "model": false,
+   "seconds": 0.41458741700000246,
+   "action": {
+    "asset": "wood_wardrobe",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 6
+     }
+    ]
+   },
+   "answer": null,
+   "why": "no_verified_pose"
+  },
+  {
+   "text": "把狗放在書桌旁邊",
+   "model": false,
+   "seconds": 0.46727238499999657,
+   "action": {
+    "asset": "dog",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 5
+     }
+    ]
+   },
+   "target": 5,
+   "answer": {
+    "asset": "dog",
+    "pose": [
+     -0.7993472990912465,
+     2.4332739192885056,
+     -0.03882764611925826,
+     90
+    ]
+   }
+  },
+  {
+   "text": "我想在床邊放張椅子，單椅就好",
+   "model": false,
+   "seconds": 0.0003178040000057081,
+   "answer": null,
+   "why": "有單椅和辦公椅，要放哪一個？"
+  },
+  {
+   "text": "狗狗想看窗外，放窗邊吧",
+   "model": true,
+   "seconds": 1.4226005979999972,
+   "action": {
+    "asset": "dog",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 8
+     }
+    ]
+   },
+   "target": 8,
+   "answer": {
+    "asset": "dog",
+    "pose": [
+     -0.8452827328841783,
+     3.9332665728753486,
+     -0.016416661444323966,
+     0
+    ]
+   }
+  },
+  {
+   "text": "鯊魚陪我睡，放床上",
+   "model": false,
+   "seconds": 0.6200612049999982,
+   "action": {
+    "asset": "shark",
+    "relation": "on",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 2
+     }
+    ]
+   },
+   "target": 2,
+   "answer": {
+    "asset": "shark",
+    "pose": [
+     -2.3356990850560644,
+     0.5366103507478786,
+     0.9288588663388627,
+     180
+    ]
+   }
+  },
+  {
+   "text": "書桌前面少一張辦公椅，幫我補上",
+   "model": true,
+   "seconds": 1.212298996000005,
+   "action": {
+    "asset": "office_chair",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 5
+     }
+    ]
+   },
+   "target": 5,
+   "answer": {
+    "asset": "office_chair",
+    "pose": [
+     -0.8510097615685894,
+     2.2116114568111627,
+     -0.02342846836894752,
+     0
+    ]
+   }
+  },
+  {
+   "text": "衣櫃我要白色的，擺窗戶附近",
+   "model": false,
+   "seconds": 0.000277620000000752,
+   "answer": null,
+   "why": "白色衣櫃和木衣櫃，你想要哪一個？"
+  },
+  {
+   "text": "木衣櫃找個牆面靠著",
+   "model": true,
+   "seconds": 1.5582943640000013,
+   "action": {
+    "asset": "wood_wardrobe",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "wall",
+      "id": 0
+     },
+     {
+      "kind": "wall",
+      "id": 1
+     },
+     {
+      "kind": "wall",
+      "id": 2
+     },
+     {
+      "kind": "wall",
+      "id": 3
+     },
+     {
+      "kind": "wall",
+      "id": 4
+     },
+     {
+      "kind": "wall",
+      "id": 5
+     }
+    ]
+   },
+   "target": "wall:0",
+   "answer": {
+    "asset": "wood_wardrobe",
+    "pose": [
+     -0.4028822326660171,
+     0.2891126656532279,
+     0.007145496681332686,
+     90
+    ]
+   }
+  },
+  {
+   "text": "小狗放書桌上會不會很可愛，放放看",
+   "model": true,
+   "seconds": 1.0662545210000025,
+   "action": {
+    "asset": "dog",
+    "relation": "on",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 5
+     }
+    ]
+   },
+   "target": 5,
+   "answer": {
+    "asset": "dog",
+    "pose": [
+     -0.021009748455567467,
+     2.276611469924185,
+     0.8695884760788468,
+     180
+    ]
+   }
+  },
+  {
+   "text": "書櫃隔壁擺一隻鯊魚",
+   "model": true,
+   "seconds": 1.4751889209999935,
+   "action": {
+    "asset": "shark",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 6
+     }
+    ]
+   },
+   "target": 6,
+   "answer": {
+    "asset": "shark",
+    "pose": [
+     -1.9791358676355646,
+     3.261924142107729,
+     -0.0157202302221415,
+     0
+    ]
+   }
+  },
+  {
+   "text": "床頭櫃那裡放隻小狗",
+   "model": false,
+   "seconds": 0.41675642399999924,
+   "action": {
+    "asset": "dog",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 0
+     }
+    ]
+   },
+   "target": 0,
+   "answer": {
+    "asset": "dog",
+    "pose": [
+     -0.9287214955714114,
+     0.4413978288074274,
+     -0.015461382546433144,
+     270
+    ]
+   }
+  },
+  {
+   "text": "給我一張電腦椅，放書櫃附近",
+   "model": false,
+   "seconds": 0.46368448100000387,
+   "action": {
+    "asset": "office_chair",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 6
+     }
+    ]
+   },
+   "target": 6,
+   "answer": {
+    "asset": "office_chair",
+    "pose": [
+     -1.8891358807485865,
+     2.8419241289947075,
+     -0.009019741192460073,
+     270
+    ]
+   }
+  },
+  {
+   "text": "鯊魚藏到桌子底下",
+   "model": true,
+   "seconds": 1.3732674160000025,
+   "action": {
+    "asset": "shark",
+    "relation": "under",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 5
+     }
+    ]
+   },
+   "target": 5,
+   "answer": {
+    "asset": "shark",
+    "pose": [
+     -0.10600974845556749,
+     2.7866114699241846,
+     -0.0009085196745970137,
+     0
+    ]
+   }
+  },
+  {
+   "text": "想在窗戶那邊坐著，來張單椅",
+   "model": true,
+   "seconds": 1.1198853369999997,
+   "action": {
+    "asset": "single_chair",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "window",
+      "id": 0
+     }
+    ]
+   },
+   "answer": null,
+   "why": "no_verified_pose"
+  },
+  {
+   "text": "床的旁邊要有一個木頭衣櫃",
+   "model": false,
+   "seconds": 0.8331053949999987,
+   "action": {
+    "asset": "wood_wardrobe",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 2
+     }
+    ]
+   },
+   "target": 2,
+   "answer": {
+    "asset": "wood_wardrobe",
+    "pose": [
+     -1.0306990945928085,
+     0.8216103412111342,
+     -0.002883010879158987,
+     270
+    ]
+   }
+  },
+  {
+   "text": "靠牆擺一張辦公椅",
+   "model": false,
+   "seconds": 0.46406171700000415,
+   "action": {
+    "asset": "office_chair",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "wall",
+      "id": 0
+     },
+     {
+      "kind": "wall",
+      "id": 1
+     },
+     {
+      "kind": "wall",
+      "id": 2
+     },
+     {
+      "kind": "wall",
+      "id": 3
+     },
+     {
+      "kind": "wall",
+      "id": 4
+     },
+     {
+      "kind": "wall",
+      "id": 5
+     }
+    ]
+   },
+   "target": "wall:0",
+   "answer": {
+    "asset": "office_chair",
+    "pose": [
+     -0.5828822362422956,
+     0.10911266207694936,
+     -0.004248287864029421,
+     270
+    ]
+   }
+  },
+  {
+   "text": "原本的椅子上面放一隻狗",
+   "model": true,
+   "seconds": 0.7669783370000005,
+   "action": {
+    "asset": "dog",
+    "relation": "on",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 4
+     }
+    ]
+   },
+   "answer": null,
+   "why": "no_verified_pose"
+  },
+  {
+   "text": "牆邊給我一個白色衣櫃",
+   "model": false,
+   "seconds": 0.7221721709999983,
+   "action": {
+    "asset": "white_wardrobe",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "wall",
+      "id": 0
+     },
+     {
+      "kind": "wall",
+      "id": 1
+     },
+     {
+      "kind": "wall",
+      "id": 2
+     },
+     {
+      "kind": "wall",
+      "id": 3
+     },
+     {
+      "kind": "wall",
+      "id": 4
+     },
+     {
+      "kind": "wall",
+      "id": 5
+     }
+    ]
+   },
+   "target": "wall:0",
+   "answer": {
+    "asset": "white_wardrobe",
+    "pose": [
+     -0.5028821969032302,
+     0.27411270141601474,
+     0.01987335145473479,
+     270
+    ]
+   }
+  },
+  {
+   "text": "把木床放在書桌旁邊",
+   "model": false,
+   "seconds": 0.19012119499999972,
+   "action": {
+    "asset": "wood_bed",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 5
+     }
+    ]
+   },
+   "answer": null,
+   "why": "no_verified_pose"
+  },
+  {
+   "text": "把白色床放在牆邊",
+   "model": false,
+   "seconds": 0.7503426940000063,
+   "action": {
+    "asset": "white_bed",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "wall",
+      "id": 0
+     },
+     {
+      "kind": "wall",
+      "id": 1
+     },
+     {
+      "kind": "wall",
+      "id": 2
+     },
+     {
+      "kind": "wall",
+      "id": 3
+     },
+     {
+      "kind": "wall",
+      "id": 4
+     },
+     {
+      "kind": "wall",
+      "id": 5
+     }
+    ]
+   },
+   "answer": null,
+   "why": "no_verified_pose"
+  },
+  {
+   "text": "把一桌四椅放在窗戶旁邊",
+   "model": false,
+   "seconds": 0.11383162599999923,
+   "action": {
+    "asset": "table_set",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "window",
+      "id": 0
+     }
+    ]
+   },
+   "answer": null,
+   "why": "no_verified_pose"
+  },
+  {
+   "text": "把木床放在床旁邊",
+   "model": false,
+   "seconds": 0.1877175369999968,
+   "action": {
+    "asset": "wood_bed",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 2
+     }
+    ]
+   },
+   "answer": null,
+   "why": "no_verified_pose"
+  },
+  {
+   "text": "把白色衣櫃放到椅子上面",
+   "model": false,
+   "seconds": 0.052137273000000275,
+   "action": {
+    "asset": "white_wardrobe",
+    "relation": "on",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 4
+     }
+    ]
+   },
+   "answer": null,
+   "why": "no_verified_pose"
+  },
+  {
+   "text": "把單椅放到床底下",
+   "model": false,
+   "seconds": 0.15626957200000471,
+   "action": {
+    "asset": "single_chair",
+    "relation": "under",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 2
+     }
+    ]
+   },
+   "answer": null,
+   "why": "no_verified_pose"
+  }
+ ],
+ [
+  {
+   "text": "把單椅放在書櫃旁邊",
+   "model": false,
+   "seconds": 0.4126207140000042,
+   "action": {
+    "asset": "single_chair",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 6
+     }
+    ]
+   },
+   "target": 6,
+   "answer": {
+    "asset": "single_chair",
+    "pose": [
+     -1.9043979744525457,
+     3.4216620352907476,
+     -0.01838729163044933,
+     90
+    ]
+   }
+  },
+  {
+   "text": "把狗放在椅子旁邊",
+   "model": false,
+   "seconds": 0.5173535479999991,
+   "action": {
+    "asset": "dog",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 4
+     }
+    ]
+   },
+   "target": 4,
+   "answer": {
+    "asset": "dog",
+    "pose": [
+     -1.5393459503362479,
+     3.8704614192860283,
+     -0.01716856652937726,
+     0
+    ]
+   }
+  },
+  {
+   "text": "把辦公椅放在椅子旁邊",
+   "model": false,
+   "seconds": 0.4668527469999972,
+   "action": {
+    "asset": "office_chair",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 4
+     }
+    ]
+   },
+   "target": 4,
+   "answer": {
+    "asset": "office_chair",
+    "pose": [
+     -0.6560084128135912,
+     2.288798956808686,
+     -0.022272445596754564,
+     270
+    ]
+   }
+  },
+  {
+   "text": "把鯊魚放在床旁邊",
+   "model": false,
+   "seconds": 0.6732737770000021,
+   "action": {
+    "asset": "shark",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 2
+     }
+    ]
+   },
+   "target": 2,
+   "answer": {
+    "asset": "shark",
+    "pose": [
+     -1.385699085056065,
+     2.166610350747877,
+     -0.017415307041880518,
+     90
+    ]
+   }
+  },
+  {
+   "text": "把鯊魚放在窗戶旁邊",
+   "model": false,
+   "seconds": 0.5155531899999988,
+   "action": {
+    "asset": "shark",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "window",
+      "id": 0
+     }
+    ]
+   },
+   "target": "window:0",
+   "answer": {
+    "asset": "shark",
+    "pose": [
+     -2.232882223129273,
+     4.174112675189972,
+     -0.026552748385771596,
+     90
+    ]
+   }
+  },
+  {
+   "text": "把狗放在書桌上面",
+   "model": false,
+   "seconds": 0.3124810149999976,
+   "action": {
+    "asset": "dog",
+    "relation": "on",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 5
+     }
+    ]
+   },
+   "target": 5,
+   "answer": {
+    "asset": "dog",
+    "pose": [
+     -0.021009748455567467,
+     2.276611469924185,
+     0.8695884760788468,
+     180
+    ]
+   }
+  },
+  {
+   "text": "把狗放在床頭櫃上面",
+   "model": false,
+   "seconds": 0.054115074000001186,
+   "action": {
+    "asset": "dog",
+    "relation": "on",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 0
+     }
+    ]
+   },
+   "answer": null,
+   "why": "no_verified_pose"
+  },
+  {
+   "text": "把鯊魚放到書桌底下",
+   "model": false,
+   "seconds": 0.5169184129999994,
+   "action": {
+    "asset": "shark",
+    "relation": "under",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 5
+     }
+    ]
+   },
+   "target": 5,
+   "answer": {
+    "asset": "shark",
+    "pose": [
+     -0.10600974845556749,
+     2.7866114699241846,
+     -0.0009085196745970137,
+     0
+    ]
+   }
+  },
+  {
+   "text": "把鯊魚放在椅子上",
+   "model": false,
+   "seconds": 0.3099390399999975,
+   "action": {
+    "asset": "shark",
+    "relation": "on",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 4
+     }
+    ]
+   },
+   "target": 4,
+   "answer": {
+    "asset": "shark",
+    "pose": [
+     -1.0160083997005689,
+     2.948798969921708,
+     0.480487852240403,
+     90
+    ]
+   }
+  },
+  {
+   "text": "把狗放在牆邊",
+   "model": false,
+   "seconds": 0.4144753439999986,
+   "action": {
+    "asset": "dog",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "wall",
+      "id": 0
+     },
+     {
+      "kind": "wall",
+      "id": 1
+     },
+     {
+      "kind": "wall",
+      "id": 2
+     },
+     {
+      "kind": "wall",
+      "id": 3
+     },
+     {
+      "kind": "wall",
+      "id": 4
+     },
+     {
+      "kind": "wall",
+      "id": 5
+     }
+    ]
+   },
+   "target": "wall:0",
+   "answer": {
+    "asset": "dog",
+    "pose": [
+     -0.10621977376495284,
+     -0.009224875445707603,
+     0.033274446087219856,
+     270
+    ]
+   }
+  },
+  {
+   "text": "把鯊魚靠牆放",
+   "model": false,
+   "seconds": 0.5657706609999951,
+   "action": {
+    "asset": "shark",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "wall",
+      "id": 0
+     },
+     {
+      "kind": "wall",
+      "id": 1
+     },
+     {
+      "kind": "wall",
+      "id": 2
+     },
+     {
+      "kind": "wall",
+      "id": 3
+     },
+     {
+      "kind": "wall",
+      "id": 4
+     },
+     {
+      "kind": "wall",
+      "id": 5
+     }
+    ]
+   },
+   "target": "wall:0",
+   "answer": {
+    "asset": "shark",
+    "pose": [
+     -0.5028822231292738,
+     0.019112675189971284,
+     -0.007121441071431284,
+     90
+    ]
+   }
+  },
+  {
+   "text": "把木衣櫃放在椅子旁邊",
+   "model": false,
+   "seconds": 0.8246139049999983,
+   "action": {
+    "asset": "wood_wardrobe",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 4
+     }
+    ]
+   },
+   "target": 4,
+   "answer": {
+    "asset": "wood_wardrobe",
+    "pose": [
+     -1.8360084092373121,
+     2.9787989603849643,
+     0.0058323504775763535,
+     90
+    ]
+   }
+  },
+  {
+   "text": "把白色衣櫃放在窗戶旁邊",
+   "model": false,
+   "seconds": 0.1564707980000021,
+   "action": {
+    "asset": "white_wardrobe",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "window",
+      "id": 0
+     }
+    ]
+   },
+   "answer": null,
+   "why": "no_verified_pose"
+  },
+  {
+   "text": "把白色衣櫃放在書桌旁邊",
+   "model": false,
+   "seconds": 0.5759764840000061,
+   "action": {
+    "asset": "white_wardrobe",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 5
+     }
+    ]
+   },
+   "target": 5,
+   "answer": {
+    "asset": "white_wardrobe",
+    "pose": [
+     -0.6010097222295241,
+     0.8466114961502287,
+     0.01987335145473479,
+     90
+    ]
+   }
+  },
+  {
+   "text": "把木衣櫃放在床頭櫃旁邊",
+   "model": false,
+   "seconds": 0.6175299349999986,
+   "action": {
+    "asset": "wood_wardrobe",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 0
+     }
+    ]
+   },
+   "target": 0,
+   "answer": {
+    "asset": "wood_wardrobe",
+    "pose": [
+     -1.0553839544724757,
+     0.6547353699063629,
+     -0.0020793271251022816,
+     90
+    ]
+   }
+  },
+  {
+   "text": "把白色衣櫃放在床頭櫃旁邊",
+   "model": false,
+   "seconds": 0.7710295939999996,
+   "action": {
+    "asset": "white_wardrobe",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 0
+     }
+    ]
+   },
+   "target": 0,
+   "answer": {
+    "asset": "white_wardrobe",
+    "pose": [
+     -0.39038391870968914,
+     0.3847354056691499,
+     0.015427442863583551,
+     270
+    ]
+   }
+  },
+  {
+   "text": "把辦公椅放在床旁邊",
+   "model": false,
+   "seconds": 0.5186176120000018,
+   "action": {
+    "asset": "office_chair",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 2
+     }
+    ]
+   },
+   "target": 2,
+   "answer": {
+    "asset": "office_chair",
+    "pose": [
+     -1.210699098169087,
+     0.8966103376348555,
+     -0.019961175945354626,
+     270
+    ]
+   }
+  },
+  {
+   "text": "把單椅放在椅子旁邊",
+   "model": false,
+   "seconds": 0.4665292499999996,
+   "action": {
+    "asset": "single_chair",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 4
+     }
+    ]
+   },
+   "target": 4,
+   "answer": {
+    "asset": "single_chair",
+    "pose": [
+     -0.8412705065175503,
+     2.2735368631047272,
+     -0.020052619148950845,
+     90
+    ]
+   }
+  },
+  {
+   "text": "把木衣櫃放在書櫃旁邊",
+   "model": false,
+   "seconds": 0.41294594199999846,
+   "action": {
+    "asset": "wood_wardrobe",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 6
+     }
+    ]
+   },
+   "answer": null,
+   "why": "no_verified_pose"
+  },
+  {
+   "text": "把狗放在書桌旁邊",
+   "model": false,
+   "seconds": 0.4651361439999964,
+   "action": {
+    "asset": "dog",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 5
+     }
+    ]
+   },
+   "target": 5,
+   "answer": {
+    "asset": "dog",
+    "pose": [
+     -0.7993472990912465,
+     2.4332739192885056,
+     -0.03882764611925826,
+     90
+    ]
+   }
+  },
+  {
+   "text": "我想在床邊放張椅子，單椅就好",
+   "model": false,
+   "seconds": 0.0003180449999999837,
+   "answer": null,
+   "why": "我這邊有單椅和辦公椅，你喜歡哪一個？"
+  },
+  {
+   "text": "狗狗想看窗外，放窗邊吧",
+   "model": true,
+   "seconds": 1.4961785000000019,
+   "action": {
+    "asset": "dog",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 8
+     }
+    ]
+   },
+   "target": 8,
+   "answer": {
+    "asset": "dog",
+    "pose": [
+     -0.8452827328841783,
+     3.9332665728753486,
+     -0.016416661444323966,
+     0
+    ]
+   }
+  },
+  {
+   "text": "鯊魚陪我睡，放床上",
+   "model": false,
+   "seconds": 0.6172546399999992,
+   "action": {
+    "asset": "shark",
+    "relation": "on",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 2
+     }
+    ]
+   },
+   "target": 2,
+   "answer": {
+    "asset": "shark",
+    "pose": [
+     -2.3356990850560644,
+     0.5366103507478786,
+     0.9288588663388627,
+     180
+    ]
+   }
+  },
+  {
+   "text": "書桌前面少一張辦公椅，幫我補上",
+   "model": true,
+   "seconds": 1.211867919000004,
+   "action": {
+    "asset": "office_chair",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 5
+     }
+    ]
+   },
+   "target": 5,
+   "answer": {
+    "asset": "office_chair",
+    "pose": [
+     -0.8510097615685894,
+     2.2116114568111627,
+     -0.02342846836894752,
+     0
+    ]
+   }
+  },
+  {
+   "text": "衣櫃我要白色的，擺窗戶附近",
+   "model": false,
+   "seconds": 0.0002837299999955576,
+   "answer": null,
+   "why": "白色衣櫃和木衣櫃，你想要哪一個？"
+  },
+  {
+   "text": "木衣櫃找個牆面靠著",
+   "model": true,
+   "seconds": 1.4804113599999982,
+   "action": {
+    "asset": "wood_wardrobe",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "wall",
+      "id": 0
+     },
+     {
+      "kind": "wall",
+      "id": 1
+     },
+     {
+      "kind": "wall",
+      "id": 2
+     },
+     {
+      "kind": "wall",
+      "id": 3
+     },
+     {
+      "kind": "wall",
+      "id": 4
+     },
+     {
+      "kind": "wall",
+      "id": 5
+     }
+    ]
+   },
+   "target": "wall:0",
+   "answer": {
+    "asset": "wood_wardrobe",
+    "pose": [
+     -0.4028822326660171,
+     0.2891126656532279,
+     0.007145496681332686,
+     90
+    ]
+   }
+  },
+  {
+   "text": "小狗放書桌上會不會很可愛，放放看",
+   "model": true,
+   "seconds": 1.3727253820000043,
+   "action": {
+    "asset": "dog",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 5
+     }
+    ]
+   },
+   "target": 5,
+   "answer": {
+    "asset": "dog",
+    "pose": [
+     -0.7993472990912465,
+     2.4332739192885056,
+     -0.03882764611925826,
+     90
+    ]
+   }
+  },
+  {
+   "text": "書櫃隔壁擺一隻鯊魚",
+   "model": true,
+   "seconds": 1.5703302360000089,
+   "action": {
+    "asset": "shark",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 6
+     }
+    ]
+   },
+   "target": 6,
+   "answer": {
+    "asset": "shark",
+    "pose": [
+     -1.9791358676355646,
+     3.261924142107729,
+     -0.0157202302221415,
+     0
+    ]
+   }
+  },
+  {
+   "text": "床頭櫃那裡放隻小狗",
+   "model": false,
+   "seconds": 0.41506596700000226,
+   "action": {
+    "asset": "dog",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 0
+     }
+    ]
+   },
+   "target": 0,
+   "answer": {
+    "asset": "dog",
+    "pose": [
+     -0.9287214955714114,
+     0.4413978288074274,
+     -0.015461382546433144,
+     270
+    ]
+   }
+  },
+  {
+   "text": "給我一張電腦椅，放書櫃附近",
+   "model": false,
+   "seconds": 0.46673506399999315,
+   "action": {
+    "asset": "office_chair",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 6
+     }
+    ]
+   },
+   "target": 6,
+   "answer": {
+    "asset": "office_chair",
+    "pose": [
+     -1.8891358807485865,
+     2.8419241289947075,
+     -0.009019741192460073,
+     270
+    ]
+   }
+  },
+  {
+   "text": "鯊魚藏到桌子底下",
+   "model": true,
+   "seconds": 1.3880798970000032,
+   "action": {
+    "asset": "shark",
+    "relation": "under",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 5
+     }
+    ]
+   },
+   "target": 5,
+   "answer": {
+    "asset": "shark",
+    "pose": [
+     -0.10600974845556749,
+     2.7866114699241846,
+     -0.0009085196745970137,
+     0
+    ]
+   }
+  },
+  {
+   "text": "想在窗戶那邊坐著，來張單椅",
+   "model": true,
+   "seconds": 1.1815312699999923,
+   "action": {
+    "asset": "single_chair",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 8
+     }
+    ]
+   },
+   "target": 8,
+   "answer": {
+    "asset": "single_chair",
+    "pose": [
+     -0.9972072890654804,
+     3.9513420166940465,
+     -0.016121015673373873,
+     180
+    ]
+   }
+  },
+  {
+   "text": "床的旁邊要有一個木頭衣櫃",
+   "model": false,
+   "seconds": 0.8279409049999958,
+   "action": {
+    "asset": "wood_wardrobe",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 2
+     }
+    ]
+   },
+   "target": 2,
+   "answer": {
+    "asset": "wood_wardrobe",
+    "pose": [
+     -1.0306990945928085,
+     0.8216103412111342,
+     -0.002883010879158987,
+     270
+    ]
+   }
+  },
+  {
+   "text": "靠牆擺一張辦公椅",
+   "model": false,
+   "seconds": 0.46593154999999387,
+   "action": {
+    "asset": "office_chair",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "wall",
+      "id": 0
+     },
+     {
+      "kind": "wall",
+      "id": 1
+     },
+     {
+      "kind": "wall",
+      "id": 2
+     },
+     {
+      "kind": "wall",
+      "id": 3
+     },
+     {
+      "kind": "wall",
+      "id": 4
+     },
+     {
+      "kind": "wall",
+      "id": 5
+     }
+    ]
+   },
+   "target": "wall:0",
+   "answer": {
+    "asset": "office_chair",
+    "pose": [
+     -0.5828822362422956,
+     0.10911266207694936,
+     -0.004248287864029421,
+     270
+    ]
+   }
+  },
+  {
+   "text": "原本的椅子上面放一隻狗",
+   "model": true,
+   "seconds": 0.7564826250000042,
+   "action": {
+    "asset": "dog",
+    "relation": "on",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 4
+     }
+    ]
+   },
+   "answer": null,
+   "why": "no_verified_pose"
+  },
+  {
+   "text": "牆邊給我一個白色衣櫃",
+   "model": false,
+   "seconds": 0.7227948299999989,
+   "action": {
+    "asset": "white_wardrobe",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "wall",
+      "id": 0
+     },
+     {
+      "kind": "wall",
+      "id": 1
+     },
+     {
+      "kind": "wall",
+      "id": 2
+     },
+     {
+      "kind": "wall",
+      "id": 3
+     },
+     {
+      "kind": "wall",
+      "id": 4
+     },
+     {
+      "kind": "wall",
+      "id": 5
+     }
+    ]
+   },
+   "target": "wall:0",
+   "answer": {
+    "asset": "white_wardrobe",
+    "pose": [
+     -0.5028821969032302,
+     0.27411270141601474,
+     0.01987335145473479,
+     270
+    ]
+   }
+  },
+  {
+   "text": "把木床放在書桌旁邊",
+   "model": false,
+   "seconds": 0.1889341720000084,
+   "action": {
+    "asset": "wood_bed",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 5
+     }
+    ]
+   },
+   "answer": null,
+   "why": "no_verified_pose"
+  },
+  {
+   "text": "把白色床放在牆邊",
+   "model": false,
+   "seconds": 0.7514958749999933,
+   "action": {
+    "asset": "white_bed",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "wall",
+      "id": 0
+     },
+     {
+      "kind": "wall",
+      "id": 1
+     },
+     {
+      "kind": "wall",
+      "id": 2
+     },
+     {
+      "kind": "wall",
+      "id": 3
+     },
+     {
+      "kind": "wall",
+      "id": 4
+     },
+     {
+      "kind": "wall",
+      "id": 5
+     }
+    ]
+   },
+   "answer": null,
+   "why": "no_verified_pose"
+  },
+  {
+   "text": "把一桌四椅放在窗戶旁邊",
+   "model": false,
+   "seconds": 0.11395617800000764,
+   "action": {
+    "asset": "table_set",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "window",
+      "id": 0
+     }
+    ]
+   },
+   "answer": null,
+   "why": "no_verified_pose"
+  },
+  {
+   "text": "把木床放在床旁邊",
+   "model": false,
+   "seconds": 0.18796381799998926,
+   "action": {
+    "asset": "wood_bed",
+    "relation": "next_to",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 2
+     }
+    ]
+   },
+   "answer": null,
+   "why": "no_verified_pose"
+  },
+  {
+   "text": "把白色衣櫃放到椅子上面",
+   "model": false,
+   "seconds": 0.053182576999999585,
+   "action": {
+    "asset": "white_wardrobe",
+    "relation": "on",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 4
+     }
+    ]
+   },
+   "answer": null,
+   "why": "no_verified_pose"
+  },
+  {
+   "text": "把單椅放到床底下",
+   "model": false,
+   "seconds": 0.15669948500000463,
+   "action": {
+    "asset": "single_chair",
+    "relation": "under",
+    "targets": [
+     {
+      "kind": "object",
+      "id": 2
+     }
+    ]
+   },
+   "answer": null,
+   "why": "no_verified_pose"
+  }
+ ]
+]

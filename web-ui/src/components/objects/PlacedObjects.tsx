@@ -2,22 +2,25 @@
 
 import { Suspense, useEffect, useMemo } from "react";
 import { useLoader, useThree, type ThreeEvent } from "@react-three/fiber";
-import { BoxGeometry, EdgesGeometry, Plane, Raycaster, Vector2, Vector3, type BufferGeometry } from "three";
+import { BoxGeometry, EdgesGeometry, PerspectiveCamera, Plane, Raycaster, Vector2, Vector3, type BufferGeometry } from "three";
 import { PLYLoader } from "three/addons/loaders/PLYLoader.js";
 import { makeDisplayGeometry, toYUpWithMatrix } from "@/lib/displayGeometry";
 import { usePointAnalysis } from "@/lib/usePointAnalysis";
 import { useCatalogItem, type CatalogItem } from "@/lib/objectCatalog";
+import { clampHeight, liftObject } from "@/lib/adjustObject";
 import { focusObject } from "@/lib/focusObject";
 import {
   endObjectDrag,
   getObjectDrag,
   setDropPointProvider,
+  setHeadingProvider,
   startObjectDrag,
 } from "@/lib/objectInteraction";
 import { useObjectStore, wrapDegrees, type PartTransform, type PlacedObject, type Vec3 } from "@/store/objects";
 import { analyzeParts, partMatrix, usePartsInfo } from "@/lib/objectParts";
 import { isEditableFocused } from "@/components/FlyControls";
 import PointSplats from "@/components/PointSplats";
+import LoadBoundary from "@/components/LoadBoundary";
 
 /** Farthest a new object is dropped along the view ray, in meters. */
 const MAX_DROP_DISTANCE = 6;
@@ -36,9 +39,11 @@ export default function PlacedObjects() {
       <DragController />
       <Hotkeys />
       {objects.map((o) => (
-        <Suspense key={o.id} fallback={null}>
-          <PlacedObjectView object={o} />
-        </Suspense>
+        <LoadBoundary key={o.id}>
+          <Suspense fallback={null}>
+            <PlacedObjectView object={o} />
+          </Suspense>
+        </LoadBoundary>
       ))}
     </>
   );
@@ -83,7 +88,7 @@ function PlacedObjectPoints({ object, item }: { object: PlacedObject; item: Cata
   const [w, h, d] = info.size;
 
   const onPointerDown = (e: ThreeEvent<PointerEvent>) => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || !e.nativeEvent.isPrimary) return; // a second finger moves the camera
     e.stopPropagation();
     select(object.id);
     if (object.locked) return;
@@ -93,6 +98,7 @@ function PlacedObjectPoints({ object, item }: { object: PlacedObject; item: Cata
       id: object.id,
       ndcOffsetX: base.x - e.pointer.x,
       ndcOffsetY: base.y - e.pointer.y,
+      lift: e.nativeEvent.shiftKey ? { clientY: e.nativeEvent.clientY, height: object.position[1] } : undefined,
     });
     document.body.style.cursor = "grabbing";
   };
@@ -176,7 +182,7 @@ function SelectionBox({ size, center, color = "#818cf8" }: { size: Vec3; center:
   );
 }
 
-/** Tells "Add to scene" where the camera is looking on the floor. */
+/** Tells "Add to scene" where the camera is looking on the floor, and the chat which way is left. */
 function DropPoint() {
   const getState = useThree((s) => s.get);
   useEffect(() => {
@@ -195,7 +201,15 @@ function DropPoint() {
         p.z + (dir.z / hLen) * FALLBACK_DROP_DISTANCE,
       ];
     });
-    return () => setDropPointProvider(null);
+    setHeadingProvider(() => {
+      getState().camera.getWorldDirection(dir);
+      const length = Math.hypot(dir.x, dir.z) || 1;
+      return [dir.x / length, dir.z / length];
+    });
+    return () => {
+      setDropPointProvider(null);
+      setHeadingProvider(null);
+    };
   }, [getState]);
   return null;
 }
@@ -213,7 +227,7 @@ function DragController() {
 
     const onPointerMove = (e: PointerEvent) => {
       const drag = getObjectDrag();
-      if (!drag) return;
+      if (!drag || !e.isPrimary) return;
       const rect = dom.getBoundingClientRect();
       ndc.set(
         ((e.clientX - rect.left) / rect.width) * 2 - 1 + drag.ndcOffsetX,
@@ -222,7 +236,17 @@ function DragController() {
       const { objects, update } = useObjectStore.getState();
       const obj = objects.find((o) => o.id === drag.id);
       if (!obj) return;
-      raycaster.setFromCamera(ndc, getState().camera);
+      const { camera } = getState();
+      if (drag.lift) {
+        // Meters per pixel at the object's distance.
+        const distance = camera.position.distanceTo(hit.set(...obj.position));
+        const fov = camera instanceof PerspectiveCamera ? camera.fov : 50;
+        const scale = (2 * distance * Math.tan((fov * DEG) / 2)) / rect.height;
+        const height = clampHeight(drag.lift.height + (drag.lift.clientY - e.clientY) * scale, obj.position[1]);
+        update(drag.id, { position: [obj.position[0], height, obj.position[2]] });
+        return;
+      }
+      raycaster.setFromCamera(ndc, camera);
       // Move the base point on the horizontal plane at its own height (the
       // floor unless Y was edited). Ignore rays above or near the horizon,
       // where the hit runs off to infinity.
@@ -250,7 +274,7 @@ function DragController() {
   return null;
 }
 
-/** R rotates the selection 90°, Delete/Backspace removes it, Esc deselects, F focuses it. */
+/** R rotates the selection 90°, Page Up/Down raises and lowers it, Delete/Backspace removes it, Esc deselects, F focuses it. */
 function Hotkeys() {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -260,6 +284,9 @@ function Hotkeys() {
       if (!obj) return;
       if (e.code === "KeyR" && !obj.locked) {
         update(obj.id, { rotationY: wrapDegrees(obj.rotationY + (e.shiftKey ? -90 : 90)) });
+      } else if ((e.code === "PageUp" || e.code === "PageDown") && !obj.locked) {
+        e.preventDefault();
+        liftObject(obj.id, e.code === "PageUp" ? 0.05 : -0.05);
       } else if ((e.code === "Delete" || e.code === "Backspace") && !obj.locked) {
         e.preventDefault();
         remove(obj.id);

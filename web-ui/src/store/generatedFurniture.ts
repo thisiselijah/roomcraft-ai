@@ -244,7 +244,12 @@ export const useGeneratedFurniture = create<State>()((set, get) => ({
   remove: async (id) => {
     const res = await fetch(`${API}/furniture/${id}`, { method: "DELETE" });
     if (!res.ok && res.status !== 404) throw new Error(await errorText(res));
+    const version = get().items.find((it) => it.id === id)?.version ?? 0;
     set((s) => ({ items: s.items.filter((it) => it.id !== id) }));
+    // Module C's copies, when AI placement used it.
+    for (let v = 0; v <= version; v++) {
+      void fetch(`/api/module-c/assets/mb_${id}_${v}`, { method: "DELETE" }).catch(() => undefined);
+    }
   },
 }));
 
@@ -293,6 +298,9 @@ export function toCatalogItem(it: GeneratedItem): CatalogItem | null {
     dims: [Math.round(w * 100), Math.round(d * 100), Math.round(h * 100)],
     partNames: Object.fromEntries(it.parts.map((p) => [p.object_id, p.label ? `${p.name}` : p.name])),
     source: { kind: "generated", id: it.id },
+    // Sent to Module C when an instruction names it; a calibration changes the version.
+    placementAsset: `mb_${it.id}_${it.version}`,
+    aiName: it.name,
   };
 }
 

@@ -5,6 +5,7 @@ import Image from "next/image";
 import { AlertTriangle, ImagePlus, Loader2, Search, Trash2 } from "lucide-react";
 import { OBJECT_CATALOG, OBJECT_CATEGORIES, type CatalogItem, type ObjectCategory } from "@/lib/objectCatalog";
 import { getDropPoint } from "@/lib/objectInteraction";
+import { closeMobileSheet } from "@/store/mobileSheet";
 import { useObjectStore } from "@/store/objects";
 import {
   GENERATED_PREFIX,
@@ -75,8 +76,12 @@ export default function FurniturePanel() {
   }, [cards, query, category]);
 
   const selected = cards.find((c) => c.id === selectedId) ?? null;
+  const addToScene = (item: CatalogItem) => {
+    add(item.id, getDropPoint());
+    closeMobileSheet();
+  };
   const addSelected = () => {
-    if (selected?.item) add(selected.item.id, getDropPoint());
+    if (selected?.item) addToScene(selected.item);
   };
 
   const deleteSelected = async () => {
@@ -169,7 +174,7 @@ export default function FurniturePanel() {
                   card={c}
                   active={c.id === selectedId}
                   onSelect={() => setSelectedId(c.id === selectedId ? null : c.id)}
-                  onAdd={() => c.item && add(c.item.id, getDropPoint())}
+                  onAdd={() => c.item && addToScene(c.item)}
                 />
               </li>
             ))}
@@ -238,7 +243,7 @@ function FurnitureCard({
           : pending
             ? "Generating…"
             : card.item
-              ? "Double-click to add"
+              ? `Double-click to add, or tell the AI 「把${card.item.aiName ?? card.item.name}放到床旁邊」`
               : "No metric size yet (normalized units)"
       }
       className={`w-full rounded-lg border p-2 text-left transition-colors disabled:cursor-not-allowed ${
