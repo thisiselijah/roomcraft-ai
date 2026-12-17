@@ -16,5 +16,6 @@ if [[ ! -f "$model" ]]; then
 fi
 # One slot keeps greedy decoding deterministic; --jinja uses the GGUF's own
 # chat template, which honors enable_thinking=false.
+# --cache-ram 0: by default it keeps up to 8 GB of past prompts in main memory.
 exec "$bin" -m "$model" --host 127.0.0.1 --port "$port" \
-  --ctx-size 8192 --parallel 1 --n-gpu-layers 999 --jinja --no-ui
+  --ctx-size 8192 --parallel 1 --n-gpu-layers 999 --jinja --no-ui --cache-ram 0

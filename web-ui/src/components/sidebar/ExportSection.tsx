@@ -6,10 +6,17 @@ import { Section } from "@/components/ui/controls";
 import { exportScene } from "@/lib/exportScene";
 import { exportFileUrl, type ExportResult } from "@/store/generatedFurniture";
 import { useObjectStore } from "@/store/objects";
+import { useViewerStore } from "@/store/viewer";
+import { getScene } from "@/lib/sceneCatalog";
 
-/** Room + placed furniture as one PLY (Module B's merge_with_module_a.py). */
+/**
+ * Room + placed furniture as one PLY (Module B's merge_with_module_a.py). Module B
+ * merges on its server, so it only exports bundled scans: the user's own rooms
+ * are never uploaded whole.
+ */
 export default function ExportSection() {
   const count = useObjectStore((s) => s.objects.filter((o) => o.visible).length);
+  const local = !!getScene(useViewerStore((s) => s.sceneId)).local;
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<ExportResult | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -32,12 +39,15 @@ export default function ExportSection() {
       <button
         type="button"
         onClick={run}
-        disabled={busy || count === 0}
+        disabled={busy || count === 0 || local}
         className="flex w-full items-center justify-center gap-2 rounded-md bg-zinc-800 px-3 py-2 text-sm text-zinc-200 transition-colors hover:bg-zinc-700 disabled:cursor-not-allowed disabled:text-zinc-500"
       >
         {busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <PackageOpen className="size-4" aria-hidden />}
         Export room + {count} object{count === 1 ? "" : "s"}
       </button>
+      {local && (
+        <p className="text-xs text-zinc-500">Export merges on the server, so it isn&apos;t offered for your own rooms.</p>
+      )}
       {error && <p className="text-xs text-rose-400">{error}</p>}
       {result && (
         <div className="space-y-1.5 text-xs text-zinc-400">

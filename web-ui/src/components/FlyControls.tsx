@@ -3,9 +3,9 @@
 import { useEffect, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useKeyboardControls, type KeyboardControlsEntry } from "@react-three/drei";
-import { Euler, Vector3 } from "three";
+import { Euler, PerspectiveCamera, Vector3 } from "three";
 import { useViewerStore } from "@/store/viewer";
-import { getObjectDrag } from "@/lib/objectInteraction";
+import { endObjectDrag, getObjectDrag } from "@/lib/objectInteraction";
 
 export type MoveAction =
   | "forward"
@@ -40,7 +40,13 @@ type Props = {
   panSpeed?: number;
   /** Meters of movement per pixel of wheel scroll. */
   wheelSpeed?: number;
+  /** Meters of movement per pixel two fingers move apart. */
+  pinchSpeed?: number;
 };
+
+/** Vertical field of view, and the horizontal one an upright phone keeps at least. */
+const FOV = 50;
+const MIN_HORIZONTAL_FOV = 42;
 
 const UP = new Vector3(0, 1, 0);
 const MAX_PITCH = Math.PI / 2 - 0.01;
@@ -64,6 +70,8 @@ export function isEditableFocused() {
  *
  * Mouse: left-drag looks around in place, right-drag pans (moves the camera
  * in the screen plane), wheel moves along the view direction.
+ * Touch: one finger turns the view (the room follows the finger), two fingers
+ * pan, pinching moves along the view direction.
  * Keyboard: WASD / arrows move on the horizontal plane, E/Space and Q move
  * up/down, Shift sprints.
  */
@@ -74,6 +82,7 @@ export default function FlyControls({
   lookSpeed = 0.004,
   panSpeed = 0.01,
   wheelSpeed = 0.01,
+  pinchSpeed = 0.006,
 }: Props) {
   const [, getKeys] = useKeyboardControls<MoveAction>();
   // Read camera / canvas through get() inside effects and frames, so they are
@@ -125,6 +134,16 @@ export default function FlyControls({
     angles.current = { yaw: e.y, pitch: e.x };
   }, [focusRequest, getState]);
 
+  // An upright phone would only show a narrow strip of the room: widen the view.
+  const aspect = useThree((s) => s.size.width / Math.max(1, s.size.height));
+  useEffect(() => {
+    const { camera } = getState();
+    if (!(camera instanceof PerspectiveCamera)) return;
+    const needed = (2 * Math.atan(Math.tan((MIN_HORIZONTAL_FOV * Math.PI) / 360) / aspect) * 180) / Math.PI;
+    camera.fov = Math.min(75, Math.max(FOV, needed));
+    camera.updateProjectionMatrix();
+  }, [aspect, getState]);
+
   // Mouse: left = look, right = pan, wheel = forward/back.
   useEffect(() => {
     const { camera, gl } = getState();
@@ -137,17 +156,62 @@ export default function FlyControls({
       camera.rotation.set(a.pitch, a.yaw, 0, "YXZ");
     };
 
+    const look = (dx: number, dy: number) => {
+      const a = angles.current;
+      a.yaw -= dx * lookSpeed;
+      a.pitch = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, a.pitch - dy * lookSpeed));
+      applyRotation();
+    };
+    // Content follows the cursor or fingers.
+    const pan = (dx: number, dy: number) => {
+      tmp.set(1, 0, 0).applyQuaternion(camera.quaternion);
+      camera.position.addScaledVector(tmp, -dx * panSpeed);
+      tmp.set(0, 1, 0).applyQuaternion(camera.quaternion);
+      camera.position.addScaledVector(tmp, dy * panSpeed);
+    };
+
+    /** Fingers on the canvas, by pointer id. */
+    const touches = new Map<number, { x: number; y: number }>();
+    /** Middle of the first two fingers and their distance. */
+    const pair = () => {
+      const [a, b] = [...touches.values()];
+      return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, spread: Math.hypot(a.x - b.x, a.y - b.y) };
+    };
+    const onTouchMove = (e: PointerEvent) => {
+      const last = touches.get(e.pointerId);
+      if (!last) return;
+      const now = { x: e.clientX, y: e.clientY };
+      if (touches.size === 1) {
+        touches.set(e.pointerId, now);
+        if (!getObjectDrag()) look(last.x - now.x, last.y - now.y);
+        return;
+      }
+      const before = pair();
+      touches.set(e.pointerId, now);
+      const after = pair();
+      pan(after.x - before.x, after.y - before.y);
+      camera.getWorldDirection(tmp);
+      camera.position.addScaledVector(tmp, (after.spread - before.spread) * pinchSpeed);
+    };
+
     const onPointerDown = (e: PointerEvent) => {
+      if (e.pointerType === "touch") {
+        touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (touches.size > 1) endObjectDrag();
+        return;
+      }
       if (e.button !== 0 && e.button !== 2) return;
       button = e.button;
       dom.setPointerCapture(e.pointerId);
     };
     const onPointerUp = (e: PointerEvent) => {
+      if (touches.delete(e.pointerId)) return;
       if (e.button !== button) return;
       button = null;
       if (dom.hasPointerCapture(e.pointerId)) dom.releasePointerCapture(e.pointerId);
     };
     const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return onTouchMove(e);
       if (button === null) return;
       const dx = e.movementX;
       const dy = e.movementY;
@@ -156,16 +220,9 @@ export default function FlyControls({
         if (getObjectDrag()) return;
         // FPS-style: drag right looks right, drag down looks down.
         // Use a negative lookSpeed for "grab the world" (Street View) style.
-        const a = angles.current;
-        a.yaw -= dx * lookSpeed;
-        a.pitch = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, a.pitch - dy * lookSpeed));
-        applyRotation();
+        look(dx, dy);
       } else {
-        // Drag the scene: content follows the cursor.
-        tmp.set(1, 0, 0).applyQuaternion(camera.quaternion);
-        camera.position.addScaledVector(tmp, -dx * panSpeed);
-        tmp.set(0, 1, 0).applyQuaternion(camera.quaternion);
-        camera.position.addScaledVector(tmp, dy * panSpeed);
+        pan(dx, dy);
       }
     };
     const onWheel = (e: WheelEvent) => {
@@ -192,7 +249,7 @@ export default function FlyControls({
       dom.removeEventListener("wheel", onWheel);
       dom.removeEventListener("contextmenu", onContextMenu);
     };
-  }, [getState, lookSpeed, panSpeed, wheelSpeed]);
+  }, [getState, lookSpeed, panSpeed, wheelSpeed, pinchSpeed]);
 
   // Keyboard movement.
   useFrame(({ camera }, delta) => {

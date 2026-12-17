@@ -18,6 +18,19 @@ export function getDropPoint(): Vec3 {
   return dropPointProvider?.() ?? [0, 0, 0];
 }
 
+// --- View heading -----------------------------------------------------------
+
+let headingProvider: (() => [number, number]) | null = null;
+
+/** Registered by the canvas: the horizontal direction (x, z) the camera looks in. */
+export function setHeadingProvider(provider: (() => [number, number]) | null) {
+  headingProvider = provider;
+}
+
+export function getHeading(): [number, number] {
+  return headingProvider?.() ?? [0, -1];
+}
+
 // --- Dragging ---------------------------------------------------------------
 
 export type ObjectDrag = {
@@ -31,6 +44,8 @@ export type ObjectDrag = {
    */
   ndcOffsetX: number;
   ndcOffsetY: number;
+  /** Set when the drag changes the height instead (Shift): where it started. */
+  lift?: { clientY: number; height: number };
 };
 
 let drag: ObjectDrag | null = null;

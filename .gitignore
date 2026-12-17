@@ -13,6 +13,12 @@ wheels/
 
 # Point clouds (large data, kept out of git)
 *.ply
+# except the built-in furniture
+!object/*/pointcloud.ply
 
 # Local service logs (scripts/dev.sh)
 .logs/
+
+# Module A: service data (emptied at start-up), local VGGT weights
+module_a/service/data/
+module_a/pipeline/weights/

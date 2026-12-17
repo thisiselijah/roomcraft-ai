@@ -1,0 +1,12 @@
+# Module A pipeline (room_recon + VGGT). torch/torchvision are installed by setup/setup_linux.sh
+# from the CUDA wheel index that matches the GPU.
+numpy>=1.26,<2
+pillow>=10
+opencv-python>=4.9
+scipy>=1.11
+scikit-image>=0.22
+trimesh>=4
+matplotlib>=3.8
+einops>=0.7
+safetensors>=0.4
+huggingface_hub>=0.23

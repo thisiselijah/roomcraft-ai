@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+/* Phones, upright or sideways. Must match lib/useIsMobile.ts. */
+@custom-variant mobile {
+  @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
+    @slot;
+  }
+}
+
 :root {
   --background: #ffffff;
   --foreground: #171717;
@@ -23,4 +30,23 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
+  :root {
+    /* The tab bar, above the phone's home indicator. */
+    --tab-bar: calc(3.5rem + env(safe-area-inset-bottom));
+  }
+
+  html,
+  body {
+    overscroll-behavior: none; /* no pull-to-refresh while looking around */
+  }
+
+  /* iOS zooms the page when a field with smaller text gets focus. */
+  input:not([type="range"], [type="checkbox"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
 }

@@ -2,16 +2,15 @@
 
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { AlertTriangle, ArrowUp, Check, Copy, Loader2, Sofa, Sparkles } from "lucide-react";
-import { getScene } from "@/lib/sceneCatalog";
+import { DEFAULT_SCENE_ID, getScene } from "@/lib/sceneCatalog";
 import { usePlacementChat, type ChatMessage } from "@/store/placementChat";
 import { useObjectStore } from "@/store/objects";
 import { useViewerStore } from "@/store/viewer";
 import { focusObject } from "@/lib/focusObject";
 
-// Placement instructions go to the Module C service (MiniCPM5 + scan checks).
+// lib/dialog.ts reads the messages; the Module C service finds the spots (MiniCPM5 + scan checks).
 
-// Phrasings from Module C's user guide (one per supported relation).
-const SUGGESTIONS = ["把鯊魚擺到床上", "把狗放到床旁邊", "把狗放到書桌底下"];
+const SUGGESTIONS = ["有哪些家具？", "我想放衣櫃", "把狗放到床旁邊", "把鯊魚擺到床上"];
 
 export default function ChatPanel() {
   const messages = usePlacementChat((s) => s.messages);
@@ -34,6 +33,17 @@ export default function ChatPanel() {
     const el = listRef.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [messages]);
+
+  useEffect(() => {
+    // On a phone a reply can arrive while the panel is closed, and the keyboard shrinks it.
+    const el = listRef.current;
+    if (!el) return;
+    const observer = new ResizeObserver(() => {
+      el.scrollTop = el.scrollHeight;
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const submit = (text: string) => {
     if (!text.trim() || busy) return;
@@ -58,7 +68,7 @@ export default function ChatPanel() {
 
   // Only worth a line when something is wrong.
   const status = !scene.placementRoom
-    ? `AI placement works in ${getScene("module_c_demo").name}`
+    ? `AI placement works in ${getScene(DEFAULT_SCENE_ID).name}`
     : service === "offline"
       ? "Module C service offline"
       : null;
@@ -66,7 +76,7 @@ export default function ChatPanel() {
   return (
     <div className="flex h-full flex-col">
       <div ref={listRef} className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4">
-        {messages.map((m) =>
+        {messages.map((m, i) =>
           m.role === "user" ? (
             <div key={m.id} className="flex justify-end">
               <p className="max-w-[85%] rounded-2xl rounded-br-sm bg-indigo-500 px-3 py-2 text-sm whitespace-pre-wrap text-white">
@@ -74,7 +84,7 @@ export default function ChatPanel() {
               </p>
             </div>
           ) : (
-            <AssistantMessage key={m.id} message={m} />
+            <AssistantMessage key={m.id} message={m} last={i === messages.length - 1} />
           ),
         )}
       </div>
@@ -112,7 +122,7 @@ export default function ChatPanel() {
               e.target.style.height = `${e.target.scrollHeight}px`;
             }}
             onKeyDown={onKeyDown}
-            placeholder="e.g. 把鯊魚擺到床上"
+            placeholder="例如：我想放衣櫃"
             className="block max-h-36 w-full resize-none bg-transparent px-3 pt-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none"
           />
           <div className="flex items-center justify-end px-2 pb-2">
@@ -137,7 +147,8 @@ export default function ChatPanel() {
   );
 }
 
-function AssistantMessage({ message: m }: { message: ChatMessage }) {
+function AssistantMessage({ message: m, last }: { message: ChatMessage; last: boolean }) {
+  const send = usePlacementChat((s) => s.send);
   const select = useObjectStore((s) => s.select);
   const objects = useObjectStore((s) => s.objects);
   const [copied, setCopied] = useState(false);
@@ -191,6 +202,20 @@ function AssistantMessage({ message: m }: { message: ChatMessage }) {
             </button>
           );
         })}
+        {last && m.status !== "pending" && !!m.choices?.length && (
+          <div className="flex flex-wrap gap-2">
+            {m.choices.map((c) => (
+              <button
+                key={c.label}
+                type="button"
+                onClick={() => void send(c)}
+                className="rounded-lg border border-indigo-500/50 bg-indigo-500/10 px-3 py-1.5 text-sm text-indigo-200 transition-colors hover:bg-indigo-500/25 mobile:py-2.5"
+              >
+                {c.label}
+              </button>
+            ))}
+          </div>
+        )}
         {m.status !== "pending" && (
           <div className="flex gap-1 text-zinc-600">
             <button

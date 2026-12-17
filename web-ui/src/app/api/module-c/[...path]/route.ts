@@ -12,7 +12,7 @@ const proxy = serviceProxy({
   baseUrl: process.env.MODULE_C_URL ?? "http://127.0.0.1:8110",
   token: process.env.MODULE_C_TOKEN,
   allowed:
-    /^(health|assets(\/[a-z][a-z0-9_]*)?|rooms(\/[\w-]+(\/placements)?)?|placements\/[0-9a-f]{32}(\/files\/[\w.-]+(\/[\w.-]+)*)?)$/,
+    /^(health|chat|assets(\/[a-z][a-z0-9_]*)?|rooms(\/[\w-]+(\/placements)?)?|placements\/[0-9a-f]{32}(\/files\/[\w.-]+(\/[\w.-]+)*)?)$/,
 });
 
 export { proxy as GET, proxy as POST, proxy as DELETE };

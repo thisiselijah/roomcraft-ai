@@ -4,7 +4,7 @@
 
 1. **房間辨識**：SpatialLM 從房間點雲辨識牆、門、窗與家具框（layout），轉成快取；同一房間只需一次。
 2. **語意解析**：MiniCPM5-2B 把指令解析成「資產、參照物、關係（旁邊／上面／底下）、選擇條件（靠窗、靠門、ID）」。
-3. **擺放與驗證**：MiniCPM5 提出位姿，以掃描點雲檢查碰撞、淨空、支撐與關係；最多三輪，最後從通過幾何檢查的候選中選擇。
+3. **擺放與驗證**：MiniCPM5 提出位姿，以掃描點雲檢查碰撞、淨空、支撐與關係；最多三輪，最後從通過幾何檢查的候選中選擇。衣櫃等高家具，以及指定放牆邊的家具，會優先背面貼牆（背面方向見 `Integrate/asset_backs.json`），並盡量不擋門；找不到空位時，再以較密的格點與角度找一次。
 4. **輸出**（選用）：三階段點雲、HTML 漫遊、Rerun、PNG；有 Blender 時以 GALA 的燈光設定渲染。
 
 ## 目錄
@@ -98,18 +98,24 @@ MODULE_C_TOKEN=<與遠端 .env 相同>
 | 方法 | 路徑 | 說明 |
 |---|---|---|
 | `GET` | `/health` | 語言模型、SpatialLM、Blender 是否可用 |
-| `GET` | `/rooms`、`/rooms/{id}` | 房間狀態、點雲指紋、辨識到的物件（`demo` 為包內房間） |
-| `POST` | `/rooms` | multipart：`scene`（`MODULE_C_SCENE_DIR/<id>/<id>.ply`）或上傳 `cloud`（公尺、Z 朝上），可選 `layout`（SpatialLM layout.txt）、`room_id`、`name`。有 layout 在 CPU 轉換；沒有則跑 SpatialLM（CUDA） → `202` |
+| `GET` | `/rooms`、`/rooms/{id}` | 房間狀態、點雲指紋、辨識到的物件與 `layout`（`demo` 為包內房間）；上傳的房間不會出現在清單 |
+| `POST` | `/rooms` | multipart：`scene`（`MODULE_C_SCENE_DIR/<id>/<id>.ply`）或上傳 `cloud`（公尺、Z 朝上），可選 `layout`（SpatialLM layout.txt；`scene` 資料夾裡有 `layout.txt` 時會直接使用）、`room_id`、`name`。有 layout 在 CPU 轉換（點雲可不含顏色）；沒有則跑 SpatialLM（CUDA，需要顏色） → `202` |
 | `DELETE` | `/rooms/{id}` | 刪除自建房間 |
-| `GET` | `/assets` | 內建（狗、鯊魚、單椅）與自訂資產：尺寸、底部中心、中文別名 |
+| `GET` | `/assets` | 內建（狗、鯊魚、單椅，以及 `object/placement_assets.json` 列出的家具）與自訂資產：尺寸、底部中心、中文別名 |
 | `POST` | `/assets` | multipart：`name`、`file`（RGB PLY，公尺）、`up_axis`（`z` 或 `y`，Module B 輸出用 `y`）、`aliases`（逗號分隔的中文別名） |
 | `DELETE` | `/assets/{name}` | 刪除自訂資產 |
-| `POST` | `/rooms/{id}/placements` | `{instruction, existing, outputs, render}` → `202`；`existing` 是已擺放物件（掃描座標的定向方框），加入碰撞檢查 |
+| `POST` | `/rooms/{id}/placements` | `{instruction, action, existing, assets, suggest, outputs, render}` → `202`；`action`（`asset`、`relation`、`targets`）直接說明放什麼、放哪裡，不經模型解讀；`suggest` 在沒有空位時於 `alternatives` 回傳放得下的其他地方；`assets` 限定這句指令可用的自訂資產（省略為全部）；`existing` 是已擺放物件（掃描座標的定向方框），加入碰撞檢查 |
+| `POST` | `/chat` | `{messages, items, room, placed, names, targets}` → `{action, item, new_item, target, relation, reply}`：聊天規則看不懂時，由模型讀懂使用者最後一句話（要做什麼、哪件家具、放哪裡），或直接回話（限 llama.cpp），不留紀錄 |
 | `GET` | `/placements/{id}` | 狀態；`result` 含 `status`、`accepted`（`pose`、`base_center`）、`actions`（參照物與候選 ID） |
+| `DELETE` | `/placements/{id}` | 取回結果後刪除工作 |
 | `GET` | `/placements/{id}/files/{path}` | `outputs`／`render` 產生的 PLY、HTML、RRD、PNG、`scene.blend` |
 
 座標為掃描座標（公尺、Z 朝上）。`pose.center` 是資產包圍盒中心、`rotation` 是 XYZ 歐拉角（度）；`base_center` 是擺放後資產的底部中心。
 資產的 canonical 格式：公尺、Z 朝上、原點在包圍盒中心；上傳時會自動置中，Y 朝上的檔案會轉成 Z 朝上。
+
+`object/placement_assets.json` 記錄內建家具的中文名稱與轉成 canonical 的矩陣，要和 `web-ui/src/lib/objectCatalog.ts` 一致。`size_estimated` 為 `true` 的三件（辦公椅、木床、木衣櫃）是同類家具的常見尺寸，不是量出來的。Module B 由照片生成的家具，在指令提到它的名稱時由瀏覽器自動送來。
+
+SpatialLM 偶爾會給出無法使用的牆面，服務會換種子重新辨識，最多三次。
 
 ## 設定（環境變數）
 
@@ -117,14 +123,29 @@ MODULE_C_TOKEN=<與遠端 .env 相同>
 |---|---|---|
 | `MODULE_C_LLM` | `llamacpp` | `llamacpp` 或 `transformers`（CUDA BF16，需 `--live` 安裝） |
 | `LLAMA_SERVER_URL` | `http://127.0.0.1:8090` | llama-server 位址 |
+| `CHAT_SERVER_URL` | （無） | 聊天專用的 llama-server（router 模式，預設組名稱 `chat`）。沒設定、沒回應，或 GPU 正被其他工作使用時，聊天改用 `LLAMA_SERVER_URL` 的模型 |
 | `MODULE_C_DATA_DIR` | `service/data` | 房間、自訂資產與工作輸出 |
 | `MODULE_C_SPATIAL_PYTHON`／`MODULE_C_SPATIAL_MODEL` | `.venv-spatiallm/bin/python`／`models/spatiallm` | SpatialLM 環境與權重 |
 | `MODULE_C_BLENDER` | `BLENDER_BIN`、`runtime/…`、或 PATH 上的 `blender` | Blender 執行檔 |
 | `MODULE_C_SAMPLES` | `24` | Blender 渲染採樣數 |
 | `MODULE_C_SCENE_DIR` | `../scene` | `POST /rooms` 可用 `scene` 指定的房間 |
+| `MODULE_C_OBJECT_DIR` | `../object` | 網頁內建家具；沒有這個資料夾時只少了這些家具 |
+| `MODULE_C_ROOM_MINUTES` | `30` | 上傳的房間與已完成的工作閒置多久後刪除 |
+| `ROOMCRAFT_KEEP_DATA` | 關 | 設 `1` 時保留上傳的房間與工作（僅供測試） |
+| `GPU_LOCK_FILE` | 暫存資料夾 | 與其他服務共用的 GPU 鎖 |
 | `MODULE_C_TOKEN` | 無 | 設定後需帶 `Authorization: Bearer <token>`（web-ui 端設 `MODULE_C_TOKEN`） |
 
-工作（建房間、擺放）一次跑一個；房間、資產與工作都存在資料夾裡，重啟後保留，進行中的工作會標成失敗。
+## 隱私與資料流
+
+上傳的房間屬於使用者，服務只暫時借用：
+
+1. 第一次：瀏覽器傳 2.5 公分格點的位置與顏色，SpatialLM 辨識 layout（沒有顏色會嚴重誤認）。辨識完只留位置與 layout，顏色、原始上傳與紀錄檔立即刪除；layout 回傳給瀏覽器保存。
+2. 擺放：只傳指令與已擺放家具的外框；中間檔在工作結束時刪除，結果在瀏覽器取回後刪除。
+3. 閒置 `MODULE_C_ROOM_MINUTES` 或服務重啟後，房間即刪除。再次使用時瀏覽器重傳位置與 layout，在 CPU 轉換，不必重新辨識。
+
+以 `scene` 加入的房間（伺服器自己的掃描）與資產會保留。上傳的房間不支援 `outputs`／`render`（需要顏色），測試時可設 `ROOMCRAFT_KEEP_DATA=1`。
+
+辨識房間、轉換 layout、擺放各有一條佇列，互不等待。SpatialLM 與 Blender 使用 GPU 前會取得與 Module A 共用的鎖（`service/gpu_lock.py`）；語言模型不經過這個鎖。
 
 ## CLI
 
