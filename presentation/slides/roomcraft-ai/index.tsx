@@ -3,8 +3,6 @@ import {
   type Page,
   type SlideMeta,
   type SlideTransition,
-  Step,
-  Steps,
   useIsActivePage,
   useSlidePageNumber,
 } from '@open-slide/core';
@@ -1181,8 +1179,27 @@ const Timing: Page = () => {
 
 // --- Privacy --------------------------------------------------------------------------------------
 
-const Pillar = ({ num, title, body }: { num: string; title: string; body: string }) => (
-  <div style={{ borderTop: '3px solid var(--osd-text)', paddingTop: 28 }}>
+const Pillar = ({
+  num,
+  title,
+  body,
+  active,
+  delay,
+}: {
+  num: string;
+  title: string;
+  body: string;
+  active: boolean;
+  delay: number;
+}) => (
+  <div
+    className="osdrc"
+    style={{
+      borderTop: '3px solid var(--osd-text)',
+      paddingTop: 28,
+      ...anim(active, `osdrc-rise .6s cubic-bezier(0,0,.2,1) ${delay}s both`),
+    }}
+  >
     <div
       style={{
         fontFamily: 'Fraunces, serif',
@@ -1230,29 +1247,27 @@ const Privacy: Page = () => {
           gap: 64,
         }}
       >
-        <Steps>
-          <Step duration={260}>
-            <Pillar
-              num="01"
-              title="房間存在你的瀏覽器"
-              body="掃描好的點雲存在瀏覽器裡；結果取回後伺服器就刪除，也沒有能列出別人資料的清單。"
-            />
-          </Step>
-          <Step duration={260}>
-            <Pillar
-              num="02"
-              title="只留需要的，用完即忘"
-              body="辨識後只保留點的位置、抹掉顏色；閒置 30 分鐘自動刪除，服務重啟即清空。"
-            />
-          </Step>
-          <Step duration={260}>
-            <Pillar
-              num="03"
-              title="不經過第三方"
-              body="VGGT、SpatialLM、SF3D 與語言模型都在自架主機上執行，資料不送外部服務。"
-            />
-          </Step>
-        </Steps>
+        <Pillar
+          num="01"
+          title="房間存在你的瀏覽器"
+          body="掃描好的點雲存在瀏覽器裡；結果取回後伺服器就刪除，也沒有能列出別人資料的清單。"
+          active={active}
+          delay={0.2}
+        />
+        <Pillar
+          num="02"
+          title="只留需要的，用完即忘"
+          body="辨識後只保留點的位置、抹掉顏色；閒置 30 分鐘自動刪除，服務重啟即清空。"
+          active={active}
+          delay={0.32}
+        />
+        <Pillar
+          num="03"
+          title="不經過第三方"
+          body="VGGT、SpatialLM、SF3D 與語言模型都在自架主機上執行，資料不送外部服務。"
+          active={active}
+          delay={0.44}
+        />
       </div>
       <div
         style={{
@@ -1277,7 +1292,7 @@ const Privacy: Page = () => {
 
 // --- Auto-play loop -------------------------------------------------------------------------------
 // open-slide has no timed auto-advance, so the deck drives itself: every AUTO_S seconds it presses
-// "next" (which also reveals <Step>s), and after the last step of the last page it goes back to the
+// "next", and after the last step of the last page it goes back to the
 // first page and keeps looping. Use it in Present mode (F): press R to start or stop, or open the
 // deck with ?autoplay=8 (seconds per step) to start right away. A key you press yourself restarts
 // the countdown, so you can still step through by hand.
