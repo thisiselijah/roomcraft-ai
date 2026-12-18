@@ -8,7 +8,7 @@ import {
   useIsActivePage,
   useSlidePageNumber,
 } from '@open-slide/core';
-import { type CSSProperties, type ReactNode, useEffect, useState } from 'react';
+import { type CSSProperties, type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 export const design: DesignSystem = {
   palette: { bg: '#f3f0e8', text: '#141414', accent: '#1d3bff' },
@@ -45,7 +45,6 @@ const css = `
 @keyframes osdrc-fade { from { opacity: 0; } }
 @keyframes osdrc-wipe { from { clip-path: inset(0 100% 0 0); } }
 @keyframes osdrc-pop { from { opacity: 0; transform: scale(0.2); } }
-@keyframes osdrc-from0 { from { transform: translateX(0); } }
 @keyframes osdrc-scan { from { transform: translateY(0); opacity: 1; } to { transform: translateY(600px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .osdrc { animation: none !important; } }
 `;
@@ -941,47 +940,63 @@ const ResultsFill: Page = () => {
 };
 
 // --- Pipeline timing ------------------------------------------------------------------------------
+// One clock drives the whole chart: playhead, bars, labels and the counter all read the same eased
+// time each frame, so they move as one. Only transform/opacity change (GPU-composited), written
+// straight to the DOM from requestAnimationFrame instead of re-rendering React every frame.
 
 const TOTAL_S = 162.4;
-const SWEEP_S = 3.2;
-const SWEEP_DELAY = 0.4;
+const SWEEP_MS = 3600;
+const SWEEP_DELAY_MS = 350;
+const LABEL_FADE_S = 5; // simulated seconds for a value label to fade in after its bar ends
 const PX_PER_S = 1180 / 180;
 const tone = { room: '#141414', photo: '#8a8574', talk: ACCENT, render: '#c9c3b3' };
+const easeInOutSine = (p: number) => -(Math.cos(Math.PI * p) - 1) / 2;
+
+type TimeRowEls = { bar: HTMLDivElement | null; label: HTMLDivElement | null; start: number; len: number };
+type Register = (index: number, els: TimeRowEls) => void;
 
 const TimeRow = ({
+  index,
+  register,
   label,
   start,
   len,
   color,
   value,
-  active,
 }: {
+  index: number;
+  register: Register;
   label: string;
   start: number;
   len: number;
   color: string;
   value: string;
-  active: boolean;
 }) => {
-  const delay = SWEEP_DELAY + (start / TOTAL_S) * SWEEP_S;
-  const dur = Math.max((len / TOTAL_S) * SWEEP_S, 0.12);
+  const els: TimeRowEls = { bar: null, label: null, start, len };
   return (
     <div style={{ display: 'flex', alignItems: 'center', height: 42, gap: 32 }}>
       <div style={{ width: 380, textAlign: 'right', fontSize: 26, color: ink.muted }}>{label}</div>
       <div style={{ position: 'relative', width: 1180, height: 42 }}>
         <div
-          className="osdrc"
+          ref={(el) => {
+            els.bar = el;
+            register(index, els);
+          }}
           style={{
             position: 'absolute',
             left: start * PX_PER_S,
             width: Math.max(len * PX_PER_S, 5),
             height: 42,
             background: color,
-            ...anim(active, `osdrc-wipe ${dur}s linear ${delay}s both`),
+            transformOrigin: 'left center',
+            willChange: 'transform',
           }}
         />
         <div
-          className="osdrc"
+          ref={(el) => {
+            els.label = el;
+            register(index, els);
+          }}
           style={{
             position: 'absolute',
             left: (start + len) * PX_PER_S + 8,
@@ -996,7 +1011,7 @@ const TimeRow = ({
             whiteSpace: 'nowrap',
             color: color === ACCENT ? ACCENT : 'var(--osd-text)',
             fontWeight: color === ACCENT ? 700 : 400,
-            ...anim(active, `osdrc-fade .3s ease-out ${delay + dur}s both`),
+            willChange: 'opacity, transform',
           }}
         >
           {value}
@@ -1026,7 +1041,51 @@ const Tick = ({ s }: { s: number }) => (
 
 const Timing: Page = () => {
   const active = useIsActivePage();
-  const elapsed = useCount(TOTAL_S, active, SWEEP_S * 1000, SWEEP_DELAY * 1000);
+  const rows = useRef<TimeRowEls[]>([]);
+  const playhead = useRef<HTMLDivElement>(null);
+  const counter = useRef<HTMLSpanElement>(null);
+  const register = useCallback<Register>((index, els) => {
+    rows.current[index] = els;
+  }, []);
+
+  // Draw the chart as it is `s` simulated seconds in.
+  const draw = useCallback((s: number) => {
+    if (playhead.current) playhead.current.style.transform = `translateX(${s * PX_PER_S}px)`;
+    if (counter.current) counter.current.textContent = s.toFixed(1);
+    for (const row of rows.current) {
+      if (!row) continue;
+      const grown = Math.min(1, Math.max(0, (s - row.start) / row.len));
+      const shown = Math.min(1, Math.max(0, (s - row.start - row.len) / LABEL_FADE_S));
+      if (row.bar) row.bar.style.transform = `scaleX(${grown})`;
+      if (row.label) {
+        row.label.style.opacity = String(s >= TOTAL_S ? 1 : shown);
+        row.label.style.transform = `translateX(${(1 - shown) * -10}px)`;
+      }
+    }
+  }, []);
+
+  // Before paint: start from zero when shown, otherwise the finished chart.
+  useLayoutEffect(() => {
+    const reduce = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!active || reduce) {
+      draw(TOTAL_S);
+      return;
+    }
+    draw(0);
+    let raf = 0;
+    const t0 = performance.now() + SWEEP_DELAY_MS;
+    const tick = (now: number) => {
+      const p = Math.min(1, Math.max(0, (now - t0) / SWEEP_MS));
+      draw(easeInOutSine(p) * TOTAL_S);
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(raf);
+      draw(TOTAL_S);
+    };
+  }, [active, draw]);
+
   return (
     <div style={fill}>
       <Chrome section="流程時間" />
@@ -1053,7 +1112,11 @@ const Timing: Page = () => {
           <Swatch color={tone.render} label="渲染" />
         </div>
         <span style={{ fontFamily: mono, fontSize: 26, color: 'var(--osd-text)' }}>
-          經過 <span style={{ fontVariantNumeric: 'tabular-nums' }}>{elapsed.toFixed(1)}</span> s
+          經過{' '}
+          <span ref={counter} style={{ fontVariantNumeric: 'tabular-nums', display: 'inline-block', minWidth: 72, textAlign: 'right' }}>
+            {TOTAL_S.toFixed(1)}
+          </span>{' '}
+          s
         </span>
       </div>
       {/* Grid lines + axis */}
@@ -1069,16 +1132,16 @@ const Timing: Page = () => {
         <Tick s={160} />
         <Tick s={180} />
         <div
-          className="osdrc"
+          ref={playhead}
           style={{
             position: 'absolute',
             top: -8,
             bottom: 36,
-            left: 0,
+            left: -1,
             width: 3,
             background: ACCENT,
             transform: `translateX(${TOTAL_S * PX_PER_S}px)`,
-            ...anim(active, `osdrc-from0 ${SWEEP_S}s linear ${SWEEP_DELAY}s both`),
+            willChange: 'transform',
           }}
         />
       </div>
@@ -1092,14 +1155,14 @@ const Timing: Page = () => {
           gap: 12,
         }}
       >
-        <TimeRow label="1 房間重建（影片→點雲）" start={0} len={46} color={tone.room} value="46.0 s" active={active} />
-        <TimeRow label="2 房間辨識（SpatialLM）" start={46} len={13.2} color={tone.room} value="13.2 s" active={active} />
-        <TimeRow label="3a SF3D（狗）" start={59.2} len={13.7} color={tone.photo} value="13.7 s" active={active} />
-        <TimeRow label="3b 模板（衣櫃）" start={72.9} len={1} color={tone.photo} value="1.0 s" active={active} />
-        <TimeRow label="3c 多物件（1 桌 4 椅）" start={73.9} len={63.3} color={tone.photo} value="63.3 s" active={active} />
-        <TimeRow label="4 聊天首句（GPU 後）" start={137.2} len={4.8} color={tone.talk} value="4.8 s（平時 0.7 s）" active={active} />
-        <TimeRow label="5 放一件家具" start={142} len={1} color={tone.talk} value="0.5–1.0 s" active={active} />
-        <TimeRow label="6 Blender 渲染（兩張）" start={143} len={19.4} color={tone.render} value="19.4 s" active={active} />
+        <TimeRow index={0} register={register} label="1 房間重建（影片→點雲）" start={0} len={46} color={tone.room} value="46.0 s" />
+        <TimeRow index={1} register={register} label="2 房間辨識（SpatialLM）" start={46} len={13.2} color={tone.room} value="13.2 s" />
+        <TimeRow index={2} register={register} label="3a SF3D（狗）" start={59.2} len={13.7} color={tone.photo} value="13.7 s" />
+        <TimeRow index={3} register={register} label="3b 模板（衣櫃）" start={72.9} len={1} color={tone.photo} value="1.0 s" />
+        <TimeRow index={4} register={register} label="3c 多物件（1 桌 4 椅）" start={73.9} len={63.3} color={tone.photo} value="63.3 s" />
+        <TimeRow index={5} register={register} label="4 聊天首句（GPU 後）" start={137.2} len={4.8} color={tone.talk} value="4.8 s（平時 0.7 s）" />
+        <TimeRow index={6} register={register} label="5 放一件家具" start={142} len={1} color={tone.talk} value="0.5–1.0 s" />
+        <TimeRow index={7} register={register} label="6 Blender 渲染（兩張）" start={143} len={19.4} color={tone.render} value="19.4 s" />
       </div>
       <div
         style={{
@@ -1211,6 +1274,100 @@ const Privacy: Page = () => {
     </div>
   );
 };
+
+// --- Auto-play loop -------------------------------------------------------------------------------
+// open-slide has no timed auto-advance, so the deck drives itself: every AUTO_S seconds it presses
+// "next" (which also reveals <Step>s), and after the last step of the last page it goes back to the
+// first page and keeps looping. Use it in Present mode (F): press R to start or stop, or open the
+// deck with ?autoplay=8 (seconds per step) to start right away. A key you press yourself restarts
+// the countdown, so you can still step through by hand.
+
+const AUTO_DEFAULT_S = 8;
+const AUTO_GLOBAL = '__osdrcAutoplay';
+
+if (typeof window !== 'undefined') {
+  type Auto = { dispose: () => void };
+  const w = window as unknown as Record<string, Auto | undefined>;
+  w[AUTO_GLOBAL]?.dispose(); // hot reload: drop the previous instance
+
+  const onDeck = () => /\/s\/roomcraft-ai\/?$/.test(location.pathname);
+  const fromUrl = Number(new URLSearchParams(location.search).get('autoplay'));
+  const seconds = Math.min(Math.max(fromUrl > 0 ? fromUrl : AUTO_DEFAULT_S, 2), 120);
+  let timer = 0;
+  let badge: HTMLDivElement | null = null;
+  let badgeTimer = 0;
+
+  const press = (key: string) => window.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+  const where = () => `${location.search}|${document.querySelectorAll('[data-osd-step="pending"]').length}`;
+
+  const show = (text: string) => {
+    badge?.remove();
+    badge = document.createElement('div');
+    badge.textContent = text;
+    Object.assign(badge.style, {
+      position: 'fixed', left: '24px', bottom: '24px', zIndex: '2147483647', padding: '10px 16px',
+      background: 'rgba(20,20,20,.82)', color: '#fff', font: '500 15px/1.2 system-ui, sans-serif',
+      borderRadius: '999px', pointerEvents: 'none', transition: 'opacity .4s', opacity: '1',
+    });
+    (document.fullscreenElement ?? document.body).appendChild(badge);
+    clearTimeout(badgeTimer);
+    badgeTimer = window.setTimeout(() => {
+      if (badge) badge.style.opacity = '0';
+    }, 2200);
+  };
+
+  const schedule = () => {
+    clearTimeout(timer);
+    timer = window.setTimeout(step, seconds * 1000);
+  };
+  const step = () => {
+    if (!onDeck()) return stop(false);
+    const before = where();
+    press('ArrowRight');
+    // Nothing moved: this was the last step of the last page, so start over.
+    window.setTimeout(() => {
+      if (!running()) return;
+      if (where() === before) press('Home');
+      schedule();
+    }, 150);
+  };
+  const running = () => timer !== 0;
+  const start = () => {
+    schedule();
+    show(`⟳ 自動循環播放 · 每 ${seconds} 秒 · 按 R 停止`);
+  };
+  const stop = (announce = true) => {
+    clearTimeout(timer);
+    timer = 0;
+    if (announce) show('■ 已停止自動播放');
+  };
+
+  const onKey = (e: KeyboardEvent) => {
+    if (!e.isTrusted || !onDeck()) return; // ignore the presses made here
+    const t = e.target as HTMLElement | null;
+    if (t?.isContentEditable || t?.tagName === 'INPUT' || t?.tagName === 'TEXTAREA') return;
+    if ((e.key === 'r' || e.key === 'R') && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      if (running()) stop();
+      else start();
+    } else if (running()) {
+      schedule(); // a manual key restarts the countdown
+    }
+  };
+  window.addEventListener('keydown', onKey);
+  // The module can be evaluated more than once; only the live instance may start.
+  const boot = fromUrl > 0 && onDeck() ? window.setTimeout(start, 1500) : 0;
+
+  w[AUTO_GLOBAL] = {
+    dispose: () => {
+      window.removeEventListener('keydown', onKey);
+      clearTimeout(boot);
+      clearTimeout(timer);
+      timer = 0;
+      clearTimeout(badgeTimer);
+      badge?.remove();
+    },
+  };
+}
 
 // --- Transitions ----------------------------------------------------------------------------------
 
