@@ -1,0 +1,64 @@
+# Builds the open-slide deck in presentation/ and publishes it to GitHub Pages.
+# Site: https://<owner>.github.io/<repo>/ (opens the deck directly).
+# One-time setup: Settings → Pages → Build and deployment → Source: "GitHub Actions".
+name: Presentation → GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - presentation/**
+      - .github/workflows/presentation.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time; a newer push supersedes a queued one, a running one finishes.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  DECK: roomcraft-ai
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: presentation
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: presentation/package-lock.json
+
+      - run: npm ci
+
+      - name: Build
+        run: npm run build
+        env:
+          OPEN_SLIDE_BASE: /${{ github.event.repository.name }}/
+
+      - name: Prepare for GitHub Pages
+        run: node scripts/prepare-pages.mjs "/${{ github.event.repository.name }}/" "$DECK"
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: presentation/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
