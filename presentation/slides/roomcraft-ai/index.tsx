@@ -1282,7 +1282,7 @@ const Privacy: Page = () => {
 // deck with ?autoplay=8 (seconds per step) to start right away. A key you press yourself restarts
 // the countdown, so you can still step through by hand.
 
-const AUTO_DEFAULT_S = 8;
+const AUTO_DEFAULT_S = 6;
 const AUTO_GLOBAL = '__osdrcAutoplay';
 
 if (typeof window !== 'undefined') {
